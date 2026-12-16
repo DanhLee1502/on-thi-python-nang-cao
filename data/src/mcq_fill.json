@@ -1,0 +1,918 @@
+[
+ {
+  "id": "mcq_sort_none",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 1,
+  "difficulty": 1,
+  "title": "Giá trị trả về của sort()",
+  "source": "TONG_HOP mục 10 – Bẫy 2",
+  "question": "L = [3,1,2]; r = L.sort(). Giá trị của r là?",
+  "options": [
+   "[1, 2, 3]",
+   "None",
+   "[3, 1, 2]",
+   "Lỗi"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: `list.sort()` sắp xếp NGAY TRÊN list gốc (tại chỗ) nên không cần trả về list mới; theo quy ước Python, hàm sửa tại chỗ trả về `None`.\nVí dụ: `L = [3,1,2]; r = L.sort()` rồi `print(L, r)` in `[1, 2, 3] None`.\nVì sao các phương án khác sai:\n- `[1, 2, 3]`: đây là giá trị của L sau khi sort, không phải giá trị trả về r.\n- `[3, 1, 2]`: L đã bị sắp xếp nên không còn thứ tự cũ, và r cũng không giữ bản sao nào.\n- `Lỗi`: gọi sort() không gây lỗi, chỉ là kết quả bị gán None (lỗi chỉ xuất hiện khi dùng r tiếp, ví dụ `r[0]`).\nMuốn có list mới đã sắp xếp mà không đụng L thì dùng `sorted(L)` (trả về `[1, 2, 3]`, L vẫn là `[3, 1, 2]`).\nGhi nhớ: `sort()`, `append()`, `reverse()`, `update()`, `add()` sửa tại chỗ và trả về None; `sorted()` trả về list mới."
+ },
+ {
+  "id": "mcq_empty_braces",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 1,
+  "difficulty": 1,
+  "title": "{} là kiểu gì?",
+  "source": "TONG_HOP mục 1.3 – Bẫy 7",
+  "question": "type({}) cho kết quả?",
+  "options": [
+   "<class 'set'>",
+   "<class 'list'>",
+   "<class 'dict'>",
+   "<class 'tuple'>"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: cặp ngoặc nhọn rỗng `{}` được Python hiểu là dict rỗng, nên `type({})` là `<class 'dict'>`. Muốn tạo set rỗng phải viết `set()`.\nVì sao các phương án khác sai:\n- `<class 'set'>`: set chỉ có khi `{}` chứa phần tử như `{1, 2}` hoặc dùng `set()`.\n- `<class 'list'>`: list dùng ngoặc vuông `[]`.\n- `<class 'tuple'>`: tuple dùng ngoặc tròn `()`.\nGhi nhớ: `{}` = dict rỗng; set rỗng = `set()`."
+ },
+ {
+  "id": "mcq_tuple_single",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 1,
+  "difficulty": 1,
+  "title": "(5) và (5,)",
+  "source": "TONG_HOP mục 1.3",
+  "question": "type((5)) và type((5,)) lần lượt là?",
+  "options": [
+   "int và tuple",
+   "tuple và tuple",
+   "int và int",
+   "tuple và int"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: ngoặc tròn chỉ để nhóm biểu thức, nên `(5)` chính là số `5` (kiểu `int`). Dấu phẩy mới tạo ra tuple, vì vậy `(5,)` là tuple một phần tử.\nVí dụ: `print(type((5)), type((5,)))` in `<class 'int'> <class 'tuple'>`.\nVì sao các phương án khác sai:\n- \"tuple và tuple\": sai ở `(5)`, thiếu dấu phẩy nên không phải tuple.\n- \"int và int\": sai ở `(5,)`, có dấu phẩy nên là tuple.\n- \"tuple và int\": đảo ngược thứ tự thật.\nGhi nhớ: tuple một phần tử phải có dấu phẩy `(x,)`."
+ },
+ {
+  "id": "mcq_immutable_type",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 1,
+  "difficulty": 1,
+  "title": "Kiểu bất biến",
+  "source": "TONG_HOP mục 4.3",
+  "question": "Kiểu dữ liệu nào sau đây là immutable (bất biến)?",
+  "options": [
+   "list",
+   "dict",
+   "set",
+   "tuple"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: `tuple` là immutable, nghĩa là không thể sửa phần tử sau khi tạo. Ví dụ `t = (1, 2); t[0] = 9` gây `TypeError`.\nVì sao các phương án khác sai:\n- `list`: mutable, `L[0] = 9`, `append`, `sort` đều sửa được trực tiếp.\n- `dict`: mutable, thêm hoặc sửa khoá bằng `d[k] = v`.\n- `set`: mutable, có `add` và `remove`.\nNhóm immutable cần thuộc: int, float, bool, str, tuple. Nhóm mutable: list, dict, set.\nGhi nhớ: int, float, str, tuple bất biến; list, dict, set thay đổi được."
+ },
+ {
+  "id": "mcq_floor_round",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 1,
+  "difficulty": 2,
+  "title": "// và round với số âm / .5",
+  "source": "TONG_HOP mục 10 – Bẫy 10",
+  "question": "print(-7 // 2, round(2.5)) in ra?",
+  "options": [
+   "-3 3",
+   "-4 2",
+   "-4 3",
+   "-3 2"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng:\n- `//` là chia lấy phần nguyên làm tròn XUỐNG (về phía âm vô cực). -7/2 = -3.5, làm tròn xuống thành -4.\n- `round(2.5)`: Python 3 làm tròn trường hợp đúng .5 về số CHẴN gần nhất, nên ra 2 (và `round(3.5)` ra 4, `round(0.5)` ra 0).\nOutput thật: `-4 2`.\nVì sao các phương án khác sai:\n- `-3 3`: -3 là kết quả của `int(-7/2)` (cắt phần thập phân về 0), không phải `//`; 3 là cách làm tròn lên mà Python không dùng.\n- `-4 3`: -4 đúng nhưng round(2.5) không phải 3.\n- `-3 2`: round đúng nhưng `//` không cắt về 0.\nGhi nhớ: `//` làm tròn xuống; `round` .5 về số chẵn."
+ },
+ {
+  "id": "mcq_set_dedup",
+  "type": "mcq",
+  "topic": "dict_string",
+  "day": 1,
+  "difficulty": 1,
+  "title": "Set rỗng và dict rỗng khi in",
+  "source": "TONG_HOP mục 10 – Bẫy 7",
+  "question": "print(set(), {}) in ra?",
+  "options": [
+   "{} {}",
+   "set() set()",
+   "set() {}",
+   "{} set()"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: set rỗng khi in ra là `set()` (vì `{}` đã dành cho dict), còn dict rỗng in ra là `{}`. Output thật: `set() {}`.\nVì sao các phương án khác sai:\n- `{} {}`: nghĩa là coi set rỗng cũng in `{}`, sai vì như vậy không phân biệt được với dict.\n- `set() set()`: dict rỗng không bao giờ in thành `set()`.\n- `{} set()`: đảo ngược hai đối tượng.\nNhắc thêm: set tự khử trùng, `{1, 1, 2}` thành `{1, 2}`, và không có chỉ số nên không dùng `s[0]`.\nGhi nhớ: set rỗng in `set()`, dict rỗng in `{}`."
+ },
+ {
+  "id": "mcq_args_kwargs_type",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 2,
+  "difficulty": 1,
+  "title": "Kiểu của *args và **kwargs",
+  "source": "TONG_HOP mục 1.5",
+  "question": "def f(*args, **kwargs): print(type(args), type(kwargs)). Gọi f() in ra?",
+  "options": [
+   "<class 'list'> <class 'dict'>",
+   "<class 'tuple'> <class 'tuple'>",
+   "<class 'list'> <class 'list'>",
+   "<class 'tuple'> <class 'dict'>"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: `*args` gom mọi đối số vị trí thừa vào một TUPLE; `**kwargs` gom mọi đối số từ khoá thừa vào một DICT. Gọi `f()` không có đối số thì được tuple rỗng và dict rỗng, nhưng kiểu vẫn như vậy.\nVí dụ: `def f(a, b=1, *args, **kw): return a, b, args, kw` rồi `f(1, 2, 3, 4, z=5)` cho `(1, 2, (3, 4), {'z': 5})`.\nVì sao các phương án khác sai:\n- \"list và dict\": `*args` là tuple, không phải list.\n- \"tuple và tuple\": `**kwargs` có tên khoá nên phải là dict.\n- \"list và list\": sai cả hai.\nGhi nhớ: `*args` là tuple, `**kwargs` là dict."
+ },
+ {
+  "id": "mcq_param_order",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 2,
+  "difficulty": 2,
+  "title": "Thứ tự tham số trong def",
+  "source": "TONG_HOP mục 1.5",
+  "question": "Khai báo hàm nào hợp lệ?",
+  "options": [
+   "def f(a, b=1, *args, **kwargs):",
+   "def f(a=1, b):",
+   "def f(**kwargs, *args):",
+   "def f(*args, **kwargs, a):"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: thứ tự bắt buộc trong `def` là: tham số thường, tham số có giá trị mặc định, `*args`, rồi `**kwargs`. `def f(a, b=1, *args, **kwargs):` đúng thứ tự đó.\nVì sao các phương án khác sai:\n- `def f(a=1, b):`: tham số không mặc định `b` đứng sau tham số có mặc định `a`, gây `SyntaxError`.\n- `def f(**kwargs, *args):`: `**kwargs` phải đứng cuối cùng.\n- `def f(*args, **kwargs, a):`: sau `**kwargs` không được có tham số nào nữa.\nGhi nhớ: thường, mặc định, `*args`, `**kwargs` (kwargs luôn cuối)."
+ },
+ {
+  "id": "mcq_unpack_star",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 2,
+  "difficulty": 2,
+  "title": "Unpacking có dấu *",
+  "source": "TONG_HOP mục 1.4",
+  "question": "a, *b = [1, 2, 3, 4]; print(b) in ra?",
+  "options": [
+   "2",
+   "[2, 3, 4]",
+   "(2, 3, 4)",
+   "[1, 2, 3]"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: trong `a, *b = [1, 2, 3, 4]`, `a` lấy phần tử đầu là 1; biến có dấu `*` gom TẤT CẢ phần tử còn lại vào một LIST, nên `b = [2, 3, 4]`.\nVí dụ khác: `a, *b, c = [1, 2, 3, 4]` cho `a=1, b=[2, 3], c=4`.\nVì sao các phương án khác sai:\n- `2`: b không phải một phần tử mà là cả nhóm còn lại.\n- `(2, 3, 4)`: biến có `*` luôn là list, không phải tuple.\n- `[1, 2, 3]`: đây là kết quả của `*b, a = ...` (gom phần đầu), không phải phần cuối.\nGhi nhớ: biến có `*` gom phần còn lại thành list."
+ },
+ {
+  "id": "mcq_alias",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 3,
+  "difficulty": 1,
+  "title": "b = a là alias",
+  "source": "TONG_HOP mục 10 – Bẫy 1",
+  "question": "a = [1,2]; b = a; b.append(3); print(a) in ra?",
+  "options": [
+   "[1, 2]",
+   "[3]",
+   "[1, 2, 3]",
+   "Lỗi"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: `b = a` KHÔNG tạo list mới, chỉ gắn thêm một cái tên `b` cho cùng object mà `a` đang trỏ tới (alias). `b.append(3)` sửa chính object đó nên in `a` cũng thấy `[1, 2, 3]`.\nVì sao các phương án khác sai:\n- `[1, 2]`: sẽ đúng nếu b là bản copy (`b = a.copy()`), nhưng ở đây không copy.\n- `[3]`: append thêm vào cuối, không thay thế nội dung.\n- `Lỗi`: không có lỗi nào xảy ra, list là mutable nên append hợp lệ.\nGhi nhớ: `b = a` không copy; muốn copy dùng `a.copy()`, `a[:]`, `list(a)`."
+ },
+ {
+  "id": "mcq_is_eq",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 3,
+  "difficulty": 1,
+  "title": "== và is",
+  "source": "TONG_HOP mục 4.2",
+  "question": "a = [1]; b = [1]; print(a == b, a is b) in ra?",
+  "options": [
+   "True False",
+   "True True",
+   "False False",
+   "False True"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: `==` so sánh GIÁ TRỊ (hai list đều là `[1]` nên True); `is` so sánh DANH TÍNH, tức hỏi hai tên có trỏ vào cùng một object không. `[1]` và `[1]` viết riêng là hai object khác nhau, nên `a is b` là False.\nOutput thật: `True False`.\nVì sao các phương án khác sai:\n- `True True`: chỉ đúng nếu `b = a` (cùng một object).\n- `False False`: sai vì giá trị hai list bằng nhau.\n- `False True`: không thể, nếu cùng object thì chắc chắn bằng nhau.\nGhi nhớ: `==` giống giá trị, `is` cùng object."
+ },
+ {
+  "id": "mcq_shallow",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 3,
+  "difficulty": 2,
+  "title": "Shallow copy với list lồng",
+  "source": "TONG_HOP mục 4.4",
+  "question": "a = [[1],[2]]; b = a.copy(); b[0].append(9); print(a) in ra?",
+  "options": [
+   "[[1], [2]]",
+   "[[1, 9], [2, 9]]",
+   "[[9], [2]]",
+   "[[1, 9], [2]]"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: `a.copy()` là shallow copy, chỉ sao chép list ngoài; các list con `[1]`, `[2]` vẫn là cùng object ở cả `a` và `b`. `b[0].append(9)` sửa list con dùng chung nên `a` thấy `[[1, 9], [2]]`.\nVì sao các phương án khác sai:\n- `[[1], [2]]`: sẽ đúng nếu dùng `copy.deepcopy(a)` (copy cả các lớp lồng nhau).\n- `[[1, 9], [2, 9]]`: chỉ có `b[0]` được append, phần tử `[2]` không bị chạm.\n- `[[9], [2]]`: append thêm vào cuối list con, không thay thế phần tử.\nGhi nhớ: copy() và `[:]` chỉ là shallow; list lồng nhau thì dùng `copy.deepcopy`."
+ },
+ {
+  "id": "mcq_range_end",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 3,
+  "difficulty": 1,
+  "title": "range không gồm điểm cuối",
+  "source": "TONG_HOP mục 10 – Bẫy 8",
+  "question": "list(range(3, 0, -1)) là?",
+  "options": [
+   "[3, 2, 1, 0]",
+   "[3, 2, 1]",
+   "[0, 1, 2, 3]",
+   "[]"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: `range(start, stop, step)` KHÔNG bao giờ gồm `stop`. Với `range(3, 0, -1)` đi từ 3 xuống và dừng trước 0, được `[3, 2, 1]`.\nVì sao các phương án khác sai:\n- `[3, 2, 1, 0]`: sai vì tưởng stop = 0 được tính vào.\n- `[0, 1, 2, 3]`: sai chiều, step là -1 nên đếm giảm.\n- `[]`: range rỗng chỉ xảy ra khi bước đi sai hướng, ví dụ `range(3, 0)` (step mặc định +1).\nGhi nhớ: `range(a, b)` không gồm b; muốn đếm ngược hết về 0 phải `range(n, -1, -1)`."
+ },
+ {
+  "id": "mcq_plus_new",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 4,
+  "difficulty": 2,
+  "title": "L + [x] tạo list mới",
+  "source": "TONG_HOP mục 10 – Bẫy 3",
+  "question": "a = [1]; b = a; a = a + [2]; print(b) in ra?",
+  "options": [
+   "[1, 2]",
+   "[2]",
+   "[1]",
+   "Lỗi"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: `a + [2]` tạo ra một list MỚI `[1, 2]`, rồi `a = ...` gán lại tên `a` sang list mới đó. `b` vẫn trỏ list cũ `[1]` nên `print(b)` ra `[1]`.\nVì sao các phương án khác sai:\n- `[1, 2]`: đúng nếu viết `a += [2]` hoặc `a.append(2)` (sửa tại chỗ list cũ).\n- `[2]`: không có phép nào làm mất phần tử 1.\n- `Lỗi`: nối list với list là hợp lệ.\nGhi nhớ: `L + [x]` tạo list mới; `L += [x]` và `L.append(x)` sửa list cũ."
+ },
+ {
+  "id": "mcq_func_rebind",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 4,
+  "difficulty": 2,
+  "title": "Gán lại tên trong hàm",
+  "source": "TONG_HOP mục 10 – Bẫy 4",
+  "question": "def f(x):\n    x = x + [1]\nL = [0]\nf(L)\nprint(L) in ra?",
+  "options": [
+   "[0]",
+   "[0, 1]",
+   "[1]",
+   "None"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: khi gọi `f(L)`, tham số `x` là một tên mới cùng trỏ vào list của `L`. Dòng `x = x + [1]` tạo list MỚI rồi gán lại tên cục bộ `x` (rebinding), không hề sửa list mà `L` đang trỏ. Ra khỏi hàm, `L` vẫn là `[0]`.\nVì sao các phương án khác sai:\n- `[0, 1]`: chỉ xảy ra nếu viết `x.append(1)` hoặc `x += [1]` (mutation, sửa chính object).\n- `[1]`: không có thao tác nào thay thế nội dung của L.\n- `None`: L là biến list, hàm f không đổi nó; `None` chỉ là giá trị trả về của f.\nGhi nhớ: trong hàm, sửa object (append, `[i] = ...`) thì ngoài thấy; gán lại tên (`x = ...`) thì ngoài không thấy."
+ },
+ {
+  "id": "mcq_mutable_default",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 4,
+  "difficulty": 3,
+  "title": "Mutable default argument",
+  "source": "TONG_HOP mục 10 – Bẫy 6",
+  "question": "def f(x, L=[]):\n    L.append(x)\n    return L\nf(1)\nprint(f(2)) in ra?",
+  "options": [
+   "[2]",
+   "[1]",
+   "[[1], 2]",
+   "[1, 2]"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: giá trị mặc định `L=[]` được tạo MỘT LẦN khi `def` chạy, rồi dùng chung cho mọi lần gọi không truyền L. Lần 1 `f(1)` làm list thành `[1]`, lần 2 `f(2)` thêm vào đúng list đó nên ra `[1, 2]`.\nVì sao các phương án khác sai:\n- `[2]`: sẽ đúng nếu mỗi lần gọi tạo list mới (cách dùng `L=None`).\n- `[1]`: sai vì lần gọi thứ hai vẫn thêm 2 vào list.\n- `[[1], 2]`: append thêm từng phần tử, không lồng list cũ vào.\nCách sửa: `def f(x, L=None): if L is None: L = []`.\nGhi nhớ: không dùng list/dict làm giá trị mặc định; dùng None rồi tạo bên trong."
+ },
+ {
+  "id": "mcq_sorted_key",
+  "type": "mcq",
+  "topic": "hof",
+  "day": 5,
+  "difficulty": 1,
+  "title": "sorted với key và reverse",
+  "source": "TONG_HOP mục 2.1",
+  "question": "sorted([\"bb\",\"a\",\"ccc\"], key=len, reverse=True) là?",
+  "options": [
+   "['a', 'bb', 'ccc']",
+   "['bb', 'a', 'ccc']",
+   "['ccc', 'bb', 'a']",
+   "['ccc', 'a', 'bb']"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: `key=len` bảo `sorted` so sánh các chuỗi theo độ dài (1, 2, 3). Mặc định là tăng dần, `reverse=True` đảo thành giảm dần: `['ccc', 'bb', 'a']`.\nVì sao các phương án khác sai:\n- `['a', 'bb', 'ccc']`: là kết quả khi bỏ `reverse=True`.\n- `['bb', 'a', 'ccc']`: thứ tự này không theo quy tắc nào, giống thứ tự ban đầu.\n- `['ccc', 'a', 'bb']`: giảm dần theo độ dài thì `bb` (2) phải trước `a` (1).\nGhi nhớ: `sorted(iterable, key=..., reverse=...)` trả về list mới, key là hàm lấy khoá sắp xếp."
+ },
+ {
+  "id": "mcq_map_filter",
+  "type": "mcq",
+  "topic": "hof",
+  "day": 5,
+  "difficulty": 2,
+  "title": "Kết hợp filter và map",
+  "source": "TONG_HOP mục 2.1",
+  "question": "list(map(lambda x: x*2, filter(lambda x: x%2, [1,2,3,4,5]))) là?",
+  "options": [
+   "[2, 6, 10]",
+   "[4, 8]",
+   "[2, 4, 6, 8, 10]",
+   "[1, 3, 5]"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: chạy từ trong ra ngoài.\n1. `filter(lambda x: x%2, ...)` giữ phần tử có `x%2` khác 0 (đúng), tức số lẻ: `[1, 3, 5]`.\n2. `map(lambda x: x*2, ...)` nhân đôi từng phần tử: `[2, 6, 10]`.\nVì sao các phương án khác sai:\n- `[4, 8]`: lấy nhầm số chẵn rồi nhân đôi; filter ở đây giữ số lẻ vì `x%2` là 1 với số lẻ.\n- `[2, 4, 6, 8, 10]`: bỏ qua bước filter, nhân đôi cả 5 số.\n- `[1, 3, 5]`: có filter nhưng thiếu bước map nhân đôi.\nGhi nhớ: `filter` giữ phần tử có điều kiện đúng; `map` biến đổi từng phần tử; cả hai phải bọc `list(...)` để xem."
+ },
+ {
+  "id": "mcq_decor_no_return_wrapper",
+  "type": "mcq",
+  "topic": "hof",
+  "day": 6,
+  "difficulty": 2,
+  "title": "Decorator quên return wrapper",
+  "source": "TONG_HOP mục 10 – Bẫy 15",
+  "question": "def deco(fn):\n    def w(*a, **k):\n        return fn(*a, **k)\n\n@deco\ndef add(x, y):\n    return x + y\nadd(1, 2) gây ra?",
+  "options": [
+   "Trả về 3",
+   "TypeError (vì add đã thành None)",
+   "Trả về None",
+   "NameError"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: `@deco` tương đương `add = deco(add)`. Hàm `deco` không có `return w` nên trả về `None`, tức `add` trở thành `None`. Gọi `add(1, 2)` thành `None(1, 2)` và gây `TypeError: 'NoneType' object is not callable`.\nVì sao các phương án khác sai:\n- \"Trả về 3\": chỉ đúng khi `deco` có `return w`; thiếu dòng đó thì hàm thật đã bị mất.\n- \"Trả về None\": nghe giống nhưng sai; lỗi xảy ra vì không gọi được None.\n- `NameError`: tên `add` có tồn tại (giá trị None), `w` cũng được định nghĩa bên trong deco.\nGhi nhớ: decorator phải `return wrapper`."
+ },
+ {
+  "id": "mcq_wrapper_no_return",
+  "type": "mcq",
+  "topic": "hof",
+  "day": 6,
+  "difficulty": 2,
+  "title": "Wrapper quên return kết quả",
+  "source": "TONG_HOP mục 10 – Bẫy 15",
+  "question": "def deco(fn):\n    def w(*a, **k):\n        fn(*a, **k)\n    return w\n\n@deco\ndef add(x, y):\n    return x + y\nprint(add(1, 2)) in ra?",
+  "options": [
+   "3",
+   "TypeError",
+   "(1, 2)",
+   "None"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: hàm `w` có gọi `fn(*a, **k)` nhưng bỏ kết quả đi, không `return`. Hàm Python không có `return` thì trả về `None`, nên `print(add(1, 2))` in `None` (dù bên trong add đã tính ra 3).\nVì sao các phương án khác sai:\n- `3`: sẽ đúng nếu viết `return fn(*a, **k)`.\n- `TypeError`: `deco` đã `return w` nên `add` là hàm gọi được, không lỗi.\n- `(1, 2)`: wrapper không trả về đối số của mình.\nGhi nhớ: wrapper phải `return func(*args, **kwargs)`."
+ },
+ {
+  "id": "mcq_map_once",
+  "type": "mcq",
+  "topic": "tuan_tu",
+  "day": 7,
+  "difficulty": 2,
+  "title": "map chỉ duyệt một lần",
+  "source": "TONG_HOP mục 10 – Bẫy 9",
+  "question": "m = map(str, [1, 2]); list(m); print(list(m)) in ra?",
+  "options": [
+   "[]",
+   "['1', '2']",
+   "[1, 2]",
+   "Lỗi"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: `map` trả về một ITERATOR, chỉ đi qua dữ liệu một lần. `list(m)` đầu tiên đã lấy hết phần tử (kết quả bị bỏ), nên `list(m)` thứ hai gặp iterator đã cạn và ra `[]`.\nVì sao các phương án khác sai:\n- `['1', '2']`: chỉ đúng với lần duyệt đầu tiên.\n- `[1, 2]`: map(str, ...) đổi sang chuỗi nên không bao giờ ra số.\n- `Lỗi`: iterator cạn không báo lỗi khi dùng list(), chỉ cho list rỗng.\nGhi nhớ: `map`, `filter`, `zip`, generator chỉ duyệt một lần; cần lại thì tạo mới hoặc lưu thành list."
+ },
+ {
+  "id": "mcq_iterable_vs_iterator",
+  "type": "mcq",
+  "topic": "tuan_tu",
+  "day": 7,
+  "difficulty": 2,
+  "title": "Iterable không phải iterator",
+  "source": "TONG_HOP mục 3.1",
+  "question": "Đối tượng nào là iterable nhưng KHÔNG phải iterator?",
+  "options": [
+   "iter([1, 2, 3])",
+   "[1, 2, 3]",
+   "map(str, [1, 2])",
+   "(i for i in range(3))"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: iterable là thứ có `__iter__` (dùng được trong `for`); iterator là iterable có thêm `__next__`. List `[1, 2, 3]` là iterable nhưng KHÔNG có `__next__`: `next([1, 2, 3])` gây `TypeError`. Phải `iter([1, 2, 3])` mới được iterator.\nVì sao các phương án khác sai:\n- `iter([1, 2, 3])`: kết quả của iter() chính là iterator.\n- `map(str, [1, 2])`: map trả về iterator (đã có `__next__`).\n- `(i for i in range(3))`: generator expression cũng là iterator.\nGhi nhớ: list/tuple/str/dict là iterable; `iter(...)`, map, filter, zip, generator là iterator (dùng được `next`)."
+ },
+ {
+  "id": "mcq_any_all_empty",
+  "type": "mcq",
+  "topic": "tuan_tu",
+  "day": 7,
+  "difficulty": 2,
+  "title": "any và all với list rỗng",
+  "source": "TONG_HOP mục 3.2",
+  "question": "print(any([]), all([])) in ra?",
+  "options": [
+   "False False",
+   "True True",
+   "False True",
+   "True False"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng:\n- `any([])` hỏi \"có phần tử nào đúng không?\". List rỗng không có phần tử nào nên False.\n- `all([])` hỏi \"có phần tử nào sai không?\" (nếu không thì True). List rỗng không có phần tử sai nên True.\nOutput thật: `False True`.\nVì sao các phương án khác sai:\n- `False False`: sai ở `all([])`, không có phần tử sai nên không phải False.\n- `True True`: sai ở `any([])`, không có phần tử đúng.\n- `True False`: đảo ngược hai kết quả.\nGhi nhớ: `any([])` là False, `all([])` là True."
+ },
+ {
+  "id": "mcq_str_return",
+  "type": "mcq",
+  "topic": "oop",
+  "day": 8,
+  "difficulty": 2,
+  "title": "__str__ phải return",
+  "source": "TONG_HOP mục 10 – Bẫy 13",
+  "question": "class A:\n    def __str__(self):\n        print(\"x\")\nprint(A()) gây ra?",
+  "options": [
+   "TypeError",
+   "In ra x rồi in None",
+   "In ra địa chỉ object",
+   "In ra x"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: khi `print(A())` Python gọi `A().__str__()` và cần nhận về một CHUỖI. Hàm của ta chỉ `print(\"x\")` rồi kết thúc, tức trả về `None`, nên Python báo `TypeError: __str__ returned non-string (type NoneType)`.\nVì sao các phương án khác sai:\n- \"In ra x rồi in None\": Python không tự in None thay cho chuỗi; nó báo lỗi.\n- \"In ra địa chỉ object\": chỉ khi không định nghĩa `__str__`.\n- \"In ra x\": print trong `__str__` không thay cho return.\nCách đúng: `def __str__(self): return \"x\"`.\nGhi nhớ: `__str__` phải `return` chuỗi, không `print`."
+ },
+ {
+  "id": "mcq_super_missing",
+  "type": "mcq",
+  "topic": "oop",
+  "day": 9,
+  "difficulty": 2,
+  "title": "Quên super().__init__",
+  "source": "TONG_HOP mục 10 – Bẫy 14",
+  "question": "class P:\n    def __init__(self): self.a = 1\nclass C(P):\n    def __init__(self): self.b = 2\nprint(C().a) gây ra?",
+  "options": [
+   "In ra 1",
+   "AttributeError",
+   "In ra None",
+   "TypeError"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: `C.__init__` ghi đè `P.__init__`. Vì không gọi `super().__init__()`, đoạn `self.a = 1` của lớp cha không bao giờ chạy, nên đối tượng chỉ có `b`. Truy cập `C().a` gây `AttributeError`.\nVì sao các phương án khác sai:\n- \"In ra 1\": chỉ đúng nếu `C.__init__` gọi `super().__init__()`.\n- \"In ra None\": thuộc tính không tồn tại, nên là lỗi chứ không phải None.\n- `TypeError`: gọi `C()` không truyền đối số là hợp lệ vì `__init__(self)` không cần tham số.\nCách sửa: thêm `super().__init__()` ở dòng đầu `C.__init__`.\nGhi nhớ: lớp con có `__init__` riêng thì phải gọi `super().__init__(...)`."
+ },
+ {
+  "id": "mcq_magic_eq",
+  "type": "mcq",
+  "topic": "oop",
+  "day": 9,
+  "difficulty": 1,
+  "title": "Toán tử == ứng với magic method nào",
+  "source": "TONG_HOP mục 5.3",
+  "question": "a == b gọi magic method nào?",
+  "options": [
+   "__equal__",
+   "__cmp__",
+   "__is__",
+   "__eq__"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: `a == b` được Python dịch thành `a.__eq__(b)`. Ví dụ lớp có `__eq__` so sánh thuộc tính x: `V(1) == V(1)` ra `True`; lớp không định nghĩa thì mặc định so danh tính nên `W(1) == W(1)` ra `False`.\nVì sao các phương án khác sai:\n- `__equal__`: không tồn tại trong Python.\n- `__cmp__`: có ở Python 2, không còn tác dụng ở Python 3 (thay bằng `__eq__`, `__lt__`, ...).\n- `__is__`: không tồn tại; toán tử `is` không thể nạp chồng.\nGhi nhớ: `==` là `__eq__`, `<` là `__lt__`, `+` là `__add__`, `str()` là `__str__`."
+ },
+ {
+  "id": "mcq_magic_len",
+  "type": "mcq",
+  "topic": "oop",
+  "day": 10,
+  "difficulty": 1,
+  "title": "len(obj) ứng với magic method",
+  "source": "TONG_HOP mục 5.3",
+  "question": "len(obj) gọi magic method nào?",
+  "options": [
+   "__len__",
+   "__size__",
+   "__length__",
+   "__count__"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: `len(obj)` gọi `obj.__len__()` và dùng số nguyên nó trả về. Chỉ cần lớp có `__len__` là dùng được `len()` trên đối tượng.\nVì sao các phương án khác sai:\n- `__size__`, `__length__`, `__count__`: không phải magic method của Python; `len()` không biết đến chúng. Gọi `len(obj)` sẽ gây `TypeError: object of type ... has no len()`.\nGhi nhớ: `len(obj)` là `__len__`; `str(obj)` là `__str__`; `obj + x` là `__add__`; `obj == x` là `__eq__`."
+ },
+ {
+  "id": "mcq_np_axis",
+  "type": "mcq",
+  "topic": "numpy",
+  "day": 11,
+  "difficulty": 2,
+  "title": "axis=0 và axis=1",
+  "source": "TONG_HOP mục 6.3",
+  "question": "a = np.array([[1,2],[3,4]]); a.sum(axis=0) cho?",
+  "options": [
+   "[3 7]",
+   "[4 6]",
+   "10",
+   "[[4 6]]"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: với mảng 2 chiều `[[1, 2], [3, 4]]`, `axis=0` là trục hàng: phép tính chạy dọc xuống theo từng CỘT. Cột 1: 1+3 = 4; cột 2: 2+4 = 6. Kết quả `[4 6]`.\nVì sao các phương án khác sai:\n- `[3 7]`: là kết quả của `axis=1` (cộng ngang theo từng hàng: 1+2, 3+4).\n- `10`: là `a.sum()` không truyền axis (cộng toàn bộ).\n- `[[4 6]]`: sum bỏ mất trục được cộng, kết quả là mảng 1 chiều (chỉ có `keepdims=True` mới giữ chiều).\nGhi nhớ: `axis=0` là dọc theo hàng (kết quả theo cột); `axis=1` là ngang qua cột (kết quả theo hàng)."
+ },
+ {
+  "id": "mcq_arange_linspace",
+  "type": "mcq",
+  "topic": "numpy",
+  "day": 11,
+  "difficulty": 2,
+  "title": "arange và linspace",
+  "source": "TONG_HOP mục 6.1",
+  "question": "len(np.arange(0, 10, 2)) và len(np.linspace(0, 10, 2)) lần lượt là?",
+  "options": [
+   "5 và 5",
+   "6 và 2",
+   "5 và 2",
+   "2 và 5"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng:\n- `np.arange(0, 10, 2)` = `[0 2 4 6 8]`: đi theo BƯỚC 2 và KHÔNG gồm điểm cuối 10, 5 phần tử.\n- `np.linspace(0, 10, 2)` = `[ 0. 10.]`: tham số thứ ba là SỐ ĐIỂM, và gồm cả hai đầu, nên đúng 2 phần tử.\nVì sao các phương án khác sai:\n- \"5 và 5\": nhầm `linspace` dùng bước 2; thực ra con số 2 là số điểm.\n- \"6 và 2\": nhầm arange gồm điểm cuối 10.\n- \"2 và 5\": đảo ngược hai kết quả.\nGhi nhớ: `arange(start, stop, step)` không gồm stop; `linspace(start, stop, num)` gồm stop và có đúng `num` điểm."
+ },
+ {
+  "id": "mcq_np_and",
+  "type": "mcq",
+  "topic": "numpy",
+  "day": 11,
+  "difficulty": 2,
+  "title": "and với mảng NumPy",
+  "source": "TONG_HOP mục 10 – Bẫy 12",
+  "question": "x = np.array([1,2,3,4,5]); x[(x > 1) and (x < 4)] gây ra?",
+  "options": [
+   "[2 3]",
+   "[2 3 4]",
+   "[False True True False False]",
+   "ValueError"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: `and` đòi hỏi mỗi vế là MỘT giá trị đúng/sai, nhưng `x > 1` là cả mảng bool nên NumPy không biết lấy giá trị nào và báo `ValueError: The truth value of an array ... is ambiguous`. Phải dùng `&` (so từng phần tử) và bọc ngoặc: `x[(x > 1) & (x < 4)]` cho `[2 3]`.\nVì sao các phương án khác sai:\n- `[2 3]`: là kết quả của cách viết đúng bằng `&`, không phải của `and`.\n- `[2 3 4]`: không khớp điều kiện `< 4` (4 bị loại).\n- `[False True True False False]`: đó là mặt nạ bool, nhưng `and` không tạo ra được nó và còn lỗi trước đó.\nGhi nhớ: mảng NumPy/Pandas dùng `&`, `|`, `~` và bọc ngoặc từng điều kiện, không dùng `and`, `or`, `not`."
+ },
+ {
+  "id": "mcq_np_view",
+  "type": "mcq",
+  "topic": "numpy",
+  "day": 11,
+  "difficulty": 3,
+  "title": "Slicing tạo view",
+  "source": "TONG_HOP mục 10 – Bẫy 11",
+  "question": "x = np.array([1,2,3,4,5]); v = x[1:3]; v[0] = 99; print(x[1]) in ra?",
+  "options": [
+   "99",
+   "2",
+   "1",
+   "Lỗi"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: slicing mảng NumPy `x[1:3]` trả về VIEW, tức nhìn vào cùng vùng nhớ của `x`, không copy. `v[0] = 99` thực chất sửa `x[1]`, nên `print(x[1])` ra `99`.\nVì sao các phương án khác sai:\n- `2`: là giá trị ban đầu, sẽ đúng nếu `v = x[1:3].copy()`.\n- `1`: là x[0], không phải x[1].\n- `Lỗi`: sửa phần tử mảng NumPy là hợp lệ.\nLưu ý: khác với list (slice list là bản copy mới).\nGhi nhớ: slicing NumPy là view; muốn tách riêng dùng `.copy()`."
+ },
+ {
+  "id": "mcq_loc_iloc",
+  "type": "mcq",
+  "topic": "pandas",
+  "day": 12,
+  "difficulty": 2,
+  "title": "loc gồm điểm cuối, iloc không",
+  "source": "TONG_HOP mục 10 – Bẫy 11",
+  "question": "DataFrame có index mặc định 0..3. len(df.loc[0:2]) và len(df.iloc[0:2]) lần lượt là?",
+  "options": [
+   "2 và 2",
+   "3 và 2",
+   "3 và 3",
+   "2 và 3"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: với index mặc định 0..3:\n- `df.loc[0:2]` dùng NHÃN và gồm cả điểm cuối: nhãn 0, 1, 2 nên 3 hàng.\n- `df.iloc[0:2]` dùng VỊ TRÍ và không gồm điểm cuối (như slice list): vị trí 0, 1 nên 2 hàng.\nVì sao các phương án khác sai:\n- \"2 và 2\": sai ở loc, loc gồm điểm cuối.\n- \"3 và 3\": sai ở iloc, iloc không gồm điểm cuối.\n- \"2 và 3\": đảo ngược hai kết quả.\nGhi nhớ: `loc` theo nhãn và gồm điểm cuối; `iloc` theo vị trí và không gồm điểm cuối."
+ },
+ {
+  "id": "mcq_pd_and",
+  "type": "mcq",
+  "topic": "pandas",
+  "day": 12,
+  "difficulty": 2,
+  "title": "Điều kiện kết hợp trong pandas",
+  "source": "TONG_HOP mục 10 – Bẫy 12",
+  "question": "Cách lọc đúng các hàng có a > 1 và b < 5?",
+  "options": [
+   "df[df[\"a\"] > 1 and df[\"b\"] < 5]",
+   "df[df[\"a\"] > 1 & df[\"b\"] < 5]",
+   "df[(df[\"a\"] > 1) & (df[\"b\"] < 5)]",
+   "df[(df[\"a\"] > 1) and (df[\"b\"] < 5)]"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: mỗi điều kiện `df[\"a\"] > 1` là một Series bool; ghép bằng `&` (và), `|` (hoặc) so từng phần tử. Ngoặc bắt buộc vì `&` có độ ưu tiên cao hơn phép so sánh.\nVì sao các phương án khác sai:\n- `df[df[\"a\"] > 1 and df[\"b\"] < 5]`: `and` không dùng được với Series, gây `ValueError: truth value ... is ambiguous`.\n- `df[df[\"a\"] > 1 & df[\"b\"] < 5]`: không có ngoặc nên `&` chạy trước phép so sánh, kết quả sai hoặc lỗi.\n- `df[(df[\"a\"] > 1) and (df[\"b\"] < 5)]`: có ngoặc nhưng vẫn dùng `and` nên vẫn ValueError.\nGhi nhớ: điều kiện kết hợp dùng `&`, `|` và ngoặc từng điều kiện."
+ },
+ {
+  "id": "mcq_df_axis",
+  "type": "mcq",
+  "topic": "pandas",
+  "day": 12,
+  "difficulty": 2,
+  "title": "axis=1 trong DataFrame",
+  "source": "TONG_HOP mục 7.4",
+  "question": "df.sum(axis=1) cho kết quả tính theo?",
+  "options": [
+   "Từng cột (mỗi cột ra một tổng)",
+   "Toàn bộ bảng ra một số",
+   "Chỉ các cột kiểu số, trả về DataFrame",
+   "Từng hàng (mỗi hàng ra một tổng)"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: `axis=1` đi NGANG qua các cột, gộp mỗi hàng thành một giá trị, nên `df.sum(axis=1)` ra một tổng cho mỗi hàng. Ví dụ DataFrame có a=[1,2,3,4], b=[5,6,7,8] cho `[6, 8, 10, 12]`; còn `axis=0` cho `[10, 26]`.\nVì sao các phương án khác sai:\n- \"Từng cột\": là `axis=0` (mặc định).\n- \"Toàn bộ bảng ra một số\": phải gọi `df.sum().sum()`; `sum(axis=1)` vẫn ra một Series.\n- \"Trả về DataFrame\": sum theo trục trả về Series, không phải DataFrame.\nGhi nhớ: `axis=0` kết quả theo cột; `axis=1` kết quả theo hàng."
+ },
+ {
+  "id": "mcq_tuple_immutable_fn",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 14,
+  "difficulty": 2,
+  "title": "Tuple không bị đổi khi truyền vào hàm",
+  "source": "TONG_HOP mục 10 – Bẫy 5",
+  "question": "def f(t):\n    t += (1,)\nx = (0,)\nf(x)\nprint(x) in ra?",
+  "options": [
+   "(0, 1)",
+   "(0,)",
+   "(1,)",
+   "Lỗi"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: tuple là immutable nên không có cách sửa tại chỗ. `t += (1,)` tạo tuple MỚI `(0, 1)` và gán lại tên cục bộ `t`; tuple gốc mà `x` trỏ vẫn là `(0,)`.\nVì sao các phương án khác sai:\n- `(0, 1)`: chỉ đúng nếu tuple sửa được như list, nhưng tuple không làm được.\n- `(1,)`: không có gì thay thế phần tử cũ.\n- `Lỗi`: `+=` với tuple hợp lệ (tạo tuple mới), không lỗi.\nSo sánh với list: `def f(t): t += [1]` sẽ sửa list gốc vì list mutable.\nGhi nhớ: int, str, tuple truyền vào hàm không bao giờ bị đổi."
+ },
+ {
+  "id": "mcq_gen_once",
+  "type": "mcq",
+  "topic": "tuan_tu",
+  "day": 14,
+  "difficulty": 2,
+  "title": "Generator chỉ duyệt một lần",
+  "source": "TONG_HOP mục 10 – Bẫy 9",
+  "question": "g = (i for i in range(3)); print(sum(g), sum(g)) in ra?",
+  "options": [
+   "3 3",
+   "0 0",
+   "3 0",
+   "3 6"
+  ],
+  "answer": 2,
+  "explanation": "Vì sao đúng: `(i for i in range(3))` là generator expression, một iterator chỉ chạy một lần. `sum(g)` đầu tiên duyệt hết (0+1+2 = 3), `sum(g)` thứ hai gặp generator đã cạn nên cộng không phần tử nào, ra 0. Output thật: `3 0`.\nVì sao các phương án khác sai:\n- `3 3`: sẽ đúng nếu g là list (`[i for i in range(3)]`) vì list duyệt được nhiều lần.\n- `0 0`: sai vì lần đầu vẫn đủ dữ liệu.\n- `3 6`: generator không tích luỹ kết quả giữa hai lần gọi.\nGhi nhớ: `map`, `filter`, `zip`, generator chỉ duyệt một lần."
+ },
+ {
+  "id": "mcq_plus_eq_old",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 14,
+  "difficulty": 2,
+  "title": "+= sửa list cũ",
+  "source": "TONG_HOP mục 10 – Bẫy 3",
+  "question": "L = [1]; M = L; L += [2]; print(M) in ra?",
+  "options": [
+   "[1, 2]",
+   "[1]",
+   "[2]",
+   "Lỗi"
+  ],
+  "answer": 0,
+  "explanation": "Vì sao đúng: với list, `L += [2]` hoạt động như `L.extend([2])`, tức SỬA TẠI CHỖ list cũ, không tạo list mới. `M = L` đã cho `M` cùng trỏ list đó, nên `M` cũng thấy `[1, 2]`.\nVì sao các phương án khác sai:\n- `[1]`: sẽ đúng nếu viết `L = L + [2]` (tạo list mới, M vẫn giữ list cũ).\n- `[2]`: phần tử 1 không biến mất.\n- `Lỗi`: `+=` với list là hợp lệ.\nGhi nhớ: `L += [x]` và `L.append(x)` sửa list cũ; `L + [x]` tạo list mới."
+ },
+ {
+  "id": "mcq_alias_func_append",
+  "type": "mcq",
+  "topic": "bien",
+  "day": 14,
+  "difficulty": 3,
+  "title": "Sửa object trong hàm thì ngoài thấy",
+  "source": "TONG_HOP mục 10 – Bẫy 4",
+  "question": "def f(x):\n    x.append(1)\n    x = [9]\nL = [0]\nf(L)\nprint(L) in ra?",
+  "options": [
+   "[0]",
+   "[9]",
+   "[1]",
+   "[0, 1]"
+  ],
+  "answer": 3,
+  "explanation": "Vì sao đúng: trong hàm, `x` ban đầu cùng trỏ list của `L`.\n1. `x.append(1)` sửa chính object đó (mutation), nên `L` thành `[0, 1]`.\n2. `x = [9]` chỉ gán lại tên `x` sang list mới (rebinding), không ảnh hưởng `L`.\nVì sao các phương án khác sai:\n- `[0]`: bỏ qua mutation ở bước 1; append đã làm L đổi.\n- `[9]`: tưởng gán lại x làm đổi L, nhưng rebinding không đi ra ngoài hàm.\n- `[1]`: không có thao tác nào xoá phần tử 0.\nGhi nhớ: sửa object thì ngoài thấy; gán lại tên thì ngoài không thấy."
+ },
+ {
+  "id": "fill_nonlocal",
+  "type": "fill",
+  "topic": "hof",
+  "day": 6,
+  "difficulty": 2,
+  "title": "Khai báo nonlocal",
+  "source": "TONG_HOP mục 2.3",
+  "question": "def create_counter():\n    count = 0\n    def inc():\n        ____\n        count += 1\n        return count\n    return inc",
+  "accept": [
+   "nonlocal count"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `inc` là hàm lồng bên trong, muốn tăng biến `count` của hàm bao ngoài `create_counter`. `nonlocal count` báo cho Python biết `count` là biến của hàm bao ngoài, không phải biến cục bộ mới.\nNếu bỏ dòng này: `count += 1` được hiểu là gán, nên Python coi `count` là biến cục bộ của `inc` nhưng chưa có giá trị, gây `UnboundLocalError`.\n`global count` không dùng được ở đây, vì `count` không phải biến toàn cục.\nGhi nhớ: gán lại biến của hàm bao ngoài thì dùng `nonlocal`; của module thì dùng `global`."
+ },
+ {
+  "id": "fill_global",
+  "type": "fill",
+  "topic": "bien",
+  "day": 4,
+  "difficulty": 1,
+  "title": "Khai báo global",
+  "source": "TONG_HOP mục 4.5",
+  "question": "counter = 0\ndef inc():\n    ____\n    counter += 1\ninc()",
+  "accept": [
+   "global counter"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `counter` nằm ngoài hàm (biến toàn cục). `global counter` cho phép gán lại nó bên trong `inc`.\nNếu bỏ dòng này: `counter += 1` làm Python coi `counter` là biến cục bộ chưa có giá trị, và gây `UnboundLocalError`.\nGhi nhớ: chỉ ĐỌC biến toàn cục thì không cần khai báo; GÁN LẠI thì phải `global`."
+ },
+ {
+  "id": "fill_wraps",
+  "type": "fill",
+  "topic": "hof",
+  "day": 6,
+  "difficulty": 2,
+  "title": "Dòng @wraps",
+  "source": "TONG_HOP mục 2.4",
+  "question": "from functools import wraps\ndef log(func):\n    ____\n    def wrapper(*args, **kwargs):\n        print(\"call\")\n        return func(*args, **kwargs)\n    return wrapper",
+  "accept": [
+   "@wraps(func)",
+   "@functools.wraps(func)"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `@wraps(func)` đặt trên `wrapper` để wrapper \"mượn\" tên và docstring của hàm gốc.\nNếu bỏ dòng này: code vẫn chạy bình thường, nhưng hàm được trang trí có `__name__` là `'wrapper'` thay vì tên hàm gốc, và mất docstring, gây khó khi debug.\nCần dòng `from functools import wraps` ở trên (hoặc viết `@functools.wraps(func)`).\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`."
+ },
+ {
+  "id": "fill_return_wrapper",
+  "type": "fill",
+  "topic": "hof",
+  "day": 6,
+  "difficulty": 1,
+  "title": "Decorator trả về wrapper",
+  "source": "TONG_HOP mục 10 – Bẫy 15",
+  "question": "def log(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs)\n    ____",
+  "accept": [
+   "return wrapper"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `return wrapper` trả về hàm bao `wrapper` (không có dấu ngoặc, vì ta trả về chính hàm chứ không gọi nó) để `@log` thay hàm gốc bằng wrapper.\nNếu bỏ dòng này: `log` trả về `None`, hàm được trang trí trở thành `None`, gọi nó gây `TypeError: 'NoneType' object is not callable`.\nNếu viết nhầm `return wrapper()` thì wrapper bị gọi ngay khi trang trí, sai.\nGhi nhớ: decorator `return wrapper`, không có ngoặc."
+ },
+ {
+  "id": "fill_return_func_call",
+  "type": "fill",
+  "topic": "hof",
+  "day": 6,
+  "difficulty": 2,
+  "title": "Wrapper trả về kết quả",
+  "source": "TONG_HOP mục 10 – Bẫy 15",
+  "question": "def log(func):\n    def wrapper(*args, **kwargs):\n        print(\"call\")\n        ____\n    return wrapper",
+  "accept": [
+   "return func(*args, **kwargs)"
+  ],
+  "explanation": "Vai trò của dòng cần điền: gọi hàm gốc với đúng đối số và trả kết quả của nó ra ngoài. `*args, **kwargs` chuyển tiếp mọi đối số vị trí và từ khoá.\nNếu bỏ dòng này: wrapper không gọi hàm gốc; hoặc nếu chỉ gọi `func(...)` mà không return thì kết quả trả về là `None`.\nNếu viết `return func()`: thiếu đối số, gây `TypeError`.\nGhi nhớ: wrapper phải `return func(*args, **kwargs)`."
+ },
+ {
+  "id": "fill_kwargs_items",
+  "type": "fill",
+  "topic": "kieu_du_lieu",
+  "day": 2,
+  "difficulty": 2,
+  "title": "Duyệt **kwargs",
+  "source": "TONG_HOP mục 1.5",
+  "question": "def show(**kwargs):\n    ____\n        print(k, v)\nshow(a=1, b=2)",
+  "accept": [
+   "for k, v in kwargs.items():"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `kwargs` là dict `{'a': 1, 'b': 2}`. `for k, v in kwargs.items():` duyệt từng cặp (khoá, giá trị) và gán vào `k`, `v` để dòng `print(k, v)` dùng.\nNếu viết `for k, v in kwargs:`: duyệt dict chỉ cho khoá (chuỗi `'a'`), một ký tự không tách được thành hai biến, gây `ValueError`.\nOutput đúng: `a 1` rồi `b 2`.\nGhi nhớ: duyệt dict lấy cả khoá và giá trị thì dùng `.items()`."
+ },
+ {
+  "id": "fill_lambda_key",
+  "type": "fill",
+  "topic": "hof",
+  "day": 5,
+  "difficulty": 2,
+  "title": "Lambda cho key",
+  "source": "TONG_HOP mục 2.1",
+  "question": "words = [\"bb\", \"a\", \"ccc\"]\nprint(sorted(words, key=____))",
+  "accept": [
+   "lambda w: len(w)",
+   "lambda x: len(x)",
+   "lambda s: len(s)",
+   "len"
+  ],
+  "explanation": "Vai trò của chỗ trống: `key` nhận một HÀM; `sorted` gọi hàm đó cho từng phần tử và sắp xếp theo giá trị trả về. `lambda w: len(w)` (hay gọn hơn là `len`) cho độ dài, nên kết quả `['a', 'bb', 'ccc']`.\nNếu viết `key=len(w)`: `w` chưa tồn tại, gây `NameError`; nếu viết `key=lambda w: w` thì sắp theo bảng chữ cái, không theo độ dài.\nGhi nhớ: `key=` nhận hàm, không phải kết quả gọi hàm."
+ },
+ {
+  "id": "fill_yield",
+  "type": "fill",
+  "topic": "tuan_tu",
+  "day": 7,
+  "difficulty": 2,
+  "title": "Dòng yield",
+  "source": "TONG_HOP mục 3.4",
+  "question": "def count_up(n):\n    i = 1\n    while i <= n:\n        ____\n        i += 1",
+  "accept": [
+   "yield i"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `yield i` trả giá trị hiện tại của `i` cho nơi gọi rồi TẠM DỪNG hàm, lần sau chạy tiếp từ đó. Nhờ có `yield`, `count_up` là generator: `list(count_up(3))` ra `[1, 2, 3]`.\nNếu bỏ dòng này: hàm không còn `yield` nên không phải generator; nó chạy hết vòng lặp rồi trả về `None`, và `list(count_up(3))` gây `TypeError`.\nNếu thay bằng `return i`: hàm kết thúc ngay ở lần đầu, chỉ ra `1`.\nGhi nhớ: hàm có `yield` là generator; `yield` tạm dừng, `return` kết thúc."
+ },
+ {
+  "id": "fill_stopiteration",
+  "type": "fill",
+  "topic": "tuan_tu",
+  "day": 7,
+  "difficulty": 3,
+  "title": "Kết thúc iterator",
+  "source": "TONG_HOP mục 3.3",
+  "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= self.n:\n            ____\n        self.i += 1\n        return self.i",
+  "accept": [
+   "raise StopIteration"
+  ],
+  "explanation": "Vai trò của dòng cần điền: khi hết dữ liệu, `__next__` phải `raise StopIteration` để vòng `for` biết dừng.\nNếu thay bằng `pass`: `self.i` vẫn tăng quá n và hàm cứ trả giá trị mãi, vòng `for` lặp vô hạn.\nNếu dùng `return None`: vòng `for` coi `None` là một phần tử và cũng không dừng.\nGhi nhớ: iterator tự viết kết thúc bằng `raise StopIteration`."
+ },
+ {
+  "id": "fill_return_self",
+  "type": "fill",
+  "topic": "tuan_tu",
+  "day": 7,
+  "difficulty": 2,
+  "title": "__iter__ của iterator",
+  "source": "TONG_HOP mục 3.3",
+  "question": "class Count:\n    def __iter__(self):\n        ____",
+  "accept": [
+   "return self"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `__iter__` phải trả về một iterator. Lớp `Count` đã có `__next__` nên chính nó là iterator, vì vậy `return self`.\nNếu bỏ dòng này (hàm không return): `__iter__` trả về `None`, và `for x in Count()` gây `TypeError: iter() returned non-iterator of type 'NoneType'`.\nGhi nhớ: iterator tự viết: `__iter__` trả về `self`, `__next__` trả phần tử kế tiếp hoặc `raise StopIteration`."
+ },
+ {
+  "id": "fill_str_return",
+  "type": "fill",
+  "topic": "oop",
+  "day": 8,
+  "difficulty": 1,
+  "title": "__str__ trả về chuỗi",
+  "source": "TONG_HOP mục 10 – Bẫy 13",
+  "question": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):\n        ____",
+  "accept": [
+   "return self.name"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `__str__` quyết định chuỗi hiển thị khi `print(obj)` hoặc `str(obj)`. Phải RETURN một chuỗi: `return self.name`.\nNếu viết `print(self.name)` thay vì return: hàm trả về `None`, và `print(Person(\"An\"))` gây `TypeError: __str__ returned non-string`.\nNếu bỏ hẳn `__str__`: `print` hiện dạng mặc định như `<__main__.Person object at 0x...>`.\nGhi nhớ: `__str__` phải `return` chuỗi."
+ },
+ {
+  "id": "fill_super_init",
+  "type": "fill",
+  "topic": "oop",
+  "day": 9,
+  "difficulty": 2,
+  "title": "Gọi __init__ của lớp cha",
+  "source": "TONG_HOP mục 10 – Bẫy 14",
+  "question": "class Animal:\n    def __init__(self, name, color):\n        self.name = name\n        self.color = color\nclass Dog(Animal):\n    def __init__(self, name, color, breed):\n        ____\n        self.breed = breed",
+  "accept": [
+   "super().__init__(name, color)",
+   "Animal.__init__(self, name, color)"
+  ],
+  "explanation": "Vai trò của dòng cần điền: gọi `__init__` của lớp cha `Animal` để thiết lập `name` và `color`, rồi `Dog` tự thêm `breed`. `super().__init__(name, color)` truyền hai đối số đó lên.\nNếu bỏ dòng này: `Dog.__init__` ghi đè `Animal.__init__`, nên `name` và `color` không được tạo; `Dog(\"Rex\", \"nau\", \"Husky\").name` gây `AttributeError`.\nNếu viết `super().__init__()` thiếu đối số: `TypeError: missing 2 required positional arguments`.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của cha."
+ },
+ {
+  "id": "fill_add_magic",
+  "type": "fill",
+  "topic": "oop",
+  "day": 10,
+  "difficulty": 2,
+  "title": "Nạp chồng toán tử +",
+  "source": "TONG_HOP mục 5.3",
+  "question": "class Vec:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        ____",
+  "accept": [
+   "return Vec(self.x + other.x, self.y + other.y)"
+  ],
+  "explanation": "Vai trò của dòng cần điền: `__add__` định nghĩa `v1 + v2`. Cần TẠO và TRẢ VỀ đối tượng `Vec` mới có từng thành phần được cộng: `Vec(self.x + other.x, self.y + other.y)`.\nNếu bỏ dòng này (hàm không return): `v1 + v2` ra `None`, và dùng tiếp như `(v1 + v2).x` gây `AttributeError`.\nNếu chỉ sửa `self.x += other.x`: làm đổi v1 gốc, không đúng ý nghĩa phép cộng.\nGhi nhớ: `+` là `__add__(self, other)` và phải `return` đối tượng mới."
+ },
+ {
+  "id": "fill_np_mask",
+  "type": "fill",
+  "topic": "numpy",
+  "day": 11,
+  "difficulty": 2,
+  "title": "Boolean mask kết hợp",
+  "source": "TONG_HOP mục 6.2",
+  "question": "arr = np.array([1, 2, 3, 4, 5, 6])\n# lấy các phần tử lớn hơn 2 và nhỏ hơn 5\nresult = arr[____]",
+  "accept": [
+   "(arr > 2) & (arr < 5)"
+  ],
+  "explanation": "Vai trò của chỗ trống: mặt nạ bool `(arr > 2) & (arr < 5)` cho `[F F T T F F]`; `arr[mask]` chọn các phần tử ở vị trí True, ra `[3 4]`.\nNếu viết `arr[arr > 2 and arr < 5]`: `and` không dùng được với mảng, gây `ValueError`.\nNếu thiếu ngoặc `arr > 2 & arr < 5`: `&` ưu tiên cao hơn nên tính `2 & arr` trước, gây lỗi hoặc kết quả sai.\nGhi nhớ: kết hợp điều kiện mảng bằng `&`, `|` và bọc ngoặc từng điều kiện."
+ },
+ {
+  "id": "fill_pd_idxmax",
+  "type": "fill",
+  "topic": "pandas",
+  "day": 12,
+  "difficulty": 2,
+  "title": "Tên con vật nặng nhất",
+  "source": "TONG_HOP mục 7.4",
+  "question": "# df có cột Animal và Weight\n# in tên con vật nặng nhất\n____",
+  "accept": [
+   "print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])",
+   "print(df.loc[df['Weight'].idxmax(), 'Animal'])",
+   "print(df.loc[df[\"Weight\"].idxmax(), 'Animal'])",
+   "print(df.loc[df['Weight'].idxmax(), \"Animal\"])"
+  ],
+  "explanation": "Vai trò của dòng cần điền:\n1. `df[\"Weight\"].idxmax()` trả về NHÃN hàng có Weight lớn nhất.\n2. `df.loc[nhãn, \"Animal\"]` lấy giá trị cột Animal tại hàng đó.\nCách khác sai: `df[\"Weight\"].max()` chỉ cho con số cân nặng lớn nhất, không phải tên con vật.\nDấu nháy đơn hay kép đều được.\nGhi nhớ: tìm hàng max bằng `idxmax()`, rồi lấy cột bằng `df.loc[nhãn, \"Cột\"]`."
+ },
+ {
+  "id": "fill_generic_default",
+  "type": "fill",
+  "topic": "bien",
+  "day": 4,
+  "difficulty": 3,
+  "title": "Tránh mutable default",
+  "source": "TONG_HOP mục 4.7",
+  "question": "def add_item(x, L=None):\n    ____\n        L = []\n    L.append(x)\n    return L",
+  "accept": [
+   "if L is None:"
+  ],
+  "explanation": "Vai trò của dòng cần điền: dùng `None` làm giá trị mặc định (bất biến), rồi `if L is None:` tạo list mới `[]` bên trong hàm, nên mỗi lần gọi không truyền L đều có list riêng.\nNếu để `L=[]` làm mặc định: list được dùng chung giữa các lần gọi, `add_item(1)` rồi `add_item(2)` ra `[1, 2]` thay vì `[2]`.\nDùng `is None` thay vì `not L`, vì `not L` cũng đúng với list rỗng người dùng truyền vào.\nGhi nhớ: không dùng list/dict làm giá trị mặc định; dùng `None` rồi tạo bên trong."
+ }
+]

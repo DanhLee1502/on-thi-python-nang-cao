@@ -1,0 +1,78 @@
+// Đọc/ghi tiến trình trong localStorage (1 key duy nhất), xuất/nhập JSON, reset.
+window.Store = (function () {
+  var KEY = "pyexam_progress_v1";
+  var state;
+
+  function blank() {
+    return { version: 1, updatedAt: null, theme: "light", days: {}, answers: {}, exams: [], currentExam: null };
+  }
+
+  function isValid(o) {
+    return !!o && typeof o === "object" && o.version === 1 &&
+      !!o.days && typeof o.days === "object" && !Array.isArray(o.days) &&
+      !!o.answers && typeof o.answers === "object" && !Array.isArray(o.answers) &&
+      Array.isArray(o.exams);
+  }
+
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY));
+      state = isValid(o) ? Object.assign(blank(), o) : blank();
+    } catch (e) {
+      state = blank();
+    }
+  }
+
+  function save() {
+    state.updatedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      alert("Không lưu được tiến trình: " + e.message);
+    }
+  }
+
+  // Trả về Promise. Trên claude.ai (khung sandbox chặn tải trực tiếp) dùng capability "downloads";
+  // mở bằng file:// thì tải bằng thẻ <a download> như cũ.
+  function exportJSON() {
+    var name = "tien_trinh_on_thi.json", json = JSON.stringify(state, null, 2);
+    if (window.claude && window.claude.use) {
+      return window.claude.use("downloads").then(function (d) {
+        if (!d) throw { code: "unavailable" };
+        return d.save({ filename: name, data: json });
+      });
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return Promise.resolve();
+  }
+
+  // Trả về Promise; chỉ ghi đè khi file đúng cấu trúc
+  function importJSON(file) {
+    return file.text().then(function (txt) {
+      var o;
+      try { o = JSON.parse(txt); } catch (e) { throw new Error("File không phải JSON hợp lệ."); }
+      if (!isValid(o)) throw new Error("File không đúng cấu trúc tiến trình (cần version 1, days, answers, exams).");
+      state = Object.assign(blank(), o);
+      save();
+    });
+  }
+
+  function reset() {
+    var theme = state.theme;
+    state = blank();
+    state.theme = theme;
+    save();
+  }
+
+  load();
+  return {
+    get state() { return state; },
+    save: save, exportJSON: exportJSON, importJSON: importJSON, reset: reset
+  };
+})();
