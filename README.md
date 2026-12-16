@@ -13,6 +13,14 @@ Double-click `index.html`, trang sẽ mở trong Chrome, Edge hoặc Firefox.
 
 Phím tắt: `Ctrl+Enter` để nộp hoặc chấm, `Esc` để đóng hộp thoại. Trong editor, `Tab` chèn 4 dấu cách, `Enter` giữ nguyên thụt lề của dòng trên.
 
+## Bản trên mạng
+
+Web được đăng ở **https://danhlee1502.github.io/on-thi-python-nang-cao/** (GitHub Pages, repo công khai `DanhLee1502/on-thi-python-nang-cao`, nhánh `main`, thư mục gốc). Trang có thẻ `noindex` nên Google không lập chỉ mục; chỉ người có link mới mở được.
+
+Cập nhật sau khi sửa: build và verify như trên, rồi trong thư mục `web_on_thi` chạy `git add -A`, `git commit -m "..."`, `git push`. Khoảng 1 phút sau trang tự cập nhật.
+
+Tiến trình trên bản mạng lưu trong trình duyệt theo tên miền, tách riêng với bản mở bằng file trên máy. Muốn chuyển thì dùng Xuất/Nhập JSON.
+
 ## Cấu trúc
 
 ```
