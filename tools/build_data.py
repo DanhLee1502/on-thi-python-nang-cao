@@ -28,6 +28,21 @@ DAYS = {
     13: ("Tổng ôn – thi thử 90 phút", [], ["0"]),
     14: ("Nhẹ nhàng – bảng bẫy, làm lại câu sai", [], ["10"]),
 }
+# Bộ "Trọng tâm" (cờ core trong questions.js): mọi câu tracing và điền khuyết, trừ NOT_CORE,
+# cộng các bài viết code trong CORE_CODE. Trắc nghiệm không thuộc bộ này (đề thi là tự luận).
+# Lý do chọn: bỏ bài trùng nhau, bài dài hơn một câu thi 15 phút, bài ngoài slide ôn tập 4–10.
+CORE_CODE = set("""
+code_keo_abc code_keo_dictcomp code_keo_loc code_keo_sapxep code_keo_tongtien code_dem_tan_suat code_tu_nhieu_nhat
+code_ch4_sua_default code_ch4_sua_global
+code_ch2s_temps code_ch2_sort_stations code_ch2_filter_valid code_ch2_custom_filter code_ch2_apply_n code_ch2s_pipeline
+code_ch2s_make_power code_ch2_counter code_log_call code_ch2s_check_non_empty code_ch2s_on_tap
+code_ch3s_zip3 code_ch3_any_all code_ch3s_chuoi_so code_ch3s_even_numbers code_ch3s_mul3 code_ch3s_pm25_gen
+code_oop_hcn code_oop_shape_square code_oop_student code_oop_shapes code_oop_complex code_oop_phanso
+code_np_tao_mang code_np_index code_np_organize code_np_stats
+code_pd_series_phone code_pd_series_sort code_pd_animal code_pd_fruit code_ch8s_th1 code_pm_b7
+""".split())
+NOT_CORE = {"tr_ch5s_abstract", "tr_ch5s_classmethod", "tr_ch5s_property"}  # ngoài slide ôn tập 8
+
 # Mục chứa lời giải bài tập của đợt → gói trong <details> để không lộ đáp án
 SPOILER = {"8"}
 
@@ -115,10 +130,14 @@ def load_src():
 
 def build_questions():
     qs = load_src()
+    missing = (CORE_CODE | NOT_CORE) - {q["id"] for q in qs}
+    assert not missing, f"id trong CORE_CODE/NOT_CORE không có trong data/src: {missing}"
+    for q in qs:
+        q["core"] = q["id"] in CORE_CODE or (q["type"] in ("trace", "fill") and q["id"] not in NOT_CORE)
     js = ("// File sinh tự động bởi tools/build_data.py từ data/src/*.json – sửa ở data/src rồi build lại\n"
           "window.QUESTIONS = " + json.dumps(qs, ensure_ascii=False, indent=1) + ";\n")
     open(os.path.join(ROOT, "data", "questions.js"), "w", encoding="utf-8").write(js)
-    print(f"questions.js: {len(qs)} câu")
+    print(f"questions.js: {len(qs)} câu, {sum(q['core'] for q in qs)} trọng tâm")
     return qs
 
 

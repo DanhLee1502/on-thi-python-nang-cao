@@ -96,7 +96,24 @@ Cách chấm điểm:
 - Câu tracing tính điểm theo tỷ lệ số dòng đúng, làm tròn tới 0,25.
 - Câu code tự chấm bằng rubric.
 
-Lịch sử các lần thi hiện ở Dashboard. Câu code (và câu NumPy/Pandas) được ưu tiên rút từ **bài của thầy**; mỗi đề có **tối đa 1 câu khó** (`difficulty: 3`).
+Lịch sử các lần thi hiện ở Dashboard. Đề chỉ rút trong **bộ Trọng tâm**. Câu HOF, OOP và NumPy/Pandas được ưu tiên rút từ **bài của thầy**; mỗi đề có **tối đa 1 câu khó** (`difficulty: 3`).
+
+## Bộ Trọng tâm
+
+Thêm ngày 17/12/2026 vì 256 câu là quá nhiều so với thời gian ôn. Bộ Trọng tâm có **150 câu**: 42 bài viết code (khoảng 8 giờ theo `timeMinutes`, so với 21 giờ của cả 101 bài), 92 câu tracing và 16 câu điền khuyết. Trắc nghiệm không thuộc bộ này vì đề thi là tự luận.
+
+- Bộ lọc ở mỗi đợt mặc định là **Trọng tâm**; bấm **Tất cả** để thấy mọi câu (câu trọng tâm có nhãn riêng).
+- Tiến độ đợt, điều kiện "Hoàn thành đợt" (80%), số liệu Dashboard và đề thi thử đều tính trên bộ Trọng tâm.
+- Câu ngoài bộ vẫn làm được và vẫn lưu kết quả; câu sai nào cũng hiện ở "Ôn lại câu sai".
+
+Danh sách nằm ở đầu `tools/build_data.py`: `CORE_CODE` (id các bài viết code được chọn) và `NOT_CORE` (câu tracing bị loại). Sửa hai tập đó rồi build lại; không thêm trường `core` vào `data/src`.
+
+Cách chọn bài viết code, dựa trên slide ôn tập của thầy (đề 90 phút, 5 dạng câu, bài mẫu "kẹo"):
+- bỏ bài trùng ý với bài đã giữ (ví dụ `apply_n_times` có ở cả slide lẫn bài tập chương 2);
+- bỏ bài dài 20–30 phút, lớn hơn nhiều so với một câu thi khoảng 15 phút;
+- bỏ nội dung không có trong slide ôn tập 4–10: docstring, `zip_longest`, `deque`, `@property`, `@classmethod`, `@abstractmethod`, pivot/melt, merge, SF Salaries (cần file CSV).
+
+Hai tiêu chí đầu là nhận định khi soạn, thầy không nói được bỏ. Muốn ôn sát chữ thầy hơn thì thêm id vào `CORE_CODE`.
 
 ## Đợt 2
 
@@ -112,7 +129,7 @@ Bổ sung 94 câu theo `../BAN_GIAO_BO_SUNG.md` mục 2, lấy đề từ `../PH
 | 6 – NumPy (slide + bài tập 1, 7, 8) | `bs_ch4_ch5_ch6.json` | 4 code, 3 trace, 1 mcq |
 | 8 – Pandas (slide, PM2.5 bài 1–10, SF Salaries) | `bs_ch8.json` | 12 code, 7 trace, 1 mcq |
 
-Thêm trên web: bộ lọc **Tất cả / Bài của thầy / Tự soạn** ở trang mỗi đợt và "Ôn lại câu sai", nhãn nguồn trên mỗi thẻ câu hỏi.
+Thêm trên web: bộ lọc **Trọng tâm / Tất cả / Bài của thầy / Tự soạn** ở trang mỗi đợt và "Ôn lại câu sai", nhãn nguồn trên mỗi thẻ câu hỏi.
 
 **Bài chưa làm:** không có — mọi dòng trong bảng mục 2 đều đã có câu. Phần vẽ (matplotlib) của "Bài tập pandas 2" được bỏ theo phạm vi thi.
 

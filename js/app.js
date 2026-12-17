@@ -55,7 +55,7 @@
   const lesson = (d) => LESSONS.find((l) => l.day === d);
   const dayQs = (d) => ((lesson(d) || {}).questionIds || []).filter((id) => QBY[id]);
   const dayState = (d) => S().days[d] || (S().days[d] = {});
-  function dayProgress(d) { const ids = dayQs(d); return { total: ids.length, done: ids.filter(isDone).length }; }
+  function dayProgress(d) { const ids = dayQs(d).filter((id) => QBY[id].core); return { total: ids.length, done: ids.filter(isDone).length }; }
   function canComplete(d) {
     if (d === 13) return S().exams.length > 0;
     const p = dayProgress(d);
@@ -107,14 +107,14 @@
   // Nguồn: "Tự soạn…"/"TONG_HOP…" là tự soạn, còn lại là bài của thầy
   const isTeacher = (q) => !/^(Tự soạn|TONG_HOP)/.test(q.source || "");
   const isHard = (q) => (q.difficulty || 1) >= 3;
-  const SRC = { all: "Tất cả", teacher: "Bài của thầy", self: "Tự soạn" };
-  let srcFilter = "all";
-  const bySrc = (ids, f) => ids.filter((id) => f === "all" || (f === "teacher") === isTeacher(QBY[id]));
+  const SRC = { core: "Trọng tâm", all: "Tất cả", teacher: "Bài của thầy", self: "Tự soạn" };
+  let srcFilter = "core";
+  const bySrc = (ids, f) => ids.filter((id) => f === "all" || (f === "core" ? QBY[id].core : (f === "teacher") === isTeacher(QBY[id])));
   const srcBadge = (q) => `<span class="tag src ${isTeacher(q) ? "src-t" : ""}" title="${E(q.source)}">${E(q.source || "")}</span>`;
 
   function qItem(id, showDay) {
     const q = QBY[id], st = status(id);
-    return `<li><a href="#/q/${E(id)}"><span class="st-${st}" aria-label="${({ok:"Đúng",bad:"Sai",doing:"Đang làm",new:"Chưa làm"})[st]}">${MARK[st]}</span><div><b>${E(q.title || q.id)}</b><div class="meta"><span>${TYPES[q.type]}</span>${srcBadge(q)}<span class="tag">${showDay ? "Đợt " + q.day : TOPICS[q.topic] || ""}</span></div></div></a></li>`;
+    return `<li><a href="#/q/${E(id)}"><span class="st-${st}" aria-label="${({ok:"Đúng",bad:"Sai",doing:"Đang làm",new:"Chưa làm"})[st]}">${MARK[st]}</span><div><b>${E(q.title || q.id)}</b><div class="meta"><span>${TYPES[q.type]}</span>${q.core ? '<span class="tag src-t">Trọng tâm</span>' : ""}${srcBadge(q)}<span class="tag">${showDay ? "Đợt " + q.day : TOPICS[q.topic] || ""}</span></div></div></a></li>`;
   }
 
   // Danh sách câu kèm bộ lọc Tất cả / Bài của thầy / Tự soạn
@@ -130,12 +130,12 @@
   // ---------- Dashboard ----------
   function pageDashboard() {
     const days = Object.keys(S().days).filter((d) => S().days[d].completed).length;
-    const ids = QS.map((q) => q.id);
-    const done = ids.filter(isDone), ok = ids.filter((id) => status(id) === "ok"), bad = ids.filter((id) => status(id) === "bad");
+    const ids = QS.filter((q) => q.core).map((q) => q.id); // số liệu tính trên bộ Trọng tâm; danh sách câu sai thì lấy mọi câu
+    const done = ids.filter(isDone), ok = ids.filter((id) => status(id) === "ok"), bad = QS.map((q) => q.id).filter((id) => status(id) === "bad");
     const t = todayDay(), tl = lesson(t), tp = dayProgress(t);
     const groups = [["Tracing", (q) => q.type === "trace"]].concat(Object.keys(TOPICS).map((k) => [TOPICS[k], (q) => q.topic === k]));
     const topicRows = groups.map(([name, f]) => {
-      const g = QS.filter(f), d = g.filter((q) => isDone(q.id)).length, o = g.filter((q) => status(q.id) === "ok").length;
+      const g = QS.filter((q) => q.core && f(q)), d = g.filter((q) => isDone(q.id)).length, o = g.filter((q) => status(q.id) === "ok").length;
       return `<div class="topic-row"><span>${name}</span>${bar(o, d)}<span class="muted small">${d ? pct(o, d) + "% (" + o + "/" + d + ")" : "chưa làm"} · ${g.length} câu</span></div>`;
     }).join("");
     const exams = S().exams.slice().reverse();
@@ -143,15 +143,15 @@
       <h1>Dashboard</h1>
       <div class="grid cols-3">
         <div class="card"><div class="muted small">Tiến độ lộ trình</div><div class="stat">${days}/14 đợt</div>${bar(days, 14)}</div>
-        <div class="card"><div class="muted small">Câu đã làm đúng</div><div class="stat">${pct(ok.length, QS.length)}%</div>${bar(ok.length, QS.length)}
-          <div class="small muted" style="margin-top:6px">Đã làm ${done.length}/${QS.length} · <span class="st-ok">${ok.length} đúng</span> · <span class="st-bad">${bad.length} sai</span></div></div>
+        <div class="card"><div class="muted small">Câu trọng tâm đã làm đúng</div><div class="stat">${pct(ok.length, ids.length)}%</div>${bar(ok.length, ids.length)}
+          <div class="small muted" style="margin-top:6px">Đã làm ${done.length}/${ids.length} · <span class="st-ok">${ok.length} đúng</span> · <span class="st-bad">${done.length - ok.length} sai</span></div></div>
         <div class="card"><div class="muted small">Đợt hôm nay</div><div style="font-weight:600;margin:4px 0">Đợt ${t}: ${E(tl ? tl.title : "")}</div>
-          ${bar(tp.done, tp.total, true)}<div class="row" style="margin-top:10px"><span class="muted small">${tp.done}/${tp.total} câu</span><span class="spacer"></span><a class="btn" href="#/day/${t}">Học tiếp →</a></div></div>
+          ${bar(tp.done, tp.total, true)}<div class="row" style="margin-top:10px"><span class="muted small">${tp.done}/${tp.total} câu trọng tâm</span><span class="spacer"></span><a class="btn" href="#/day/${t}">Học tiếp →</a></div></div>
       </div>
       <div class="grid cols-2" style="margin-top:16px">
         <div class="card"><h2 style="margin-top:0">Tỷ lệ đúng theo chủ đề</h2>${topicRows}</div>
         <div class="card review"><h2 style="margin-top:0">Ôn lại câu sai (${bad.length})</h2>
-          ${bad.length ? qList(bad, true, "Không có câu sai nào thuộc nguồn này.") : `<p class="muted">Chưa có câu sai. Câu nào làm sai hoặc tự chấm chưa đạt sẽ hiện ở đây.</p>`}
+          ${bad.length ? qList(bad, true, "Không có câu sai nào thuộc bộ lọc này.") : `<p class="muted">Chưa có câu sai. Câu nào làm sai hoặc tự chấm chưa đạt sẽ hiện ở đây.</p>`}
         </div>
       </div>
       <div class="card" style="margin-top:16px">
@@ -179,19 +179,19 @@
         <div class="row" style="margin-top:20px"><button class="btn ${ds.theoryRead ? "ghost" : ""}" id="readBtn">${ds.theoryRead ? "✓ Đã đọc (bấm để bỏ)" : "Đã đọc"}</button>
         <a class="btn ghost" href="#/day/${d}/bt">Sang phần bài tập →</a></div>`;
     } else {
-      body = ids.length ? qList(ids, false, "Đợt này không có câu nào thuộc nguồn này.") : "";
+      body = ids.length ? qList(ids, false, "Đợt này không có câu nào thuộc bộ lọc này.") : "";
       if (d === 13) body += `<div class="card"><p>Đợt này là <b>thi thử 90 phút</b>: 2 câu tracing, 1 HOF, 1 OOP, 1 dict/string, 1 NumPy/Pandas. Làm ít nhất một lần thi thử để hoàn thành đợt.</p><a class="btn" href="#/exam">Vào thi thử</a></div>`;
       if (d === 14) {
         const bad = QS.filter((q) => status(q.id) === "bad").map((q) => q.id);
-        body += `<div class="card"><p>Đọc lại <a href="#/traps">bảng bẫy</a> và làm lại các câu đang sai (${bad.length}).</p>${bad.length ? qList(bad, true, "Không có câu sai nào thuộc nguồn này.") : `<p class="muted">Không còn câu sai nào. 🎉</p>`}</div>`;
+        body += `<div class="card"><p>Đọc lại <a href="#/traps">bảng bẫy</a> và làm lại các câu đang sai (${bad.length}).</p>${bad.length ? qList(bad, true, "Không có câu sai nào thuộc bộ lọc này.") : `<p class="muted">Không còn câu sai nào. 🎉</p>`}</div>`;
       }
     }
     const can = canComplete(d);
-    const need = d === 13 ? "Cần thi thử ít nhất 1 lần." : `Cần làm ít nhất 80% số câu (${Math.ceil(p.total * 0.8)}/${p.total}).`;
+    const need = d === 13 ? "Cần thi thử ít nhất 1 lần." : `Cần làm ít nhất 80% số câu trọng tâm (${Math.ceil(p.total * 0.8)}/${p.total}).`;
     app.innerHTML = `
       <div class="muted small">Đợt ${d}/14 · khoảng ${Math.round(l.estMinutes / 60 * 10) / 10} giờ</div>
       <h1>${E(l.title)}</h1>
-      <div class="row">${p.total ? `<div style="width:260px">${bar(p.done, p.total)}</div><span class="muted small">${p.done}/${p.total} câu đã làm</span>` : ""}</div>
+      <div class="row">${p.total ? `<div style="width:260px">${bar(p.done, p.total)}</div><span class="muted small">${p.done}/${p.total} câu trọng tâm đã làm</span>` : ""}</div>
       <div class="tabs"><a href="#/day/${d}" class="${tab === "lt" ? "active" : ""}">Lý thuyết ${ds.theoryRead ? "✓" : ""}</a><a href="#/day/${d}/bt" class="${tab === "bt" ? "active" : ""}">Bài tập (${p.done}/${p.total})</a></div>
       ${body}
       <div class="card row" style="margin-top:24px">
@@ -210,7 +210,9 @@
   function pageQuestion(id) {
     const q = QBY[id];
     if (!q) return pageNotFound();
-    const ids = dayQs(q.day), i = ids.indexOf(id);
+    let ids = bySrc(dayQs(q.day), srcFilter); // Câu trước/sau đi theo bộ lọc đang chọn
+    if (!ids.includes(id)) ids = dayQs(q.day);
+    const i = ids.indexOf(id);
     const prev = ids[i - 1], next = ids[i + 1];
     const a = S().answers[id];
     app.innerHTML = `
@@ -382,7 +384,7 @@
 
   // ---------- Thi thử ----------
   function pickExam() {
-    const pool = (f) => QS.filter(f).map((q) => q.id);
+    const pool = (f) => QS.filter((q) => q.core && f(q)).map((q) => q.id); // chỉ rút trong bộ Trọng tâm
     const used = new Set();
     let hardUsed = false;
     // Rút từng câu: tối đa 1 câu khó/đề; câu code (và NumPy/Pandas) ưu tiên bài của thầy
@@ -405,7 +407,7 @@
       take(pool((q) => q.type === "trace" && !isNP(q)), 2),
       take(pool((q) => q.type === "code" && q.topic === "hof"), 1, true),
       take(pool((q) => q.type === "code" && q.topic === "oop"), 1, true),
-      take(pool((q) => q.type === "code" && q.topic === "dict_string"), 1, true),
+      take(pool((q) => q.type === "code" && q.topic === "dict_string"), 1), // chỉ 1 bài của thầy (kẹo) nên không ưu tiên, kẻo đề nào cũng trùng
       take(pool((q) => (q.type === "code" || q.type === "trace") && isNP(q)), 1, true)
     );
   }
@@ -423,7 +425,7 @@
   function examIntro() {
     app.innerHTML = `<h1>Thi thử 90 phút</h1>
       <div class="card"><ul>
-        <li>6 câu rút ngẫu nhiên: <b>2 câu tracing</b> (2 điểm/câu), <b>1 HOF, 1 OOP, 1 dict/string, 1 NumPy/Pandas</b> (1,5 điểm/câu) → thang 10. Câu code ưu tiên bài của thầy, mỗi đề tối đa 1 câu khó.</li>
+        <li>6 câu rút ngẫu nhiên: <b>2 câu tracing</b> (2 điểm/câu), <b>1 HOF, 1 OOP, 1 dict/string, 1 NumPy/Pandas</b> (1,5 điểm/câu) → thang 10. Chỉ rút trong bộ <b>Trọng tâm</b>; câu code ưu tiên bài của thầy, mỗi đề tối đa 1 câu khó.</li>
         <li>Đồng hồ đếm ngược 90:00, hết giờ tự nộp. Trong lúc thi <b>không xem được lời giải</b>.</li>
         <li>Nộp bài: tracing chấm tự động (điểm theo số dòng đúng); câu viết code tự chấm theo rubric.</li>
         <li>Nên làm như thi thật: viết ra giấy trước rồi gõ lại, không chạy thử.</li></ul>
@@ -583,7 +585,7 @@
         <div class="row"><button class="btn" id="expBtn">⬇ Xuất JSON</button>
         <label class="btn ghost" for="impFile">⬆ Nhập JSON</label><input type="file" id="impFile" accept=".json,application/json" class="file-input">
         <button class="btn danger" id="resetBtn">Reset tiến trình</button></div><p id="msg" class="small" aria-live="polite"></p></div>
-      <p class="muted small" style="margin-top:16px">Ngân hàng: ${QS.length} câu (${Object.keys(TYPES).map((t) => QS.filter((q) => q.type === t).length + " " + TYPES[t].toLowerCase()).join(", ")}).</p>`;
+      <p class="muted small" style="margin-top:16px">Ngân hàng: ${QS.length} câu, trong đó ${QS.filter((q) => q.core).length} câu trọng tâm (${Object.keys(TYPES).map((t) => QS.filter((q) => q.type === t).length + " " + TYPES[t].toLowerCase()).join(", ")}).</p>`;
     const msg = (t, ok) => { const m = document.getElementById("msg"); m.textContent = t; m.className = "small " + (ok ? "st-ok" : "st-bad"); };
     document.getElementById("themeBtn2").onclick = toggleTheme;
     document.getElementById("expBtn").onclick = () => {
