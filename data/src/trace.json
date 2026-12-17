@@ -109,7 +109,7 @@
   {
     "id": "tr_unpack_args",
     "type": "trace",
-    "topic": "dict_string",
+    "topic": "kieu_du_lieu",
     "day": 2,
     "difficulty": 2,
     "title": "Unpacking, *args, **kwargs",

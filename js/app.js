@@ -190,7 +190,7 @@
     const can = canComplete(d);
     const need = d === 13 ? "Cần thi thử ít nhất 1 lần." : `Cần làm ít nhất 80% số câu trọng tâm (${Math.ceil(p.total * 0.8)}/${p.total}).`;
     app.innerHTML = `
-      <div class="muted small">Đợt ${d}/14 · khoảng ${Math.round(l.estMinutes / 60 * 10) / 10} giờ</div>
+      <div class="muted small">Đợt ${d}/14${l.estMinutes ? " · bài tập trọng tâm khoảng " + (l.estMinutes < 60 ? l.estMinutes + " phút" : String(Math.round(l.estMinutes / 6) / 10).replace(".", ",") + " giờ") : ""}</div>
       <h1>${E(l.title)}</h1>
       <div class="row">${p.total ? `<div style="width:260px">${bar(p.done, p.total)}</div><span class="muted small">${p.done}/${p.total} câu trọng tâm đã làm</span>` : ""}</div>
       <div class="tabs"><a href="#/day/${d}" class="${tab === "lt" ? "active" : ""}">Lý thuyết ${ds.theoryRead ? "✓" : ""}</a><a href="#/day/${d}/bt" class="${tab === "bt" ? "active" : ""}">Bài tập (${p.done}/${p.total})</a></div>

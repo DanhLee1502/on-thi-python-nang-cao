@@ -165,7 +165,7 @@ window.QUESTIONS = [
  {
   "id": "mcq_set_dedup",
   "type": "mcq",
-  "topic": "dict_string",
+  "topic": "kieu_du_lieu",
   "day": 1,
   "difficulty": 1,
   "title": "Set rỗng và dict rỗng khi in",
@@ -179,6 +179,25 @@ window.QUESTIONS = [
   ],
   "answer": 2,
   "explanation": "Vì sao đúng: set rỗng khi in ra là `set()` (vì `{}` đã dành cho dict), còn dict rỗng in ra là `{}`. Output thật: `set() {}`.\nVì sao các phương án khác sai:\n- `{} {}`: nghĩa là coi set rỗng cũng in `{}`, sai vì như vậy không phân biệt được với dict.\n- `set() set()`: dict rỗng không bao giờ in thành `set()`.\n- `{} set()`: đảo ngược hai đối tượng.\nNhắc thêm: set tự khử trùng, `{1, 1, 2}` thành `{1, 2}`, và không có chỉ số nên không dùng `s[0]`.\nGhi nhớ: set rỗng in `set()`, dict rỗng in `{}`.",
+  "core": false
+ },
+ {
+  "id": "mcq_range_end",
+  "type": "mcq",
+  "topic": "kieu_du_lieu",
+  "day": 1,
+  "difficulty": 1,
+  "title": "range không gồm điểm cuối",
+  "source": "TONG_HOP mục 10 – Bẫy 8",
+  "question": "list(range(3, 0, -1)) là?",
+  "options": [
+   "[3, 2, 1, 0]",
+   "[3, 2, 1]",
+   "[0, 1, 2, 3]",
+   "[]"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: `range(start, stop, step)` KHÔNG bao giờ gồm `stop`. Với `range(3, 0, -1)` đi từ 3 xuống và dừng trước 0, được `[3, 2, 1]`.\nVì sao các phương án khác sai:\n- `[3, 2, 1, 0]`: sai vì tưởng stop = 0 được tính vào.\n- `[0, 1, 2, 3]`: sai chiều, step là -1 nên đếm giảm.\n- `[]`: range rỗng chỉ xảy ra khi bước đi sai hướng, ví dụ `range(3, 0)` (step mặc định +1).\nGhi nhớ: `range(a, b)` không gồm b; muốn đếm ngược hết về 0 phải `range(n, -1, -1)`.",
   "core": false
  },
  {
@@ -579,7 +598,7 @@ window.QUESTIONS = [
  {
   "id": "tr_unpack_args",
   "type": "trace",
-  "topic": "dict_string",
+  "topic": "kieu_du_lieu",
   "day": 2,
   "difficulty": 2,
   "title": "Unpacking, *args, **kwargs",
@@ -645,25 +664,6 @@ window.QUESTIONS = [
   ],
   "answer": 3,
   "explanation": "Vì sao đúng: `a.copy()` là shallow copy, chỉ sao chép list ngoài; các list con `[1]`, `[2]` vẫn là cùng object ở cả `a` và `b`. `b[0].append(9)` sửa list con dùng chung nên `a` thấy `[[1, 9], [2]]`.\nVì sao các phương án khác sai:\n- `[[1], [2]]`: sẽ đúng nếu dùng `copy.deepcopy(a)` (copy cả các lớp lồng nhau).\n- `[[1, 9], [2, 9]]`: chỉ có `b[0]` được append, phần tử `[2]` không bị chạm.\n- `[[9], [2]]`: append thêm vào cuối list con, không thay thế phần tử.\nGhi nhớ: copy() và `[:]` chỉ là shallow; list lồng nhau thì dùng `copy.deepcopy`.",
-  "core": false
- },
- {
-  "id": "mcq_range_end",
-  "type": "mcq",
-  "topic": "bien",
-  "day": 3,
-  "difficulty": 1,
-  "title": "range không gồm điểm cuối",
-  "source": "TONG_HOP mục 10 – Bẫy 8",
-  "question": "list(range(3, 0, -1)) là?",
-  "options": [
-   "[3, 2, 1, 0]",
-   "[3, 2, 1]",
-   "[0, 1, 2, 3]",
-   "[]"
-  ],
-  "answer": 1,
-  "explanation": "Vì sao đúng: `range(start, stop, step)` KHÔNG bao giờ gồm `stop`. Với `range(3, 0, -1)` đi từ 3 xuống và dừng trước 0, được `[3, 2, 1]`.\nVì sao các phương án khác sai:\n- `[3, 2, 1, 0]`: sai vì tưởng stop = 0 được tính vào.\n- `[0, 1, 2, 3]`: sai chiều, step là -1 nên đếm giảm.\n- `[]`: range rỗng chỉ xảy ra khi bước đi sai hướng, ví dụ `range(3, 0)` (step mặc định +1).\nGhi nhớ: `range(a, b)` không gồm b; muốn đếm ngược hết về 0 phải `range(n, -1, -1)`.",
   "core": false
  },
  {
@@ -3188,6 +3188,25 @@ window.QUESTIONS = [
   "core": false
  },
  {
+  "id": "mcq_super_missing",
+  "type": "mcq",
+  "topic": "oop",
+  "day": 8,
+  "difficulty": 2,
+  "title": "Quên super().__init__",
+  "source": "TONG_HOP mục 10 – Bẫy 14",
+  "question": "class P:\n    def __init__(self): self.a = 1\nclass C(P):\n    def __init__(self): self.b = 2\nprint(C().a) gây ra?",
+  "options": [
+   "In ra 1",
+   "AttributeError",
+   "In ra None",
+   "TypeError"
+  ],
+  "answer": 1,
+  "explanation": "Vì sao đúng: `C.__init__` ghi đè `P.__init__`. Vì không gọi `super().__init__()`, đoạn `self.a = 1` của lớp cha không bao giờ chạy, nên đối tượng chỉ có `b`. Truy cập `C().a` gây `AttributeError`.\nVì sao các phương án khác sai:\n- \"In ra 1\": chỉ đúng nếu `C.__init__` gọi `super().__init__()`.\n- \"In ra None\": thuộc tính không tồn tại, nên là lỗi chứ không phải None.\n- `TypeError`: gọi `C()` không truyền đối số là hợp lệ vì `__init__(self)` không cần tham số.\nCách sửa: thêm `super().__init__()` ở dòng đầu `C.__init__`.\nGhi nhớ: lớp con có `__init__` riêng thì phải gọi `super().__init__(...)`.",
+  "core": false
+ },
+ {
   "id": "fill_str_return",
   "type": "fill",
   "topic": "oop",
@@ -3203,6 +3222,24 @@ window.QUESTIONS = [
    "return f'{self.name}'"
   ],
   "explanation": "Vai trò của dòng cần điền: `__str__` quyết định chuỗi hiển thị khi `print(obj)` hoặc `str(obj)`. Phải RETURN một chuỗi: `return self.name`.\nNếu viết `print(self.name)` thay vì return: hàm trả về `None`, và `print(Person(\"An\"))` gây `TypeError: __str__ returned non-string`.\nNếu bỏ hẳn `__str__`: `print` hiện dạng mặc định như `<__main__.Person object at 0x...>`.\nGhi nhớ: `__str__` phải `return` chuỗi.",
+  "core": true
+ },
+ {
+  "id": "fill_super_init",
+  "type": "fill",
+  "topic": "oop",
+  "day": 8,
+  "difficulty": 2,
+  "title": "Gọi __init__ của lớp cha",
+  "source": "TONG_HOP mục 10 – Bẫy 14",
+  "question": "class Animal:\n    def __init__(self, name, color):\n        self.name = name\n        self.color = color\nclass Dog(Animal):\n    def __init__(self, name, color, breed):\n        ____\n        self.breed = breed",
+  "accept": [
+   "super().__init__(name, color)",
+   "Animal.__init__(self, name, color)",
+   "super(Dog, self).__init__(name, color)",
+   "super().__init__(name=name, color=color)"
+  ],
+  "explanation": "Vai trò của dòng cần điền: gọi `__init__` của lớp cha `Animal` để thiết lập `name` và `color`, rồi `Dog` tự thêm `breed`. `super().__init__(name, color)` truyền hai đối số đó lên.\nNếu bỏ dòng này: `Dog.__init__` ghi đè `Animal.__init__`, nên `name` và `color` không được tạo; `Dog(\"Rex\", \"nau\", \"Husky\").name` gây `AttributeError`.\nNếu viết `super().__init__()` thiếu đối số: `TypeError: missing 2 required positional arguments`.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của cha.",
   "core": true
  },
  {
@@ -3323,25 +3360,6 @@ window.QUESTIONS = [
   "core": true
  },
  {
-  "id": "mcq_super_missing",
-  "type": "mcq",
-  "topic": "oop",
-  "day": 9,
-  "difficulty": 2,
-  "title": "Quên super().__init__",
-  "source": "TONG_HOP mục 10 – Bẫy 14",
-  "question": "class P:\n    def __init__(self): self.a = 1\nclass C(P):\n    def __init__(self): self.b = 2\nprint(C().a) gây ra?",
-  "options": [
-   "In ra 1",
-   "AttributeError",
-   "In ra None",
-   "TypeError"
-  ],
-  "answer": 1,
-  "explanation": "Vì sao đúng: `C.__init__` ghi đè `P.__init__`. Vì không gọi `super().__init__()`, đoạn `self.a = 1` của lớp cha không bao giờ chạy, nên đối tượng chỉ có `b`. Truy cập `C().a` gây `AttributeError`.\nVì sao các phương án khác sai:\n- \"In ra 1\": chỉ đúng nếu `C.__init__` gọi `super().__init__()`.\n- \"In ra None\": thuộc tính không tồn tại, nên là lỗi chứ không phải None.\n- `TypeError`: gọi `C()` không truyền đối số là hợp lệ vì `__init__(self)` không cần tham số.\nCách sửa: thêm `super().__init__()` ở dòng đầu `C.__init__`.\nGhi nhớ: lớp con có `__init__` riêng thì phải gọi `super().__init__(...)`.",
-  "core": false
- },
- {
   "id": "mcq_magic_eq",
   "type": "mcq",
   "topic": "oop",
@@ -3361,21 +3379,18 @@ window.QUESTIONS = [
   "core": false
  },
  {
-  "id": "fill_super_init",
+  "id": "fill_add_magic",
   "type": "fill",
   "topic": "oop",
   "day": 9,
   "difficulty": 2,
-  "title": "Gọi __init__ của lớp cha",
-  "source": "TONG_HOP mục 10 – Bẫy 14",
-  "question": "class Animal:\n    def __init__(self, name, color):\n        self.name = name\n        self.color = color\nclass Dog(Animal):\n    def __init__(self, name, color, breed):\n        ____\n        self.breed = breed",
+  "title": "Nạp chồng toán tử +",
+  "source": "TONG_HOP mục 5.3",
+  "question": "class Vec:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        ____",
   "accept": [
-   "super().__init__(name, color)",
-   "Animal.__init__(self, name, color)",
-   "super(Dog, self).__init__(name, color)",
-   "super().__init__(name=name, color=color)"
+   "return Vec(self.x + other.x, self.y + other.y)"
   ],
-  "explanation": "Vai trò của dòng cần điền: gọi `__init__` của lớp cha `Animal` để thiết lập `name` và `color`, rồi `Dog` tự thêm `breed`. `super().__init__(name, color)` truyền hai đối số đó lên.\nNếu bỏ dòng này: `Dog.__init__` ghi đè `Animal.__init__`, nên `name` và `color` không được tạo; `Dog(\"Rex\", \"nau\", \"Husky\").name` gây `AttributeError`.\nNếu viết `super().__init__()` thiếu đối số: `TypeError: missing 2 required positional arguments`.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của cha.",
+  "explanation": "Vai trò của dòng cần điền: `__add__` định nghĩa `v1 + v2`. Cần TẠO và TRẢ VỀ đối tượng `Vec` mới có từng thành phần được cộng: `Vec(self.x + other.x, self.y + other.y)`.\nNếu bỏ dòng này (hàm không return): `v1 + v2` ra `None`, và dùng tiếp như `(v1 + v2).x` gây `AttributeError`.\nNếu chỉ sửa `self.x += other.x`: làm đổi v1 gốc, không đúng ý nghĩa phép cộng.\nGhi nhớ: `+` là `__add__(self, other)` và phải `return` đối tượng mới.",
   "core": true
  },
  {
@@ -3551,21 +3566,6 @@ window.QUESTIONS = [
   "answer": 0,
   "explanation": "Vì sao đúng: `len(obj)` gọi `obj.__len__()` và dùng số nguyên nó trả về. Chỉ cần lớp có `__len__` là dùng được `len()` trên đối tượng.\nVì sao các phương án khác sai:\n- `__size__`, `__length__`, `__count__`: không phải magic method của Python; `len()` không biết đến chúng. Gọi `len(obj)` sẽ gây `TypeError: object of type ... has no len()`.\nGhi nhớ: `len(obj)` là `__len__`; `str(obj)` là `__str__`; `obj + x` là `__add__`; `obj == x` là `__eq__`.",
   "core": false
- },
- {
-  "id": "fill_add_magic",
-  "type": "fill",
-  "topic": "oop",
-  "day": 10,
-  "difficulty": 2,
-  "title": "Nạp chồng toán tử +",
-  "source": "TONG_HOP mục 5.3",
-  "question": "class Vec:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        ____",
-  "accept": [
-   "return Vec(self.x + other.x, self.y + other.y)"
-  ],
-  "explanation": "Vai trò của dòng cần điền: `__add__` định nghĩa `v1 + v2`. Cần TẠO và TRẢ VỀ đối tượng `Vec` mới có từng thành phần được cộng: `Vec(self.x + other.x, self.y + other.y)`.\nNếu bỏ dòng này (hàm không return): `v1 + v2` ra `None`, và dùng tiếp như `(v1 + v2).x` gây `AttributeError`.\nNếu chỉ sửa `self.x += other.x`: làm đổi v1 gốc, không đúng ý nghĩa phép cộng.\nGhi nhớ: `+` là `__add__(self, other)` và phải `return` đối tượng mới.",
-  "core": true
  },
  {
   "id": "code_ch6s_th1",

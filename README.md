@@ -106,6 +106,8 @@ Thêm ngày 17/12/2026 vì 256 câu là quá nhiều so với thời gian ôn. B
 - Tiến độ đợt, điều kiện "Hoàn thành đợt" (80%), số liệu Dashboard và đề thi thử đều tính trên bộ Trọng tâm.
 - Câu ngoài bộ vẫn làm được và vẫn lưu kết quả; câu sai nào cũng hiện ở "Ôn lại câu sai" (danh sách này không có lọc Trọng tâm).
 
+Dòng "bài tập trọng tâm khoảng … giờ" ở đầu mỗi đợt là ước lượng: bài code tính theo `timeMinutes`, mỗi câu tracing 3 phút, mỗi câu điền khuyết 1 phút; chưa tính thời gian đọc lý thuyết.
+
 Danh sách nằm ở đầu `tools/build_data.py`: `CORE_CODE` (id các bài viết code được chọn) và `NOT_CORE` (câu tracing bị loại). Sửa hai tập đó rồi build lại; không thêm trường `core` vào `data/src`.
 
 Cách chọn bài viết code, dựa trên slide ôn tập của thầy (đề 90 phút, 5 dạng câu, bài mẫu "kẹo"):

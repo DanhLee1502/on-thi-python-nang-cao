@@ -98,8 +98,11 @@ def build_lessons(questions):
             if k in SPOILER:
                 html = f'<details class="spoiler"><summary>Bài mẫu có lời giải – tự làm phần Bài tập trước rồi mới mở</summary>{html}</details>'
             parts.append(html)
+        core = [q for q in questions if q["day"] == day and q["core"]]
+        # Ước lượng thời gian làm bài tập trọng tâm: bài code theo timeMinutes, tracing 3 phút, điền khuyết 1 phút
+        est = sum(q["timeMinutes"] if q["type"] == "code" else 3 if q["type"] == "trace" else 1 for q in core)
         lessons.append({
-            "day": day, "title": title, "topics": topics, "estMinutes": 150,
+            "day": day, "title": title, "topics": topics, "estMinutes": est,
             "theoryHtml": "\n".join(parts),
             "questionIds": [q["id"] for q in questions if q["day"] == day],
         })
