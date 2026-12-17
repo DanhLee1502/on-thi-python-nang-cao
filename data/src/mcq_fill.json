@@ -690,7 +690,7 @@
   "accept": [
    "nonlocal count"
   ],
-  "explanation": "Vai trò của dòng cần điền: `inc` là hàm lồng bên trong, muốn tăng biến `count` của hàm bao ngoài `create_counter`. `nonlocal count` báo cho Python biết `count` là biến của hàm bao ngoài, không phải biến cục bộ mới.\nNếu bỏ dòng này: `count += 1` được hiểu là gán, nên Python coi `count` là biến cục bộ của `inc` nhưng chưa có giá trị, gây `UnboundLocalError`.\n`global count` không dùng được ở đây, vì `count` không phải biến toàn cục.\nGhi nhớ: gán lại biến của hàm bao ngoài thì dùng `nonlocal`; của module thì dùng `global`."
+  "explanation": "Ý chính: Điền `nonlocal count`. Dòng này báo cho Python biết `count` trong `inc` chính là biến `count` của hàm bao ngoài `create_counter`, nên `count += 1` tăng đúng biến đó. Nhờ vậy `inc` là một closure (hàm con nhớ biến của hàm bao ngoài).\nVì sao phải điền như vậy: Bỏ dòng này thì `count += 1` là một lệnh gán, nên Python coi `count` là biến cục bộ mới của `inc`. Biến đó chưa có giá trị, gọi `inc()` báo `UnboundLocalError`. Có dòng này thì `c = create_counter()` rồi gọi `c()` ba lần ra `1`, `2`, `3`.\n⚠ Dễ sai: viết `global count`. `count` không phải biến của module mà là biến của `create_counter`, nên gọi `inc()` báo `NameError: name 'count' is not defined`.\nGhi nhớ: gán lại biến của hàm bao ngoài thì dùng `nonlocal`; gán lại biến của module thì dùng `global`. Chỉ đọc thì không cần khai báo."
  },
  {
   "id": "fill_global",
@@ -704,7 +704,7 @@
   "accept": [
    "global counter"
   ],
-  "explanation": "Vai trò của dòng cần điền: `counter` nằm ngoài hàm (biến toàn cục). `global counter` cho phép gán lại nó bên trong `inc`.\nNếu bỏ dòng này: `counter += 1` làm Python coi `counter` là biến cục bộ chưa có giá trị, và gây `UnboundLocalError`.\nGhi nhớ: chỉ ĐỌC biến toàn cục thì không cần khai báo; GÁN LẠI thì phải `global`."
+  "explanation": "Ý chính: Điền `global counter`. `counter` là biến toàn cục (biến của module, nằm ngoài mọi hàm). Dòng này cho phép `inc` gán lại chính biến đó.\nVì sao phải điền như vậy: Bỏ dòng này thì `counter += 1` là lệnh gán, nên Python coi `counter` là biến cục bộ của `inc` nhưng chưa có giá trị. Gọi `inc()` báo `UnboundLocalError`. Có dòng này thì gọi `inc()` hai lần, `counter` thành `2`.\n⚠ Dễ sai: nghĩ rằng chỉ đọc `counter` cũng phải khai báo. Hàm chỉ `print(counter)` thì chạy bình thường, in `0`. Chỉ khi gán lại (`=`, `+=`) mới cần `global`, và phải khai báo trước khi dùng biến trong hàm.\nGhi nhớ: đọc biến toàn cục thì không cần khai báo; gán lại thì phải `global`."
  },
  {
   "id": "fill_wraps",
@@ -716,7 +716,7 @@
   "source": "TONG_HOP mục 2.4",
   "question": "from functools import wraps\ndef log(func):\n    ____\n    def wrapper(*args, **kwargs):\n        print(\"call\")\n        return func(*args, **kwargs)\n    return wrapper",
   "accept": ["@wraps(func)"],
-  "explanation": "Vai trò của dòng cần điền: `@wraps(func)` đặt trên `wrapper` để wrapper \"mượn\" tên và docstring của hàm gốc.\nNếu bỏ dòng này: code vẫn chạy bình thường, nhưng hàm được trang trí có `__name__` là `'wrapper'` thay vì tên hàm gốc, và mất docstring, gây khó khi debug.\nCần dòng `from functools import wraps` ở trên. Nếu đầu file viết `import functools` thì dòng này là `@functools.wraps(func)`; ở đây không có `import functools` nên viết vậy sẽ gây `NameError`.\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`."
+  "explanation": "Ý chính: Điền `@wraps(func)` ngay trên `def wrapper`. Nó chép tên (`__name__`) và docstring (chuỗi mô tả đầu hàm) của hàm gốc sang `wrapper`, để hàm sau khi qua decorator (hàm bọc thêm việc quanh hàm khác) vẫn giữ tên thật.\nVì sao phải điền như vậy: Bỏ dòng này code vẫn chạy và vẫn in `call`. Nhưng với `@log` đặt trên `def add(...)`, `add.__name__` thành `'wrapper'` và `add.__doc__` thành `None`, khó debug. Có `@wraps(func)` thì `add.__name__` vẫn là `'add'`.\n⚠ Dễ sai:\n- Quên `(func)`, chỉ viết `@wraps`: trang trí vẫn qua, nhưng gọi hàm thì báo `TypeError` (thiếu đối số `wrapper`).\n- Viết `@functools.wraps(func)`: ở đây chỉ có `from functools import wraps`, không có `import functools`, nên báo `NameError`.\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`."
  },
  {
   "id": "fill_return_wrapper",
@@ -730,7 +730,7 @@
   "accept": [
    "return wrapper"
   ],
-  "explanation": "Vai trò của dòng cần điền: `return wrapper` trả về hàm bao `wrapper` (không có dấu ngoặc, vì ta trả về chính hàm chứ không gọi nó) để `@log` thay hàm gốc bằng wrapper.\nNếu bỏ dòng này: `log` trả về `None`, hàm được trang trí trở thành `None`, gọi nó gây `TypeError: 'NoneType' object is not callable`.\nNếu viết nhầm `return wrapper()` thì wrapper bị gọi ngay khi trang trí, sai.\nGhi nhớ: decorator `return wrapper`, không có ngoặc."
+  "explanation": "Ý chính: Điền `return wrapper`. `log` phải trả về chính hàm `wrapper` (không có ngoặc), để `@log` thay hàm gốc bằng `wrapper`.\nVì sao phải điền như vậy: Bỏ dòng này thì `log` trả về `None`. Sau khi đặt `@log` trên `def add(a, b)`, tên `add` thành `None`, gọi `add(2, 3)` báo `TypeError: 'NoneType' object is not callable`. Có dòng này thì `add(2, 3)` ra `5`.\n⚠ Dễ sai: viết `return wrapper()`. Khi đó `wrapper` bị gọi ngay lúc trang trí, không có đối số nào, nên với `add` (cần `a`, `b`) Python báo `TypeError` ngay ở chỗ định nghĩa hàm. Nếu hàm gốc không cần đối số thì tên hàm lại thành kết quả của nó (ví dụ một chuỗi), gọi tiếp sẽ lỗi.\nGhi nhớ: decorator kết thúc bằng `return wrapper`, không có ngoặc: trả về hàm, không gọi hàm."
  },
  {
   "id": "fill_return_func_call",
@@ -744,7 +744,7 @@
   "accept": [
    "return func(*args, **kwargs)"
   ],
-  "explanation": "Vai trò của dòng cần điền: gọi hàm gốc với đúng đối số và trả kết quả của nó ra ngoài. `*args, **kwargs` chuyển tiếp mọi đối số vị trí và từ khoá.\nNếu bỏ dòng này: wrapper không gọi hàm gốc; hoặc nếu chỉ gọi `func(...)` mà không return thì kết quả trả về là `None`.\nNếu viết `return func()`: thiếu đối số, gây `TypeError`.\nGhi nhớ: wrapper phải `return func(*args, **kwargs)`."
+  "explanation": "Ý chính: Điền `return func(*args, **kwargs)`. Dòng này gọi hàm gốc với đúng các đối số người dùng truyền vào, rồi trả kết quả của hàm gốc ra ngoài. `*args` gom đối số vị trí, `**kwargs` gom đối số từ khoá.\nVì sao phải điền như vậy: Với `@log` đặt trên `def add(a, b=0)`, `add(2, b=3)` in `call` rồi ra `5`. Chỉ viết `func(*args, **kwargs)` mà thiếu `return` thì vẫn in `call` nhưng kết quả là `None`. Bỏ hẳn dòng này thì hàm gốc không chạy, kết quả cũng là `None`.\n⚠ Dễ sai:\n- Viết `return func()`: bỏ mất đối số, báo `TypeError: add() missing 1 required positional argument: 'a'`.\n- Viết `func(args, kwargs)` thiếu dấu `*`: hàm gốc nhận một tuple và một dict thay vì từng đối số, nên lỗi hoặc ra kết quả sai.\nGhi nhớ: wrapper luôn `return func(*args, **kwargs)`."
  },
  {
   "id": "fill_kwargs_items",
@@ -758,7 +758,7 @@
   "accept": [
    "for k, v in kwargs.items():"
   ],
-  "explanation": "Vai trò của dòng cần điền: `kwargs` là dict `{'a': 1, 'b': 2}`. `for k, v in kwargs.items():` duyệt từng cặp (khoá, giá trị) và gán vào `k`, `v` để dòng `print(k, v)` dùng.\nNếu viết `for k, v in kwargs:`: duyệt dict chỉ cho khoá (chuỗi `'a'`), một ký tự không tách được thành hai biến, gây `ValueError`.\nOutput đúng: `a 1` rồi `b 2`.\nGhi nhớ: duyệt dict lấy cả khoá và giá trị thì dùng `.items()`."
+  "explanation": "Ý chính: Điền `for k, v in kwargs.items():`. Trong hàm, `kwargs` là dict `{'a': 1, 'b': 2}`. `.items()` cho từng cặp (khoá, giá trị) để gán vào `k`, `v`, nên kết quả in `a 1` rồi `b 2`.\nVì sao phải điền như vậy: Viết `for k, v in kwargs:` thì vòng lặp duyệt dict chỉ lấy khoá. Khoá `'a'` là chuỗi một ký tự, không tách được thành hai biến, nên báo `ValueError: not enough values to unpack (expected 2, got 1)`.\n⚠ Dễ sai: thấy chạy được thì tưởng đúng. Với khoá hai ký tự, `show(ab=1)` dùng `for k, v in kwargs:` không lỗi mà in `a b` (tách hai chữ của khoá), vẫn sai. Ngoài ra nhớ dấu `:` cuối dòng `for`.\nGhi nhớ: muốn lấy cả khoá và giá trị của dict thì duyệt `.items()`."
  },
  {
   "id": "fill_lambda_key",
@@ -770,7 +770,7 @@
   "source": "TONG_HOP mục 2.1",
   "question": "words = [\"bb\", \"a\", \"ccc\"]\n# sắp xếp theo độ dài, kết quả ['a', 'bb', 'ccc']\nprint(sorted(words, key=____))",
   "accept": ["lambda w: len(w)", "lambda x: len(x)", "lambda s: len(s)", "len", "lambda word: len(word)", "lambda i: len(i)"],
-  "explanation": "Vai trò của chỗ trống: `key` nhận một HÀM; `sorted` gọi hàm đó cho từng phần tử và sắp xếp theo giá trị trả về. `lambda w: len(w)` (hay gọn hơn là `len`) cho độ dài, nên kết quả `['a', 'bb', 'ccc']`.\nNếu viết `key=len(w)`: `w` chưa tồn tại, gây `NameError`; nếu viết `key=lambda w: w` thì sắp theo bảng chữ cái, không theo độ dài.\nGhi nhớ: `key=` nhận hàm, không phải kết quả gọi hàm."
+  "explanation": "Ý chính: Điền `lambda w: len(w)` (hoặc gọn hơn là `len`). `key` nhận một hàm; `sorted` gọi hàm đó cho từng phần tử rồi xếp theo giá trị trả về, ở đây là độ dài `2`, `1`, `3`, nên ra `['a', 'bb', 'ccc']`.\nVì sao phải điền như vậy: Viết `key=len(w)` thì Python tính `len(w)` ngay khi gọi `sorted`, lúc đó chưa có `w`, nên báo `NameError`. Viết `key=len()` báo `TypeError` vì `len` cần một đối số. Đổi tên biến trong lambda cũng đúng: `lambda x: len(x)`, `lambda s: len(s)`.\n⚠ Dễ sai: viết `key=lambda w: w` và thấy vẫn ra `['a', 'bb', 'ccc']`. Đó là tình cờ: hàm này xếp theo bảng chữ cái, và với dữ liệu này thứ tự chữ cái trùng thứ tự độ dài. Với `[\"bb\", \"c\"]` nó ra `['bb', 'c']`, còn `key=len` ra `['c', 'bb']`.\nGhi nhớ: `key=` nhận một hàm (tên hàm hoặc `lambda`), không nhận kết quả gọi hàm."
  },
  {
   "id": "fill_yield",
@@ -784,7 +784,7 @@
   "accept": [
    "yield i"
   ],
-  "explanation": "Vai trò của dòng cần điền: `yield i` trả giá trị hiện tại của `i` cho nơi gọi rồi TẠM DỪNG hàm, lần sau chạy tiếp từ đó. Nhờ có `yield`, `count_up` là generator: `list(count_up(3))` ra `[1, 2, 3]`.\nNếu bỏ dòng này: hàm không còn `yield` nên không phải generator; nó chạy hết vòng lặp rồi trả về `None`, và `list(count_up(3))` gây `TypeError`.\nNếu thay bằng `return i`: hàm kết thúc ngay ở lần đầu, chỉ ra `1`.\nGhi nhớ: hàm có `yield` là generator; `yield` tạm dừng, `return` kết thúc."
+  "explanation": "Ý chính: Điền `yield i`. Dòng này đưa giá trị hiện tại của `i` ra ngoài rồi tạm dừng hàm; lần lấy tiếp theo, hàm chạy tiếp ngay sau `yield`. Có `yield` nên `count_up` là generator (hàm sinh giá trị từng cái một): `list(count_up(3))` ra `[1, 2, 3]`.\nVì sao phải điền như vậy: Bỏ dòng này thì hàm không còn là generator. Nó chạy hết vòng lặp rồi trả về `None`, nên `list(count_up(3))` báo `TypeError: 'NoneType' object is not iterable`. Thay bằng `return i` thì hàm kết thúc ngay ở lượt đầu: `count_up(3)` chỉ trả về số `1`, và `list(count_up(3))` báo `TypeError: 'int' object is not iterable`.\n⚠ Dễ sai: tưởng gọi `count_up(3)` là code bên trong chạy ngay. Thực ra nó chỉ tạo một generator object; code chỉ chạy khi lấy giá trị bằng `for`, `next()` hoặc `list()`.\nGhi nhớ: hàm có `yield` là generator; `yield` tạm dừng, `return` kết thúc hẳn."
  },
  {
   "id": "fill_stopiteration",
@@ -796,7 +796,7 @@
   "source": "TONG_HOP mục 3.3",
   "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= self.n:\n            ____\n        self.i += 1\n        return self.i",
   "accept": ["raise StopIteration", "raise StopIteration()"],
-  "explanation": "Vai trò của dòng cần điền: khi hết dữ liệu, `__next__` phải `raise StopIteration` để vòng `for` biết dừng.\nNếu thay bằng `pass`: `self.i` vẫn tăng quá n và hàm cứ trả giá trị mãi, vòng `for` lặp vô hạn.\nNếu dùng `return None`: vòng `for` coi `None` là một phần tử và cũng không dừng.\nGhi nhớ: iterator tự viết kết thúc bằng `raise StopIteration`."
+  "explanation": "Ý chính: Điền `raise StopIteration`. Khi `self.i` đã bằng `self.n`, `__next__` phải ném `StopIteration` (tín hiệu \"hết phần tử\") để vòng `for` biết dừng. Với `Count(3)`, `list(Count(3))` ra `[1, 2, 3]`.\nVì sao phải điền như vậy: Không có tín hiệu này thì vòng `for` không bao giờ dừng. Điền `pass` thì code chạy tiếp xuống `self.i += 1`, trả `4`, `5`, `6`... mãi. Điền `return None` thì vòng `for` nhận `None` như một phần tử bình thường, lặp `None` mãi. Viết `raise StopIteration()` có ngoặc cũng đúng.\n⚠ Dễ sai: viết `return StopIteration` thay vì `raise`. `return` chỉ trả về chính lớp `StopIteration` như một giá trị, vòng lặp nhận nó làm phần tử và không dừng.\nGhi nhớ: iterator (đối tượng trả từng phần tử qua `next()`) tự viết báo hết phần tử bằng `raise StopIteration`, không phải `return`."
  },
  {
   "id": "fill_return_self",
@@ -810,7 +810,7 @@
   "accept": [
    "return self"
   ],
-  "explanation": "Vai trò của dòng cần điền: `__iter__` phải trả về một iterator. Lớp `Count` đã có `__next__` nên chính nó là iterator, vì vậy `return self`.\nNếu bỏ dòng này (hàm không return): `__iter__` trả về `None`, và `for x in Count()` gây `TypeError: iter() returned non-iterator of type 'NoneType'`.\nGhi nhớ: iterator tự viết: `__iter__` trả về `self`, `__next__` trả phần tử kế tiếp hoặc `raise StopIteration`."
+  "explanation": "Ý chính: Điền `return self`. Vòng `for` gọi `__iter__` để lấy một iterator (đối tượng có `__next__` trả từng phần tử). `Count` đã có `__next__` nên chính nó là iterator, vì vậy `__iter__` trả về chính nó.\nVì sao phải điền như vậy: Bỏ dòng này (hoặc để `pass`) thì `__iter__` trả về `None`, và `for x in Count(3)` báo `TypeError: iter() returned non-iterator of type 'NoneType'`. Có dòng này thì `list(Count(3))` ra `[1, 2, 3]`.\n⚠ Dễ sai: nghĩ có `__next__` là đủ. `next(Count(2))` thì chạy được, nhưng `for x in Count(3)` cần cả `__iter__`; thiếu hẳn method này thì báo `TypeError: 'Count' object is not iterable`.\nGhi nhớ: iterator tự viết cần đủ hai method: `__iter__` trả về `self`, `__next__` trả phần tử kế tiếp hoặc `raise StopIteration`."
  },
  {
   "id": "fill_str_return",
@@ -822,7 +822,7 @@
   "source": "TONG_HOP mục 10 – Bẫy 13",
   "question": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):  # trả về tên\n        ____",
   "accept": ["return self.name", "return str(self.name)", "return f\"{self.name}\"", "return f'{self.name}'"],
-  "explanation": "Vai trò của dòng cần điền: `__str__` quyết định chuỗi hiển thị khi `print(obj)` hoặc `str(obj)`. Phải RETURN một chuỗi: `return self.name`.\nNếu viết `print(self.name)` thay vì return: hàm trả về `None`, và `print(Person(\"An\"))` gây `TypeError: __str__ returned non-string`.\nNếu bỏ hẳn `__str__`: `print` hiện dạng mặc định như `<__main__.Person object at 0x...>`.\nGhi nhớ: `__str__` phải `return` chuỗi."
+  "explanation": "Ý chính: Điền `return self.name`. `__str__` quyết định chuỗi hiện ra khi `print(p)` hoặc `str(p)`, và nó phải trả về (return) một chuỗi. Với `p = Person(\"An\")`, `print(p)` in `An`.\nVì sao phải điền như vậy: Viết `print(self.name)` thay cho return thì hàm trả về `None`: màn hình hiện `An` (do lệnh print bên trong) rồi báo `TypeError: __str__ returned non-string (type NoneType)`. Không có `__str__` thì `print(p)` hiện dạng mặc định `<__main__.Person object at 0x...>`. Các cách khác cũng đúng: `return str(self.name)`, `return f\"{self.name}\"`.\n⚠ Dễ sai: `return self.name` chỉ đúng khi `name` là chuỗi. Với `Person(5)`, `print` báo `TypeError: __str__ returned non-string (type int)`; khi đó dùng `return str(self.name)`.\nGhi nhớ: `__str__` phải `return` một chuỗi, không `print`."
  },
  {
   "id": "fill_super_init",
@@ -834,7 +834,7 @@
   "source": "TONG_HOP mục 10 – Bẫy 14",
   "question": "class Animal:\n    def __init__(self, name, color):\n        self.name = name\n        self.color = color\nclass Dog(Animal):\n    def __init__(self, name, color, breed):\n        ____\n        self.breed = breed",
   "accept": ["super().__init__(name, color)", "Animal.__init__(self, name, color)", "super(Dog, self).__init__(name, color)", "super().__init__(name=name, color=color)"],
-  "explanation": "Vai trò của dòng cần điền: gọi `__init__` của lớp cha `Animal` để thiết lập `name` và `color`, rồi `Dog` tự thêm `breed`. `super().__init__(name, color)` truyền hai đối số đó lên.\nNếu bỏ dòng này: `Dog.__init__` ghi đè `Animal.__init__`, nên `name` và `color` không được tạo; `Dog(\"Rex\", \"nau\", \"Husky\").name` gây `AttributeError`.\nNếu viết `super().__init__()` thiếu đối số: `TypeError: missing 2 required positional arguments`.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của cha."
+  "explanation": "Ý chính: Điền `super().__init__(name, color)`. Dòng này gọi `__init__` của lớp cha `Animal` để tạo `self.name` và `self.color`, rồi `Dog` tự thêm `self.breed`.\nVì sao phải điền như vậy: `Dog` có `__init__` riêng nên `Animal.__init__` không tự chạy. Bỏ dòng này thì `Dog(\"Rex\", \"nau\", \"Husky\").breed` vẫn có, nhưng `.name` báo `AttributeError: 'Dog' object has no attribute 'name'`. Cũng đúng: `Animal.__init__(self, name, color)`, `super(Dog, self).__init__(name, color)`.\n⚠ Dễ sai:\n- `super().__init__()` thiếu đối số: báo `TypeError` (thiếu `name` và `color`).\n- `super().__init__(self, name, color)` thừa `self`: báo `TypeError` (4 đối số cho hàm nhận 3). Chỉ khi gọi qua tên lớp `Animal.__init__(...)` bạn mới phải tự viết `self` vào.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của lớp cha."
  },
  {
   "id": "fill_add_magic",
@@ -848,7 +848,7 @@
   "accept": [
    "return Vec(self.x + other.x, self.y + other.y)"
   ],
-  "explanation": "Vai trò của dòng cần điền: `__add__` định nghĩa `v1 + v2`. Cần TẠO và TRẢ VỀ đối tượng `Vec` mới có từng thành phần được cộng: `Vec(self.x + other.x, self.y + other.y)`.\nNếu bỏ dòng này (hàm không return): `v1 + v2` ra `None`, và dùng tiếp như `(v1 + v2).x` gây `AttributeError`.\nNếu chỉ sửa `self.x += other.x`: làm đổi v1 gốc, không đúng ý nghĩa phép cộng.\nGhi nhớ: `+` là `__add__(self, other)` và phải `return` đối tượng mới."
+  "explanation": "Ý chính: Điền `return Vec(self.x + other.x, self.y + other.y)`. Python gọi `__add__` khi gặp `v1 + v2` (`v1` là `self`, `v2` là `other`); hàm phải tạo và trả về một `Vec` mới. `Vec(1, 2) + Vec(10, 20)` ra `Vec` có `x` là `11`, `y` là `22`.\nVì sao phải điền như vậy: Thiếu `return` (chỉ viết `Vec(...)`) hoặc bỏ dòng thì `v1 + v2` ra `None`, dùng tiếp `(v1 + v2).x` báo `AttributeError: 'NoneType' object has no attribute 'x'`. Trả về tuple `(self.x + other.x, self.y + other.y)` thì kết quả không phải `Vec`, `.x` cũng báo `AttributeError`.\n⚠ Dễ sai: cộng thẳng vào `self` (`self.x += other.x` rồi `return self`). Kết quả trông đúng nhưng `v1` gốc bị đổi thành `x` là `11`, `y` là `22`, trái với ý nghĩa phép `+`.\nGhi nhớ: `+` gọi `__add__(self, other)`, và hàm này phải `return` một đối tượng mới."
  },
  {
   "id": "fill_np_mask",
@@ -860,7 +860,7 @@
   "source": "TONG_HOP mục 6.2",
   "question": "arr = np.array([1, 2, 3, 4, 5, 6])\n# lấy các phần tử lớn hơn 2 và nhỏ hơn 5\nresult = arr[____]",
   "accept": ["(arr > 2) & (arr < 5)", "(arr < 5) & (arr > 2)", "(2 < arr) & (arr < 5)", "np.logical_and(arr > 2, arr < 5)"],
-  "explanation": "Vai trò của chỗ trống: mặt nạ bool `(arr > 2) & (arr < 5)` cho `[F F T T F F]`; `arr[mask]` chọn các phần tử ở vị trí True, ra `[3 4]`.\nNếu viết `arr[arr > 2 and arr < 5]`: `and` không dùng được với mảng, gây `ValueError`.\nNếu thiếu ngoặc `arr > 2 & arr < 5`: `&` ưu tiên cao hơn nên tính `2 & arr` trước, gây lỗi hoặc kết quả sai.\nGhi nhớ: kết hợp điều kiện mảng bằng `&`, `|` và bọc ngoặc từng điều kiện."
+  "explanation": "Ý chính: Điền `(arr > 2) & (arr < 5)`. Mỗi vế cho một mảng True/False; `&` ghép từng vị trí thành boolean mask (mặt nạ đúng/sai) `[False False True True False False]`. `arr[mask]` giữ các phần tử ở vị trí True, ra `[3 4]`.\nVì sao phải điền như vậy: `and` chỉ làm việc với một giá trị đúng/sai, không làm từng phần tử của mảng, nên `arr[arr > 2 and arr < 5]` báo `ValueError: The truth value of an array with more than one element is ambiguous`. Cũng đúng: đổi thứ tự hai vế, `(2 < arr) & (arr < 5)`, hoặc `np.logical_and(arr > 2, arr < 5)`.\n⚠ Dễ sai:\n- Bỏ ngoặc: `arr > 2 & arr < 5`. `&` được tính trước `>` và `<`, nên Python tính `2 & arr` trước, rồi cũng báo `ValueError`.\n- Viết kiểu toán `2 < arr < 5`: Python tách thành hai phép so sánh nối bằng `and`, cũng báo `ValueError`.\nGhi nhớ: ghép điều kiện trên mảng bằng `&` (và), `|` (hoặc), và bọc ngoặc từng điều kiện."
  },
  {
   "id": "fill_pd_idxmax",
@@ -872,7 +872,7 @@
   "source": "TONG_HOP mục 7.4",
   "question": "# df có cột Animal và Weight\n# in tên con vật nặng nhất\n____",
   "accept": ["print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])", "print(df.loc[df['Weight'].idxmax(), 'Animal'])", "print(df.loc[df[\"Weight\"].idxmax(), 'Animal'])", "print(df.loc[df['Weight'].idxmax(), \"Animal\"])", "print(df.loc[df[\"Weight\"].idxmax()][\"Animal\"])", "print(df.loc[df['Weight'].idxmax()]['Animal'])", "print(df[\"Animal\"][df[\"Weight\"].idxmax()])", "print(df['Animal'][df['Weight'].idxmax()])"],
-  "explanation": "Vai trò của dòng cần điền:\n1. `df[\"Weight\"].idxmax()` trả về NHÃN hàng có Weight lớn nhất.\n2. `df.loc[nhãn, \"Animal\"]` lấy giá trị cột Animal tại hàng đó.\nCách khác sai: `df[\"Weight\"].max()` chỉ cho con số cân nặng lớn nhất, không phải tên con vật.\nDấu nháy đơn hay kép đều được.\nGhi nhớ: tìm hàng max bằng `idxmax()`, rồi lấy cột bằng `df.loc[nhãn, \"Cột\"]`."
+  "explanation": "Ý chính: Điền `print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])`. `df[\"Weight\"].idxmax()` trả về nhãn (index) của hàng có `Weight` lớn nhất; `df.loc[nhãn, \"Animal\"]` lấy ô cột `Animal` ở hàng đó.\nVì sao phải điền như vậy: Thử với bảng có `Animal` là `Meo`, `Cho`, `Voi`, `Ga` và `Weight` là `4`, `20`, `5000`, `2`: `idxmax()` ra `2` (nhãn hàng `Voi`), cả dòng in `Voi`. Dùng `df[\"Weight\"].max()` chỉ ra con số `5000`, không phải tên. Cũng đúng: `df.loc[df[\"Weight\"].idxmax()][\"Animal\"]`, `df[\"Animal\"][df[\"Weight\"].idxmax()]`; nháy đơn hay kép đều được.\n⚠ Dễ sai: dùng `iloc` với kết quả của `idxmax()`. `idxmax()` trả về nhãn, còn `iloc` cần vị trí số. Index mặc định `0, 1, 2...` thì tình cờ chạy đúng; index là chữ như `\"a\"`, `\"b\"` thì báo `TypeError`.\nGhi nhớ: tìm hàng lớn nhất bằng `idxmax()` (ra nhãn), rồi lấy ô bằng `df.loc[nhãn, \"Cột\"]`."
  },
  {
   "id": "fill_generic_default",
@@ -884,6 +884,6 @@
   "source": "TONG_HOP mục 4.7",
   "question": "def add_item(x, L=None):\n    ____\n        L = []\n    L.append(x)\n    return L",
   "accept": ["if L is None:", "if L == None:"],
-  "explanation": "Vai trò của dòng cần điền: dùng `None` làm giá trị mặc định (bất biến), rồi `if L is None:` tạo list mới `[]` bên trong hàm, nên mỗi lần gọi không truyền L đều có list riêng.\nNếu để `L=[]` làm mặc định: list được dùng chung giữa các lần gọi, `add_item(1)` rồi `add_item(2)` ra `[1, 2]` thay vì `[2]`.\nDùng `is None` thay vì `not L`, vì `not L` cũng đúng với list rỗng người dùng truyền vào.\nGhi nhớ: không dùng list/dict làm giá trị mặc định; dùng `None` rồi tạo bên trong."
+  "explanation": "Ý chính: Điền `if L is None:`. Mặc định `L=None` nghĩa là người gọi không truyền list. Dòng này bắt đúng trường hợp đó để tạo list rỗng mới trong từng lần gọi, nên `add_item(1)` ra `[1]`, `add_item(2)` ra `[2]`.\nVì sao phải điền như vậy: Không tạo list mới thì `L` vẫn là `None`, `L.append(x)` báo `AttributeError: 'NoneType' object has no attribute 'append'`. Còn nếu đổi mặc định thành `L=[]` thì list mặc định chỉ được tạo một lần lúc định nghĩa hàm và dùng chung giữa các lần gọi: `add_item(1)` rồi `add_item(2)` ra `[1, 2]` thay vì `[2]`. Viết `if L == None:` cũng được chấm đúng.\n⚠ Dễ sai: viết `if not L:`. Nó cũng đúng khi người gọi tự truyền list rỗng: `add_item(3, mine)` với `mine = []` trả `[3]`, nhưng `mine` vẫn là `[]` vì hàm đã thay bằng list khác.\nGhi nhớ: không dùng list hay dict (mutable, sửa tại chỗ được) làm giá trị mặc định; dùng `None` rồi tạo mới bên trong hàm."
  }
 ]
