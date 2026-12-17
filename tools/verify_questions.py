@@ -168,5 +168,5 @@ if __name__ == "__main__":
         fill_expected(only)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import build_data
-        build_data.build_questions()
+        build_data.build_lessons(build_data.build_questions())  # cả lessons.js: danh sách câu của mỗi đợt nằm ở đó
     sys.exit(0 if verify(only_ids) else 1)

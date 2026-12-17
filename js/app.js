@@ -119,8 +119,9 @@
 
   // Danh sách câu kèm bộ lọc Tất cả / Bài của thầy / Tự soạn
   function qList(ids, showDay, emptyMsg) {
-    const shown = bySrc(ids, srcFilter);
-    const btns = Object.keys(SRC).map((k) => `<button type="button" class="btn small ${srcFilter === k ? "" : "ghost"}" data-src="${k}" aria-pressed="${srcFilter === k}">${SRC[k]} (${bySrc(ids, k).length})</button>`).join("");
+    const f = showDay && srcFilter === "core" ? "all" : srcFilter; // danh sách ôn câu sai: không có lọc Trọng tâm, kẻo giấu câu sai
+    const shown = bySrc(ids, f);
+    const btns = Object.keys(SRC).filter((k) => !(showDay && k === "core")).map((k) => `<button type="button" class="btn small ${f === k ? "" : "ghost"}" data-src="${k}" aria-pressed="${f === k}">${SRC[k]} (${bySrc(ids, k).length})</button>`).join("");
     return `<div class="row" role="group" aria-label="Lọc theo nguồn" style="margin-bottom:10px">${btns}</div>` +
       (shown.length ? `<ul class="qlist">${shown.map((id) => qItem(id, showDay)).join("")}</ul>` : `<p class="muted">${emptyMsg}</p>`);
   }
@@ -411,13 +412,14 @@
       take(pool((q) => (q.type === "code" || q.type === "trace") && isNP(q)), 1, true)
     );
   }
-  const maxPts = (q) => (q.type === "trace" ? 2 : 1.5);
+  const maxPts = (i) => (i < 2 ? 2 : 1.5); // theo vị trí trong đề: ô NumPy/Pandas có thể là câu tracing nhưng vẫn 1,5 điểm
   const round2 = (x) => Math.round(x * 100) / 100;
 
   function pageExam(sub, idx) {
     if (sub === "h") return examReview(S().exams[+idx], +idx);
     const ex = S().currentExam;
     if (!ex) return examIntro();
+    ex.ids = ex.ids.filter((id) => QBY[id]);
     if (ex.phase === "running") return examRunning(ex);
     return examGrading(ex);
   }
@@ -446,7 +448,7 @@
     let saveT = null;
     const queueSave = () => { clearTimeout(saveT); saveT = setTimeout(Store.save, 500); };
     app.innerHTML = `<div class="exam-bar row"><h1 style="margin:0">Đang thi thử</h1><span class="spacer"></span><span class="timer" id="examTimer"></span><button class="btn" id="submitExam">Nộp bài</button></div>
-      ${ex.ids.map((id, i) => { const q = QBY[id]; return `<div class="exam-q" id="eq${i}"><div class="row"><b>Câu ${i + 1}</b><span class="tag">${TYPES[q.type]} · ${TOPICS[q.topic]}</span><span class="muted small">${String(maxPts(q)).replace(".", ",")} điểm</span></div><div class="slot"></div></div>`; }).join("")}`;
+      ${ex.ids.map((id, i) => { const q = QBY[id]; return `<div class="exam-q" id="eq${i}"><div class="row"><b>Câu ${i + 1}</b><span class="tag">${TYPES[q.type]} · ${TOPICS[q.topic]}</span><span class="muted small">${String(maxPts(i)).replace(".", ",")} điểm</span></div><div class="slot"></div></div>`; }).join("")}`;
     ex.ids.forEach((id, i) => {
       const q = QBY[id], slot = app.querySelector(`#eq${i} .slot`);
       if (q.type === "trace") {
@@ -482,10 +484,10 @@
     if (location.hash !== "#/exam") location.hash = "#/exam"; else route();
   }
 
-  function traceScore(q, ans) {
+  function traceScore(q, ans, max) {
     const r = Grader.gradeTrace(q.expected, ans || "", q.set_lines);
     const n = r.lines.length, ok = r.lines.filter((l) => l.ok).length;
-    return { r, pts: r.correct ? 2 : round2(Math.round((n ? (2 * ok) / n : 0) * 4) / 4) };
+    return { r, pts: r.correct ? max : round2(Math.round((n ? (max * ok) / n : 0) * 4) / 4) };
   }
 
   function examGrading(ex) {
@@ -497,9 +499,9 @@
     ex.ids.forEach((id, i) => {
       const q = QBY[id], el = document.getElementById("eg" + i), ans = ex.answers[id] || "";
       if (q.type === "trace") {
-        const t = traceScore(q, ans);
+        const t = traceScore(q, ans, maxPts(i));
         pts[id] = t.pts;
-        el.innerHTML = `<div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="spacer"></span><b>${t.pts}/2</b></div>
+        el.innerHTML = `<div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="spacer"></span><b>${t.pts}/${maxPts(i)}</b></div>
           <div class="split"><pre translate="no"><code>${hl(q.code)}</code></pre><div>${traceResultHtml(q, t.r)}</div></div>${expl(q.explanation)}`;
       } else {
         const checked = ex.rubric[id] || [];
@@ -522,7 +524,7 @@
     const finish = () => {
       const score = round2(Object.values(pts).reduce((s, x) => s + x, 0));
       const detail = {};
-      ex.ids.forEach((id) => { detail[id] = { answer: ex.answers[id] || "", score: pts[id], max: maxPts(QBY[id]), rubricChecked: ex.rubric[id] }; });
+      ex.ids.forEach((id, i) => { detail[id] = { answer: ex.answers[id] || "", score: pts[id], max: maxPts(i), rubricChecked: ex.rubric[id] }; });
       S().exams.push({ at: new Date().toISOString(), score, durationSec: ex.durationSec, questionIds: ex.ids, detail });
       S().currentExam = null;
       Store.save();
@@ -585,7 +587,7 @@
         <div class="row"><button class="btn" id="expBtn">⬇ Xuất JSON</button>
         <label class="btn ghost" for="impFile">⬆ Nhập JSON</label><input type="file" id="impFile" accept=".json,application/json" class="file-input">
         <button class="btn danger" id="resetBtn">Reset tiến trình</button></div><p id="msg" class="small" aria-live="polite"></p></div>
-      <p class="muted small" style="margin-top:16px">Ngân hàng: ${QS.length} câu, trong đó ${QS.filter((q) => q.core).length} câu trọng tâm (${Object.keys(TYPES).map((t) => QS.filter((q) => q.type === t).length + " " + TYPES[t].toLowerCase()).join(", ")}).</p>`;
+      <p class="muted small" style="margin-top:16px">Ngân hàng: ${QS.length} câu (${Object.keys(TYPES).map((t) => QS.filter((q) => q.type === t).length + " " + TYPES[t].toLowerCase()).join(", ")}), trong đó ${QS.filter((q) => q.core).length} câu trọng tâm.</p>`;
     const msg = (t, ok) => { const m = document.getElementById("msg"); m.textContent = t; m.className = "small " + (ok ? "st-ok" : "st-bad"); };
     document.getElementById("themeBtn2").onclick = toggleTheme;
     document.getElementById("expBtn").onclick = () => {
@@ -634,7 +636,7 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && onSubmit && !document.getElementById("dlg").open) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.repeat && onSubmit && !document.getElementById("dlg").open) {
       e.preventDefault();
       onSubmit();
     }

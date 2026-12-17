@@ -315,7 +315,7 @@ window.QUESTIONS = [
   "title": "Bài kẹo (a, b, c)",
   "source": "Slide ôn tập 16–19",
   "timeMinutes": 12,
-  "prompt": "Cho list L chứa các chuỗi dạng \"<tên kẹo>,<giá tiền>,<số lượng>\" (tên không trùng nhau):\nL = [\"doublemint,1.5,10\", \"mentos,0.7,20\", \"oreo,2.8,5\", \"chupachups,0.2,30\"]\na) Viết hàm tao_dict(L) trả về dict: key là tên kẹo (str), value là số lượng (int). Ví dụ {'doublemint': 10, 'mentos': 20, 'oreo': 5, 'chupachups': 30}.\nb) Viết hàm khoa_nho_nhat(D) trả về key ứng với value nhỏ nhất (ví dụ 'oreo'). Viết cả cách 1 (vòng lặp) và cách 2 (hàm min với key).\nc) Viết hàm tong_value(D) trả về tổng các value (ví dụ 65).",
+  "prompt": "Cho list L chứa các chuỗi dạng \"<tên kẹo>,<giá tiền>,<số lượng>\" (tên không trùng nhau):\nL = [\"doublemint,1.5,10\", \"mentos,0.7,20\", \"oreo,2.8,5\", \"chupachups,0.2,30\"]\na) Viết hàm tao_dict(L) trả về dict: key là tên kẹo (str), value là số lượng (int). Ví dụ {'doublemint': 10, 'mentos': 20, 'oreo': 5, 'chupachups': 30}.\nb) Viết hàm khoa_nho_nhat(D) trả về key ứng với value nhỏ nhất (ví dụ 'oreo'). Viết hai cách: khoa_nho_nhat(D) dùng vòng lặp, khoa_nho_nhat_2(D) dùng hàm min với key.\nc) Viết hàm tong_value(D) trả về tổng các value (ví dụ 65).",
   "solution": "L = [\"doublemint,1.5,10\", \"mentos,0.7,20\", \"oreo,2.8,5\", \"chupachups,0.2,30\"]\n\n# a)\ndef tao_dict(L):\n    D = {}\n    for s in L:\n        ls = s.split(',')\n        D[ls[0]] = int(ls[2])\n    return D\n\n# b) Cách 1: vòng lặp\ndef khoa_nho_nhat(D):\n    minn = 10000000\n    key = None\n    for k, v in D.items():\n        if v < minn:\n            minn = v\n            key = k\n    return key\n\n# b) Cách 2: min + key\ndef khoa_nho_nhat_2(D):\n    return min(D.items(), key=lambda t: t[1])[0]\n\n# c)\ndef tong_value(D):\n    return sum(D.values())\n\nD = tao_dict(L)\nprint(D)\nprint(khoa_nho_nhat(D), khoa_nho_nhat_2(D))\nprint(tong_value(D))",
   "rubric": [
    "split(',') đúng và lấy ls[0], int(ls[2])",
@@ -325,7 +325,7 @@ window.QUESTIONS = [
    "Câu c: sum(D.values())",
    "Các hàm đều có return (không chỉ print)"
   ],
-  "test_code": "L = [\"doublemint,1.5,10\", \"mentos,0.7,20\", \"oreo,2.8,5\", \"chupachups,0.2,30\"]\nD = tao_dict(L)\nassert D == {'doublemint': 10, 'mentos': 20, 'oreo': 5, 'chupachups': 30}\nassert khoa_nho_nhat(D) == 'oreo'\nassert tong_value(D) == 65",
+  "test_code": "L = [\"doublemint,1.5,10\", \"mentos,0.7,20\", \"oreo,2.8,5\", \"chupachups,0.2,30\"]\nD = tao_dict(L)\nassert D == {'doublemint': 10, 'mentos': 20, 'oreo': 5, 'chupachups': 30}\nassert khoa_nho_nhat(D) == 'oreo'\nassert khoa_nho_nhat_2(D) == 'oreo'\nassert tong_value(D) == 65",
   "explanation": "Ý tưởng: mỗi chuỗi có dạng \"tên,giá,số lượng\" nên `split(',')` sẽ cho list 3 phần tử; phần tử [0] là tên, [2] là số lượng. Dùng dict để lưu tên -> số lượng, rồi tìm min và sum trên dict đó.\nTừng bước:\nBước 1 (câu a): `D = {}` tạo dict rỗng. Với s = \"doublemint,1.5,10\" thì `s.split(',')` = ['doublemint', '1.5', '10'], nên `D['doublemint'] = int('10')` = 10. Lặp hết L được {'doublemint': 10, 'mentos': 20, 'oreo': 5, 'chupachups': 30}. Phải `int(...)` vì split cho ra chuỗi.\nBước 2 (câu b, cách 1): đặt `minn` rất lớn, duyệt `D.items()` (mỗi lần được cặp k, v). Gặp v nhỏ hơn minn thì cập nhật minn và nhớ key. Kết quả: 10 -> 10 (doublemint), 20 không nhỏ hơn, 5 < 10 -> oreo, 30 không nhỏ hơn. Trả về 'oreo'.\nBước 3 (câu b, cách 2): `min(D.items(), key=lambda t: t[1])` so sánh các cặp (key, value) theo phần tử [1] là value, ra ('oreo', 5), lấy [0] được 'oreo'.\nBước 4 (câu c): `sum(D.values())` = 10 + 20 + 5 + 30 = 65.\nSo sánh 2 cách: cách 1 dài nhưng không phụ thuộc kiến thức key=lambda, khó sai; cách 2 ngắn, gọn. Đi thi nên viết cách bạn chắc nhất (cách 1 an toàn), có thời gian thì ghi thêm cách 2.\n⚠ Lỗi hay gặp:\n- Quên `int()` nên value là chuỗi '10'; khi đó sum() báo lỗi và min so sánh theo thứ tự chữ.\n- Dùng `min(D)` hoặc `min(D.values())`: min(D) trả về key nhỏ nhất theo thứ tự chữ cái, min(D.values()) chỉ trả về số 5 chứ không phải tên 'oreo'.\n- In ra thay vì `return` (đề yêu cầu hàm trả về).\n- Dùng `ls[1]` (giá) thay vì `ls[2]` (số lượng).\nVì sao các mục rubric quan trọng: câu b phải trả về KEY (không phải value) vì đề hỏi \"khóa ứng với value nhỏ nhất\".",
   "core": true
  },
@@ -828,7 +828,7 @@ window.QUESTIONS = [
   "title": "Sửa mutable default argument + 3 test",
   "source": "Slide chương 4 – Thực hành 3.2",
   "timeMinutes": 10,
-  "prompt": "Cho hàm có lỗi mutable default:\ndef add_value(value, values=[]):\n    values.append(value)\n    return values\na) Viết lại hàm bị lỗi với tên add_value_loi(value, values=[]) rồi (trong comment) chỉ ra gọi add_value_loi(1) rồi add_value_loi(2) cho kết quả gì.\nb) Viết bản sửa add_value_fix(value, values=None): nếu values là None thì tạo list mới; append value và trả về list.\nc) Viết 3 test case bằng assert cho add_value_fix (gọi 2 lần không truyền list phải độc lập; truyền list riêng thì append vào list đó; list truyền vào là chính list trả về).",
+  "prompt": "Cho hàm có lỗi mutable default:\ndef add_value(value, values=[]):\n    values.append(value)\n    return values\na) Viết lại hàm bị lỗi với tên add_value_loi(value, values=[]) rồi (trong comment) chỉ ra gọi add_value_loi(1) rồi add_value_loi(2) cho kết quả gì (chỉ ghi trong comment, không gọi add_value_loi trong bài, vì phần chạy thử sẽ gọi nó lần đầu).\nb) Viết bản sửa add_value_fix(value, values=None): nếu values là None thì tạo list mới; append value và trả về list.\nc) Viết 3 test case bằng assert cho add_value_fix (gọi 2 lần không truyền list phải độc lập; truyền list riêng thì append vào list đó; list truyền vào là chính list trả về).",
   "solution": "# a) Bản lỗi: list [] mặc định chỉ được tạo 1 lần lúc def, dùng chung giữa các lần gọi\ndef add_value_loi(value, values=[]):\n    values.append(value)\n    return values\n\n# add_value_loi(1) -> [1]\n# add_value_loi(2) -> [1, 2]   (đáng lẽ phải là [2])\n\n# b) Bản sửa: dùng None làm mặc định, tạo list mới trong thân hàm\ndef add_value_fix(value, values=None):\n    if values is None:\n        values = []\n    values.append(value)\n    return values\n\n# c) 3 test case\nassert add_value_fix(1) == [1]\nassert add_value_fix(2) == [2]            # không dính [1] của lần gọi trước\nL = [5]\nassert add_value_fix(6, L) == [5, 6] and L is add_value_fix(7, L)",
   "rubric": [
    "Bản lỗi giữ nguyên `values=[]` làm giá trị mặc định",
@@ -975,7 +975,8 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 4.7",
   "question": "def add_item(x, L=None):\n    ____\n        L = []\n    L.append(x)\n    return L",
   "accept": [
-   "if L is None:"
+   "if L is None:",
+   "if L == None:"
   ],
   "explanation": "Vai trò của dòng cần điền: dùng `None` làm giá trị mặc định (bất biến), rồi `if L is None:` tạo list mới `[]` bên trong hàm, nên mỗi lần gọi không truyền L đều có list riêng.\nNếu để `L=[]` làm mặc định: list được dùng chung giữa các lần gọi, `add_item(1)` rồi `add_item(2)` ra `[1, 2]` thay vì `[2]`.\nDùng `is None` thay vì `not L`, vì `not L` cũng đúng với list rỗng người dùng truyền vào.\nGhi nhớ: không dùng list/dict làm giá trị mặc định; dùng `None` rồi tạo bên trong.",
   "core": true
@@ -1623,7 +1624,7 @@ window.QUESTIONS = [
    "Thử đủ 3 predicate bằng lambda"
   ],
   "test_code": "assert custom_filter([1, 2, 3, 4], lambda x: x % 2 == 0) == [2, 4]\nassert custom_filter([10, 30, 26], lambda x: x > 25) == [30, 26]\nassert custom_filter([\"abc\", \"python\", \"numpy\"], lambda s: len(s) > 5) == [\"python\"]\nassert custom_filter([], lambda x: True) == []",
-  "explanation": "Ý tưởng: tự viết lại filter: duyệt dãy, hỏi predicate(v), True thì giữ.\nTừng bước:\nBước 1: `result = []`.\nBước 2: `for v in values: if predicate(v): result.append(v)`. predicate là hàm do người gọi truyền vào (đây là higher-order function: hàm nhận hàm).\nBước 3: thử: chẵn [1,2,3,4] -> [2, 4]; > 25 [10,30,26] -> [30, 26]; chuỗi dài > 5 -> [\"python\", \"numpy\"] giữ chuỗi có len > 5.\n⚠ Lỗi hay gặp:\n- Viết `predicate` mà không có ngoặc `(v)` nên không gọi hàm (luôn truthy).\n- Dùng filter() dựng sẵn khi đề cấm.\n- Đặt return trong vòng lặp nên trả về sớm.",
+  "explanation": "Ý tưởng: tự viết lại filter: duyệt dãy, hỏi predicate(v), True thì giữ.\nTừng bước:\nBước 1: `result = []`.\nBước 2: `for v in values: if predicate(v): result.append(v)`. predicate là hàm do người gọi truyền vào (đây là higher-order function: hàm nhận hàm).\nBước 3: thử: chẵn [1,2,3,4] -> [2, 4]; > 25 [10,30,26] -> [30, 26]; chuỗi dài > 5 trong [\"abc\", \"python\", \"numpy\"] -> [\"python\"] (\"numpy\" dài đúng 5 nên bị loại).\n⚠ Lỗi hay gặp:\n- Viết `predicate` mà không có ngoặc `(v)` nên không gọi hàm (luôn truthy).\n- Dùng filter() dựng sẵn khi đề cấm.\n- Đặt return trong vòng lặp nên trả về sớm.",
   "core": true
  },
  {
@@ -1672,12 +1673,14 @@ window.QUESTIONS = [
   "difficulty": 2,
   "title": "Lambda cho key",
   "source": "TONG_HOP mục 2.1",
-  "question": "words = [\"bb\", \"a\", \"ccc\"]\nprint(sorted(words, key=____))",
+  "question": "words = [\"bb\", \"a\", \"ccc\"]\n# sắp xếp theo độ dài, kết quả ['a', 'bb', 'ccc']\nprint(sorted(words, key=____))",
   "accept": [
    "lambda w: len(w)",
    "lambda x: len(x)",
    "lambda s: len(s)",
-   "len"
+   "len",
+   "lambda word: len(word)",
+   "lambda i: len(i)"
   ],
   "explanation": "Vai trò của chỗ trống: `key` nhận một HÀM; `sorted` gọi hàm đó cho từng phần tử và sắp xếp theo giá trị trả về. `lambda w: len(w)` (hay gọn hơn là `len`) cho độ dài, nên kết quả `['a', 'bb', 'ccc']`.\nNếu viết `key=len(w)`: `w` chưa tồn tại, gây `NameError`; nếu viết `key=lambda w: w` thì sắp theo bảng chữ cái, không theo độ dài.\nGhi nhớ: `key=` nhận hàm, không phải kết quả gọi hàm.",
   "core": true
@@ -1834,7 +1837,7 @@ window.QUESTIONS = [
    "filter + lambda `x > 25` bọc list(...) cho đúng 4 giá trị",
    "make_threshold_checker trả về hàm con dùng threshold (closure, không gọi ngoặc)",
    "transform_values nhận func và áp lên TỪNG phần tử, trả về list mới",
-   "Chia cho giá trị lớn nhất bằng lambda với max(...) tính trước",
+   "Chia cho giá trị lớn nhất bằng lambda (nên tính max(...) một lần trước)",
    "log_call dùng *args, **kwargs, in tên hàm bằng func.__name__ và return kết quả gốc",
    "Dùng @log_call trên calculate_mean"
   ],
@@ -2083,10 +2086,9 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 2.4",
   "question": "from functools import wraps\ndef log(func):\n    ____\n    def wrapper(*args, **kwargs):\n        print(\"call\")\n        return func(*args, **kwargs)\n    return wrapper",
   "accept": [
-   "@wraps(func)",
-   "@functools.wraps(func)"
+   "@wraps(func)"
   ],
-  "explanation": "Vai trò của dòng cần điền: `@wraps(func)` đặt trên `wrapper` để wrapper \"mượn\" tên và docstring của hàm gốc.\nNếu bỏ dòng này: code vẫn chạy bình thường, nhưng hàm được trang trí có `__name__` là `'wrapper'` thay vì tên hàm gốc, và mất docstring, gây khó khi debug.\nCần dòng `from functools import wraps` ở trên (hoặc viết `@functools.wraps(func)`).\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`.",
+  "explanation": "Vai trò của dòng cần điền: `@wraps(func)` đặt trên `wrapper` để wrapper \"mượn\" tên và docstring của hàm gốc.\nNếu bỏ dòng này: code vẫn chạy bình thường, nhưng hàm được trang trí có `__name__` là `'wrapper'` thay vì tên hàm gốc, và mất docstring, gây khó khi debug.\nCần dòng `from functools import wraps` ở trên. Nếu đầu file viết `import functools` thì dòng này là `@functools.wraps(func)`; ở đây không có `import functools` nên viết vậy sẽ gây `NameError`.\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`.",
   "core": true
  },
  {
@@ -2927,7 +2929,8 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 3.3",
   "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= self.n:\n            ____\n        self.i += 1\n        return self.i",
   "accept": [
-   "raise StopIteration"
+   "raise StopIteration",
+   "raise StopIteration()"
   ],
   "explanation": "Vai trò của dòng cần điền: khi hết dữ liệu, `__next__` phải `raise StopIteration` để vòng `for` biết dừng.\nNếu thay bằng `pass`: `self.i` vẫn tăng quá n và hàm cứ trả giá trị mãi, vòng `for` lặp vô hạn.\nNếu dùng `return None`: vòng `for` coi `None` là một phần tử và cũng không dừng.\nGhi nhớ: iterator tự viết kết thúc bằng `raise StopIteration`.",
   "core": true
@@ -2940,7 +2943,7 @@ window.QUESTIONS = [
   "difficulty": 2,
   "title": "__iter__ của iterator",
   "source": "TONG_HOP mục 3.3",
-  "question": "class Count:\n    def __iter__(self):\n        ____",
+  "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        ____\n    def __next__(self):\n        if self.i >= self.n:\n            raise StopIteration\n        self.i += 1\n        return self.i",
   "accept": [
    "return self"
   ],
@@ -3087,7 +3090,7 @@ window.QUESTIONS = [
   "title": "Class HinhChuNhat",
   "source": "TH5 – A1",
   "timeMinutes": 6,
-  "prompt": "Định nghĩa class HinhChuNhat gồm chiều dài và chiều rộng (khởi tạo bằng __init__), có phương thức dien_tich() trả về diện tích.",
+  "prompt": "Định nghĩa class HinhChuNhat gồm hai thuộc tính dai, rong (chiều dài, chiều rộng), khởi tạo bằng __init__(self, dai, rong), có phương thức dien_tich() trả về diện tích.",
   "solution": "class HinhChuNhat:\n    def __init__(self, dai, rong):\n        self.dai = dai\n        self.rong = rong\n\n    def dien_tich(self):\n        return self.dai * self.rong",
   "rubric": [
    "__init__(self, dai, rong) gán self.dai, self.rong",
@@ -3107,7 +3110,7 @@ window.QUESTIONS = [
   "title": "Shape và Square",
   "source": "TH5 – A2",
   "timeMinutes": 8,
-  "prompt": "Định nghĩa class Shape và class con Square. Square có thuộc tính length. Cả hai lớp đều có hàm getarea() IN diện tích của hình; diện tích mặc định của Shape là 0 (dùng pass trong body nếu cần).",
+  "prompt": "Định nghĩa class Shape và class con Square. Square có thuộc tính length, khởi tạo bằng Square(length). Cả hai lớp đều có hàm getarea() IN diện tích của hình (chỉ in con số, ví dụ 9); diện tích mặc định của Shape là 0 (dùng pass trong body nếu cần).",
   "solution": "class Shape:\n    def __init__(self):\n        pass\n\n    def getarea(self):\n        print(0)\n\nclass Square(Shape):\n    def __init__(self, length):\n        super().__init__()\n        self.length = length\n\n    def getarea(self):\n        print(self.length ** 2)",
   "rubric": [
    "Square(Shape) khai báo kế thừa đúng",
@@ -3129,7 +3132,7 @@ window.QUESTIONS = [
   "title": "Class Student",
   "source": "TH5 – B1",
   "timeMinutes": 18,
-  "prompt": "Tạo class Student:\n- Thuộc tính: name, number (số môn thi, >= 5), score (list điểm, ban đầu toàn số 0).\n- __init__(name, number); getName(); getScore(i) trả về điểm môn thứ i; getAverage(); getHighScore().\n- hasScholarship(): True khi điểm trung bình > 8.0 và không có môn nào dưới 4.\n- __str__ trả về chuỗi gồm name và score.\n(Bỏ qua inputScore dùng input(); khi test gán trực tiếp s.score = [...]).",
+  "prompt": "Tạo class Student:\n- Thuộc tính: name, number (số môn thi, >= 5), score (list điểm, ban đầu toàn số 0).\n- __init__(name, number); getName(); getScore(i) trả về điểm ở chỉ số i của score (đếm từ 0); getAverage(); getHighScore().\n- hasScholarship(): True khi điểm trung bình > 8.0 và không có môn nào dưới 4.\n- __str__ trả về chuỗi gồm name và score.\n(Bỏ qua inputScore dùng input(); khi test gán trực tiếp s.score = [...]).",
   "solution": "class Student:\n    def __init__(self, name, number):\n        self.name = name\n        self.number = number\n        self.score = [0] * number\n\n    def getName(self):\n        return self.name\n\n    def getScore(self, i):\n        return self.score[i]\n\n    def getAverage(self):\n        return sum(self.score) / self.number\n\n    def getHighScore(self):\n        return max(self.score)\n\n    def hasScholarship(self):\n        return self.getAverage() > 8.0 and min(self.score) >= 4\n\n    def __str__(self):\n        return f\"Sinh viên {self.name}, điểm: {self.score}\"",
   "rubric": [
    "__init__ tạo score = [0] * number",
@@ -3139,7 +3142,7 @@ window.QUESTIONS = [
    "__str__ return chuỗi (không print) có name và score"
   ],
   "test_code": "s = Student(\"An\", 5)\nassert s.score == [0, 0, 0, 0, 0] and s.getName() == \"An\"\ns.score = [9, 8, 8.5, 9, 7.5]\nassert s.getScore(2) == 8.5\nassert abs(s.getAverage() - 8.4) < 1e-9\nassert s.getHighScore() == 9\nassert s.hasScholarship() is True\ns.score = [10, 10, 10, 10, 3]\nassert s.hasScholarship() is False\nassert \"An\" in str(s) and \"10\" in str(s)",
-  "explanation": "Ý tưởng: đối tượng giữ trạng thái (name, number, score), các phương thức tính toán dựa trên `self.score`.\nTừng bước:\nBước 1: `__init__` gán name, number và tạo `self.score = [0] * number` (list toàn số 0, độ dài number).\nBước 2: `getName`, `getScore(i)` trả về `self.name`, `self.score[i]`.\nBước 3: `getAverage` = `sum(self.score) / self.number`; với [9, 8, 8.5, 9, 7.5] là 42/5 = 8.4. `getHighScore` = `max(self.score)` = 9.\nBước 4: `hasScholarship` = trung bình > 8.0 `and` `min(self.score) >= 4`. \"Không môn nào dưới 4\" tương đương \"điểm thấp nhất >= 4\". [10,10,10,10,3] có trung bình 8.6 nhưng có môn 3 nên False.\nBước 5: `__str__` PHẢI return chuỗi (không print); print(s) sẽ tự gọi __str__ và in chuỗi đó.\n⚠ Lỗi hay gặp:\n- Dùng print trong __str__ (print(s) sẽ in thêm \"None\" hoặc báo TypeError: __str__ returned non-string).\n- Viết `[0 * number]` thay vì `[0] * number` (ra list một phần tử 0).\n- Viết `> 8` và `< 4` sai biên: đề \"dưới 4\" nghĩa là < 4 bị loại, 4 vẫn được.\n- Chia cho len thiếu hoặc quên self ở các phương thức.",
+  "explanation": "Ý tưởng: đối tượng giữ trạng thái (name, number, score), các phương thức tính toán dựa trên `self.score`.\nTừng bước:\nBước 1: `__init__` gán name, number và tạo `self.score = [0] * number` (list toàn số 0, độ dài number).\nBước 2: `getName`, `getScore(i)` trả về `self.name`, `self.score[i]`.\nBước 3: `getAverage` = `sum(self.score) / self.number`; với [9, 8, 8.5, 9, 7.5] là 42/5 = 8.4. `getHighScore` = `max(self.score)` = 9.\nBước 4: `hasScholarship` = trung bình > 8.0 `and` `min(self.score) >= 4`. \"Không môn nào dưới 4\" tương đương \"điểm thấp nhất >= 4\". [10,10,10,10,3] có trung bình 8.6 nhưng có môn 3 nên False.\nBước 5: `__str__` PHẢI return chuỗi (không print); print(s) sẽ tự gọi __str__ và in chuỗi đó.\n⚠ Lỗi hay gặp:\n- Dùng print trong __str__ (print(s) sẽ báo TypeError: __str__ returned non-string).\n- Viết `[0 * number]` thay vì `[0] * number` (ra list một phần tử 0).\n- Viết `> 8` và `< 4` sai biên: đề \"dưới 4\" nghĩa là < 4 bị loại, 4 vẫn được.\n- Chia cho len thiếu hoặc quên self ở các phương thức.",
   "core": true
  },
  {
@@ -3151,7 +3154,7 @@ window.QUESTIONS = [
   "title": "Shape, Circle, Rectangle, Square",
   "source": "TH5 – B4",
   "timeMinutes": 20,
-  "prompt": "Xây dựng lớp Shape (color, name) với __init__, findarea() và findperimeter() (dùng pass), __str__ trả về name.\nLớp Circle kế thừa Shape có thêm radius; lớp Rectangle kế thừa Shape có thêm width, height; hai lớp ghi đè findarea() và findperimeter().\nLớp Square kế thừa Rectangle, __init__(color, name, side) và cũng cài findarea(), findperimeter().",
+  "prompt": "Xây dựng lớp Shape (color, name) với __init__, findarea() và findperimeter() (dùng pass), __str__ trả về name.\nLớp Circle kế thừa Shape có thêm radius; lớp Rectangle kế thừa Shape có thêm width, height; hai lớp ghi đè findarea() và findperimeter().\nLớp Square kế thừa Rectangle, __init__(color, name, side) và cũng cài findarea(), findperimeter().\nHình tròn dùng math.pi. Thứ tự tham số: Circle(color, name, radius), Rectangle(color, name, width, height).",
   "solution": "import math\n\nclass Shape:\n    def __init__(self, color, name):\n        self.color = color\n        self.name = name\n\n    def findarea(self):\n        pass\n\n    def findperimeter(self):\n        pass\n\n    def __str__(self):\n        return self.name\n\nclass Circle(Shape):\n    def __init__(self, color, name, radius):\n        super().__init__(color, name)\n        self.radius = radius\n\n    def findarea(self):\n        return math.pi * self.radius ** 2\n\n    def findperimeter(self):\n        return 2 * math.pi * self.radius\n\nclass Rectangle(Shape):\n    def __init__(self, color, name, width, height):\n        super().__init__(color, name)\n        self.width = width\n        self.height = height\n\n    def findarea(self):\n        return self.width * self.height\n\n    def findperimeter(self):\n        return 2 * (self.width + self.height)\n\nclass Square(Rectangle):\n    def __init__(self, color, name, side):\n        super().__init__(color, name, side, side)\n\n    def findarea(self):\n        return self.width ** 2\n\n    def findperimeter(self):\n        return 4 * self.width",
   "rubric": [
    "Shape: __init__ gán color, name; findarea/findperimeter dùng pass; __str__ return self.name",
@@ -3178,10 +3181,10 @@ window.QUESTIONS = [
    "TypeError",
    "In ra x rồi in None",
    "In ra địa chỉ object",
-   "In ra x"
+   "In ra x rồi kết thúc bình thường"
   ],
   "answer": 0,
-  "explanation": "Vì sao đúng: khi `print(A())` Python gọi `A().__str__()` và cần nhận về một CHUỖI. Hàm của ta chỉ `print(\"x\")` rồi kết thúc, tức trả về `None`, nên Python báo `TypeError: __str__ returned non-string (type NoneType)`.\nVì sao các phương án khác sai:\n- \"In ra x rồi in None\": Python không tự in None thay cho chuỗi; nó báo lỗi.\n- \"In ra địa chỉ object\": chỉ khi không định nghĩa `__str__`.\n- \"In ra x\": print trong `__str__` không thay cho return.\nCách đúng: `def __str__(self): return \"x\"`.\nGhi nhớ: `__str__` phải `return` chuỗi, không `print`.",
+  "explanation": "Vì sao đúng: khi `print(A())` Python gọi `A().__str__()` và cần nhận về một CHUỖI. Hàm của ta chỉ `print(\"x\")` rồi kết thúc, tức trả về `None`, nên Python báo `TypeError: __str__ returned non-string (type NoneType)`.\nVì sao các phương án khác sai:\n- \"In ra x rồi in None\": Python không tự in None thay cho chuỗi; nó báo lỗi.\n- \"In ra địa chỉ object\": chỉ khi không định nghĩa `__str__`.\n- \"In ra x rồi kết thúc bình thường\": `x` có được in (vì `print(\"x\")` chạy trước), nhưng ngay sau đó Python báo TypeError chứ không kết thúc bình thường.\nCách đúng: `def __str__(self): return \"x\"`.\nGhi nhớ: `__str__` phải `return` chuỗi, không `print`.",
   "core": false
  },
  {
@@ -3192,9 +3195,12 @@ window.QUESTIONS = [
   "difficulty": 1,
   "title": "__str__ trả về chuỗi",
   "source": "TONG_HOP mục 10 – Bẫy 13",
-  "question": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):\n        ____",
+  "question": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):  # trả về tên\n        ____",
   "accept": [
-   "return self.name"
+   "return self.name",
+   "return str(self.name)",
+   "return f\"{self.name}\"",
+   "return f'{self.name}'"
   ],
   "explanation": "Vai trò của dòng cần điền: `__str__` quyết định chuỗi hiển thị khi `print(obj)` hoặc `str(obj)`. Phải RETURN một chuỗi: `return self.name`.\nNếu viết `print(self.name)` thay vì return: hàm trả về `None`, và `print(Person(\"An\"))` gây `TypeError: __str__ returned non-string`.\nNếu bỏ hẳn `__str__`: `print` hiện dạng mặc định như `<__main__.Person object at 0x...>`.\nGhi nhớ: `__str__` phải `return` chuỗi.",
   "core": true
@@ -3365,7 +3371,9 @@ window.QUESTIONS = [
   "question": "class Animal:\n    def __init__(self, name, color):\n        self.name = name\n        self.color = color\nclass Dog(Animal):\n    def __init__(self, name, color, breed):\n        ____\n        self.breed = breed",
   "accept": [
    "super().__init__(name, color)",
-   "Animal.__init__(self, name, color)"
+   "Animal.__init__(self, name, color)",
+   "super(Dog, self).__init__(name, color)",
+   "super().__init__(name=name, color=color)"
   ],
   "explanation": "Vai trò của dòng cần điền: gọi `__init__` của lớp cha `Animal` để thiết lập `name` và `color`, rồi `Dog` tự thêm `breed`. `super().__init__(name, color)` truyền hai đối số đó lên.\nNếu bỏ dòng này: `Dog.__init__` ghi đè `Animal.__init__`, nên `name` và `color` không được tạo; `Dog(\"Rex\", \"nau\", \"Husky\").name` gây `AttributeError`.\nNếu viết `super().__init__()` thiếu đối số: `TypeError: missing 2 required positional arguments`.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của cha.",
   "core": true
@@ -3510,8 +3518,8 @@ window.QUESTIONS = [
   "difficulty": 3,
   "title": "Quản lý nhân viên",
   "source": "TH5 – B5",
-  "timeMinutes": 20,
-  "prompt": "Thiết kế Employee và 3 lớp con Experience (0), Fresher (1), Intern (2).\n- Employee: ID, FullName, BirthDay (\"dd/mm/yyyy\"), Phone, Email, Employee_type; thuộc tính lớp Employee_count tăng 1 mỗi lần tạo nhân viên; phương thức ShowInfo() in thông tin.\n- Experience thêm ExpInYear, ProSkill; Fresher thêm Graduation_date, Graduation_rank, Education; Intern thêm Majors, Semester, University_name. ShowInfo của lớp con bổ sung thông tin riêng (đa hình).\n- Các hàm kiểm tra hợp lệ: valid_name (chỉ chữ cái và khoảng trắng), valid_email (có '@' và dấu '.' sau '@'), valid_phone (10 chữ số, bắt đầu bằng 0), valid_birthday (dd/mm/yyyy hợp lệ). Dữ liệu sai thì raise ValueError trong __init__.\n- add_employee(ds, emp) thêm vào danh sách ds; find_by_type(ds, cls) trả về list nhân viên thuộc lớp cls (tìm intern/experience/fresher).",
+  "timeMinutes": 35,
+  "prompt": "Thiết kế Employee và 3 lớp con Experience (0), Fresher (1), Intern (2).\n- Employee: ID, FullName, BirthDay (\"dd/mm/yyyy\"), Phone, Email, Employee_type; thuộc tính lớp Employee_count tăng 1 mỗi lần tạo nhân viên; phương thức ShowInfo() in thông tin.\n- Experience thêm ExpInYear, ProSkill; Fresher thêm Graduation_date, Graduation_rank, Education; Intern thêm Majors, Semester, University_name. ShowInfo của lớp con bổ sung thông tin riêng (đa hình).\n- Các hàm kiểm tra hợp lệ: valid_name (chỉ chữ cái và khoảng trắng), valid_email (có '@' và dấu '.' sau '@'), valid_phone (10 chữ số, bắt đầu bằng 0), valid_birthday (dd/mm/yyyy hợp lệ). Dữ liệu sai thì raise ValueError trong __init__.\n- add_employee(ds, emp) thêm vào danh sách ds; find_by_type(ds, cls) trả về list nhân viên thuộc lớp cls (tìm intern/experience/fresher).\n- Thứ tự tham số khi khởi tạo: Experience(ID, FullName, BirthDay, Phone, Email, ExpInYear, ProSkill); Fresher(ID, FullName, BirthDay, Phone, Email, Graduation_date, Graduation_rank, Education); Intern(ID, FullName, BirthDay, Phone, Email, Majors, Semester, University_name). Lớp con tự truyền Employee_type 0/1/2 lên lớp cha, người gọi không truyền.",
   "solution": "def valid_name(name):\n    return name.strip() != \"\" and all(c.isalpha() or c == \" \" for c in name)\n\ndef valid_email(email):\n    if email.count(\"@\") != 1:\n        return False\n    after = email.split(\"@\")[1]\n    return \".\" in after and not email.startswith(\"@\")\n\ndef valid_phone(phone):\n    return len(phone) == 10 and phone.isdigit() and phone[0] == \"0\"\n\ndef valid_birthday(s):\n    parts = s.split(\"/\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        return False\n    d, m, y = int(parts[0]), int(parts[1]), int(parts[2])\n    return 1 <= d <= 31 and 1 <= m <= 12 and 1900 <= y <= 2100\n\nclass Employee:\n    Employee_count = 0\n\n    def __init__(self, ID, FullName, BirthDay, Phone, Email, Employee_type):\n        if not valid_name(FullName):\n            raise ValueError(\"Tên không hợp lệ\")\n        if not valid_birthday(BirthDay):\n            raise ValueError(\"Ngày sinh không hợp lệ\")\n        if not valid_email(Email):\n            raise ValueError(\"Email không hợp lệ\")\n        if not valid_phone(Phone):\n            raise ValueError(\"Số điện thoại không hợp lệ\")\n        self.ID = ID\n        self.FullName = FullName\n        self.BirthDay = BirthDay\n        self.Phone = Phone\n        self.Email = Email\n        self.Employee_type = Employee_type\n        Employee.Employee_count += 1\n\n    def ShowInfo(self):\n        print(self.ID, self.FullName, self.BirthDay, self.Phone, self.Email, end=\"\")\n\nclass Experience(Employee):\n    def __init__(self, ID, FullName, BirthDay, Phone, Email, ExpInYear, ProSkill):\n        super().__init__(ID, FullName, BirthDay, Phone, Email, 0)\n        self.ExpInYear = ExpInYear\n        self.ProSkill = ProSkill\n\n    def ShowInfo(self):\n        super().ShowInfo()\n        print(\"\", self.ExpInYear, self.ProSkill)\n\nclass Fresher(Employee):\n    def __init__(self, ID, FullName, BirthDay, Phone, Email,\n                 Graduation_date, Graduation_rank, Education):\n        super().__init__(ID, FullName, BirthDay, Phone, Email, 1)\n        self.Graduation_date = Graduation_date\n        self.Graduation_rank = Graduation_rank\n        self.Education = Education\n\n    def ShowInfo(self):\n        super().ShowInfo()\n        print(\"\", self.Graduation_date, self.Graduation_rank, self.Education)\n\nclass Intern(Employee):\n    def __init__(self, ID, FullName, BirthDay, Phone, Email,\n                 Majors, Semester, University_name):\n        super().__init__(ID, FullName, BirthDay, Phone, Email, 2)\n        self.Majors = Majors\n        self.Semester = Semester\n        self.University_name = University_name\n\n    def ShowInfo(self):\n        super().ShowInfo()\n        print(\"\", self.Majors, self.Semester, self.University_name)\n\ndef add_employee(ds, emp):\n    ds.append(emp)\n\ndef find_by_type(ds, cls):\n    return [e for e in ds if isinstance(e, cls)]",
   "rubric": [
    "Employee có thuộc tính lớp Employee_count và tăng trong __init__ (Employee.Employee_count += 1)",
@@ -3748,8 +3756,7 @@ window.QUESTIONS = [
    "Tách cột bằng data[:, j]",
    "Boolean mask data[:, 0] > 25 để lấy hàng",
    "Kết hợp điều kiện bằng & và mỗi điều kiện đặt trong ngoặc (không dùng and)",
-   "Chọn nhiều cột bằng data[:, [0, 3]]",
-   "data.shape = (6, 4): 6 quan sát (hàng), 4 biến (cột)"
+   "Chọn nhiều cột bằng data[:, [0, 3]]"
   ],
   "test_code": "assert pm25.shape == (6,) and gio[0] == 2.1\nassert hang_cao.shape == (3, 4)\nassert hang_cao_gio_thap.tolist() == [[35.1, 31.0, 65.0, 0.9], [28.4, 30.0, 72.0, 1.2], [41.8, 32.0, 60.0, 0.5]]\nassert pm_gio.shape == (6, 2) and pm_gio[2].tolist() == [35.1, 0.9]",
   "explanation": "Ý tưởng: dữ liệu quan trắc là ma trận 6 × 4: mỗi HÀNG là một lần quan sát, mỗi CỘT là một biến (PM2.5, nhiệt, ẩm, gió). Lọc hàng bằng Boolean mask.\nTừng bước:\nBước 1: tách cột `data[:, 0]`... `data[:, 3]`, mỗi cái là mảng 1 chiều shape (6,).\nBước 2: `data[:, 0] > 25` cho mask [F, F, T, T, T, F]; `data[mask]` giữ 3 hàng PM2.5 = 35.1, 28.4, 41.8.\nBước 3: ghép hai điều kiện bằng `&` và đặt từng điều kiện trong ngoặc: `(data[:,0] > 25) & (data[:,3] < 1.5)`. Gió < 1.5 là 0.9, 1.2, 0.5 nên cả 3 hàng đều thỏa.\nBước 4: `data[:, [0, 3]]` chọn hai cột (shape (6, 2)).\n⚠ Lỗi hay gặp:\n- Dùng `and` thay vì `&` với mảng (báo lỗi \"truth value of an array is ambiguous\").\n- Quên ngoặc quanh mỗi điều kiện (`&` có độ ưu tiên cao hơn `>` nên sai hoặc lỗi).\n- Viết `data[0]` (hàng đầu) khi cần cột đầu (`data[:, 0]`).\n- Chọn hai cột mà viết `data[:, 0, 3]` thay vì `data[:, [0, 3]]`.",
@@ -3770,8 +3777,7 @@ window.QUESTIONS = [
    "axis=0 là tính theo cột (dọc theo hàng)",
    "median gọi np.median(data, axis=0)",
    "argmax trên cột PM2.5 (data[:, 0])",
-   "Đếm bằng (mask).sum(), tỷ lệ bằng (mask).mean()",
-   "Không lấy trung bình chung bốn cột vì khác đơn vị"
+   "Đếm bằng (mask).sum(), tỷ lệ bằng (mask).mean()"
   ],
   "test_code": "assert abs(tb_cot[0] - 26.1) < 1e-9\nassert max_cot.tolist() == [41.8, 32.0, 75.0, 2.5]\nassert min_cot[3] == 0.5\nassert abs(trung_vi[0] - 24.5) < 1e-9 and abs(trung_vi[1] - 29.75) < 1e-9\nassert idx_max == 4 and so_cao == 3 and abs(ty_le - 0.5) < 1e-9",
   "explanation": "Ý tưởng: thống kê theo trục. `axis=0` thu gọn theo chiều hàng, cho một kết quả cho MỖI CỘT; `axis=1` cho mỗi HÀNG.\nTừng bước:\nBước 1: `data.mean(axis=0)`, `data.min(axis=0)`, `data.max(axis=0)`, `np.median(data, axis=0)` cho mảng 4 phần tử (một cho mỗi biến). Ví dụ trung bình PM2.5 = (12.5+18.2+35.1+28.4+41.8+20.6)/6 = 26.1.\nBước 2: `data[:, 0].argmax()` trả về CHỈ SỐ của giá trị lớn nhất (41.8 ở hàng 4).\nBước 3: `(data[:, 0] > 25)` là mảng bool; `.sum()` đếm True (= 3), `.mean()` là tỷ lệ True (= 0.5).\nKhông nên lấy trung bình chung 4 cột vì chúng khác đơn vị (µg/m³, °C, %, m/s) nên con số đó không có nghĩa.\n⚠ Lỗi hay gặp:\n- Nhầm axis: axis=0 là theo cột, axis=1 là theo hàng.\n- Dùng `max()` thay `argmax()` khi hỏi chỉ số.\n- Dùng `data.median()` (ndarray không có method median, phải dùng `np.median`).\n- Quên rằng True được tính là 1 nên sum đếm được.",
@@ -3908,7 +3914,10 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 6.2",
   "question": "arr = np.array([1, 2, 3, 4, 5, 6])\n# lấy các phần tử lớn hơn 2 và nhỏ hơn 5\nresult = arr[____]",
   "accept": [
-   "(arr > 2) & (arr < 5)"
+   "(arr > 2) & (arr < 5)",
+   "(arr < 5) & (arr > 2)",
+   "(2 < arr) & (arr < 5)",
+   "np.logical_and(arr > 2, arr < 5)"
   ],
   "explanation": "Vai trò của chỗ trống: mặt nạ bool `(arr > 2) & (arr < 5)` cho `[F F T T F F]`; `arr[mask]` chọn các phần tử ở vị trí True, ra `[3 4]`.\nNếu viết `arr[arr > 2 and arr < 5]`: `and` không dùng được với mảng, gây `ValueError`.\nNếu thiếu ngoặc `arr > 2 & arr < 5`: `&` ưu tiên cao hơn nên tính `2 & arr` trước, gây lỗi hoặc kết quả sai.\nGhi nhớ: kết hợp điều kiện mảng bằng `&`, `|` và bọc ngoặc từng điều kiện.",
   "core": true
@@ -3924,7 +3933,7 @@ window.QUESTIONS = [
   "code": "import numpy as np\na = np.arange(10)\nb = a[2:6]\nc = a[2:6].copy()\nb[0] = 100\nc[1] = 200\nprint(a)\nprint(b)\nprint(c)",
   "expected": "[ 0 1 100 3 4 5 6 7 8 9]\n[100 3 4 5]\n[ 2 200 4 5]",
   "set_lines": [],
-  "explanation": "Bước 1: a → mảng [0 1 2 3 4 5 6 7 8 9].\nBước 2: `b = a[2:6]`: slicing NumPy tạo VIEW, b không có dữ liệu riêng mà nhìn vào a[2..5]. `c = a[2:6].copy()` tạo mảng MỚI [2 3 4 5] độc lập.\nBước 3: `b[0] = 100` ghi vào dữ liệu chung → a[2] = 100.\nBước 4: `c[1] = 200` chỉ sửa c → c = [2 200 4 5]; a không đổi.\nBước 5: Dòng 1 in a: `[  0   1 100   3   4   5   6   7   8   9]`. Dòng 2 in b: `[100   3   4   5]`. Dòng 3 in c: `[  2 200   4   5]`.\nLưu ý về cách in: NumPy căn các số cho cùng độ rộng nên có dấu cách thừa, như `[  0   1 100 ...`. Web gộp nhiều dấu cách thành một, nhưng vẫn phải có dấu cách sau `[` (`[ 0 1 100 ...`).\n⚠ Bẫy: áp thói quen list (slicing tạo bản sao) cho NumPy nên nghĩ a không đổi.\nGhi nhớ: NumPy: slicing → view (dùng chung dữ liệu); fancy indexing, boolean mask, .copy() → copy. Muốn sửa một phần mà không ảnh hưởng a thì dùng `a[2:6].copy()`.",
+  "explanation": "Bước 1: a → mảng [0 1 2 3 4 5 6 7 8 9].\nBước 2: `b = a[2:6]`: slicing NumPy tạo VIEW, b không có dữ liệu riêng mà nhìn vào a[2..5]. `c = a[2:6].copy()` tạo mảng MỚI [2 3 4 5] độc lập.\nBước 3: `b[0] = 100` ghi vào dữ liệu chung → a[2] = 100.\nBước 4: `c[1] = 200` chỉ sửa c → c = [2 200 4 5]; a không đổi.\nBước 5: Dòng 1 in a: `[  0   1 100   3   4   5   6   7   8   9]`. Dòng 2 in b: `[100   3   4   5]`. Dòng 3 in c: `[  2 200   4   5]`.\nLưu ý về cách in: NumPy căn các số cho cùng độ rộng nên có dấu cách thừa, như `[  0   1 100 ...`. Web gộp nhiều dấu cách thành một và bỏ dấu cách ngay sau `[`, nên gõ `[0 1 100 3 4 5 6 7 8 9]` là đúng.\n⚠ Bẫy: áp thói quen list (slicing tạo bản sao) cho NumPy nên nghĩ a không đổi.\nGhi nhớ: NumPy: slicing → view (dùng chung dữ liệu); fancy indexing, boolean mask, .copy() → copy. Muốn sửa một phần mà không ảnh hưởng a thì dùng `a[2:6].copy()`.",
   "core": true
  },
  {
@@ -4226,7 +4235,7 @@ window.QUESTIONS = [
   "title": "PM2.5 Bài 7: báo cáo theo trạm bằng groupby agg",
   "source": "Bài tập chương 8 PM2.5 – Bài 7",
   "timeMinutes": 12,
-  "prompt": "Dữ liệu dùng chung của bộ bài PM2.5 (chạy trước khi làm bài):\nimport numpy as np\nimport pandas as pd\n\nraw = pd.DataFrame({\n    \"record_id\": range(1, 13),\n    \"station_id\": [\"A01\", \"A01\", \"A01\", \"A01\", \"A02\", \"A02\", \"A02\", \"A02\", \"A03\", \"A03\", \"A03\", \"A03\"],\n    \"timestamp\": [\"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 02:00\", \"2026-11-01 02:00\",\n                  \"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 03:00\", \"2026-11-01 04:00\",\n                  \"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 02:00\", \"invalid_time\"],\n    \"pm25\": [\"12.5\", \"18.2\", \"35.1\", \"37.1\", \"20.0\", \"-999\", \"28.4\", \"NA\", \"41.8\", \"30.2\", \"25.0\", \"22.0\"],\n    \"temperature\": [28.0, 28.5, 29.0, 29.2, 27.5, 28.0, 30.0, np.nan, 29.0, 29.5, 30.0, 30.5],\n    \"humidity\": [70, 68, 65, 64, 75, 73, 69, 67, 60, 62, 120, 65]\n})\nmetadata = pd.DataFrame({\n    \"station_id\": [\"A01\", \"A02\", \"A03\", \"A04\"],\n    \"station_name\": [\"Trạm A\", \"Trạm B\", \"Trạm C\", \"Trạm D\"],\n    \"area\": [\"Urban\", \"Suburban\", \"Industrial\", \"Urban\"]\n})\n\nQuy ước: -999 và \"NA\" là PM2.5 không hợp lệ; độ ẩm hợp lệ trong khoảng 0–100; KHÔNG được sửa raw.\n\nDùng clean từ Bài 5, CHƯA loại hàng nào (kể cả hàng timestamp lỗi).\nYêu cầu: tạo summary với các cột station_id | n_rows | n_valid_pm25 | mean_pm25 | max_pm25, trong đó n_rows là số hàng của trạm, n_valid_pm25 là số PM2.5 không thiếu. Thêm cột missing_rate = tỷ lệ PM2.5 thiếu theo trạm (từ 0 đến 1). Sắp xếp summary theo mean_pm25 giảm dần.\nGợi ý của đề:\nsummary = (\n    clean.groupby(\"station_id\", as_index=False)\n    .agg(\n        n_rows=(\"pm25\", \"size\"),\n        n_valid_pm25=(\"pm25\", \"count\"),\n        mean_pm25=(\"pm25\", \"mean\"),\n        max_pm25=(\"pm25\", \"max\")\n    )\n)",
+  "prompt": "Dữ liệu dùng chung của bộ bài PM2.5 (chạy trước khi làm bài):\nimport numpy as np\nimport pandas as pd\n\nraw = pd.DataFrame({\n    \"record_id\": range(1, 13),\n    \"station_id\": [\"A01\", \"A01\", \"A01\", \"A01\", \"A02\", \"A02\", \"A02\", \"A02\", \"A03\", \"A03\", \"A03\", \"A03\"],\n    \"timestamp\": [\"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 02:00\", \"2026-11-01 02:00\",\n                  \"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 03:00\", \"2026-11-01 04:00\",\n                  \"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 02:00\", \"invalid_time\"],\n    \"pm25\": [\"12.5\", \"18.2\", \"35.1\", \"37.1\", \"20.0\", \"-999\", \"28.4\", \"NA\", \"41.8\", \"30.2\", \"25.0\", \"22.0\"],\n    \"temperature\": [28.0, 28.5, 29.0, 29.2, 27.5, 28.0, 30.0, np.nan, 29.0, 29.5, 30.0, 30.5],\n    \"humidity\": [70, 68, 65, 64, 75, 73, 69, 67, 60, 62, 120, 65]\n})\nmetadata = pd.DataFrame({\n    \"station_id\": [\"A01\", \"A02\", \"A03\", \"A04\"],\n    \"station_name\": [\"Trạm A\", \"Trạm B\", \"Trạm C\", \"Trạm D\"],\n    \"area\": [\"Urban\", \"Suburban\", \"Industrial\", \"Urban\"]\n})\n\nQuy ước: -999 và \"NA\" là PM2.5 không hợp lệ; độ ẩm hợp lệ trong khoảng 0–100; KHÔNG được sửa raw.\n\nTạo clean như ở Bài 5, CHƯA loại hàng nào (kể cả hàng timestamp lỗi): clean = raw.copy(); đổi cột pm25 sang số bằng pd.to_numeric(clean[\"pm25\"], errors=\"coerce\"); giá trị pm25 < 0 đổi thành NaN.\nYêu cầu: tạo summary với các cột station_id | n_rows | n_valid_pm25 | mean_pm25 | max_pm25, trong đó n_rows là số hàng của trạm, n_valid_pm25 là số PM2.5 không thiếu. Thêm cột missing_rate = tỷ lệ PM2.5 thiếu theo trạm (từ 0 đến 1). Sắp xếp summary theo mean_pm25 giảm dần.\nGợi ý của đề:\nsummary = (\n    clean.groupby(\"station_id\", as_index=False)\n    .agg(\n        n_rows=(\"pm25\", \"size\"),\n        n_valid_pm25=(\"pm25\", \"count\"),\n        mean_pm25=(\"pm25\", \"mean\"),\n        max_pm25=(\"pm25\", \"max\")\n    )\n)",
   "solution": "import numpy as np\nimport pandas as pd\n\nraw = pd.DataFrame({\n    \"record_id\": range(1, 13),\n    \"station_id\": [\"A01\", \"A01\", \"A01\", \"A01\", \"A02\", \"A02\", \"A02\", \"A02\", \"A03\", \"A03\", \"A03\", \"A03\"],\n    \"timestamp\": [\"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 02:00\", \"2026-11-01 02:00\",\n                  \"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 03:00\", \"2026-11-01 04:00\",\n                  \"2026-11-01 00:00\", \"2026-11-01 01:00\", \"2026-11-01 02:00\", \"invalid_time\"],\n    \"pm25\": [\"12.5\", \"18.2\", \"35.1\", \"37.1\", \"20.0\", \"-999\", \"28.4\", \"NA\", \"41.8\", \"30.2\", \"25.0\", \"22.0\"],\n    \"temperature\": [28.0, 28.5, 29.0, 29.2, 27.5, 28.0, 30.0, np.nan, 29.0, 29.5, 30.0, 30.5],\n    \"humidity\": [70, 68, 65, 64, 75, 73, 69, 67, 60, 62, 120, 65]\n})\nmetadata = pd.DataFrame({\n    \"station_id\": [\"A01\", \"A02\", \"A03\", \"A04\"],\n    \"station_name\": [\"Trạm A\", \"Trạm B\", \"Trạm C\", \"Trạm D\"],\n    \"area\": [\"Urban\", \"Suburban\", \"Industrial\", \"Urban\"]\n})\n\n# clean từ Bài 5\nclean = raw.copy()\nclean[\"timestamp\"] = pd.to_datetime(clean[\"timestamp\"], errors=\"coerce\")\nclean[\"pm25\"] = pd.to_numeric(clean[\"pm25\"], errors=\"coerce\")\nclean.loc[clean[\"pm25\"] < 0, \"pm25\"] = np.nan\nclean[\"humidity\"] = clean[\"humidity\"].astype(float)\nclean.loc[(clean[\"humidity\"] < 0) | (clean[\"humidity\"] > 100), \"humidity\"] = np.nan\n\nsummary = clean.groupby(\"station_id\", as_index=False).agg(\n    n_rows=(\"pm25\", \"size\"),\n    n_valid_pm25=(\"pm25\", \"count\"),\n    mean_pm25=(\"pm25\", \"mean\"),\n    max_pm25=(\"pm25\", \"max\"))\n\n# Tỷ lệ thiếu = 1 - số hợp lệ / số hàng\nsummary[\"missing_rate\"] = 1 - summary[\"n_valid_pm25\"] / summary[\"n_rows\"]\n\n# Sắp theo trung bình giảm dần\nsummary = summary.sort_values(\"mean_pm25\", ascending=False)\nprint(summary)",
   "rubric": [
    "Dùng clean (pm25 là số, -999/NA đã thành NaN), không bỏ hàng",
@@ -4427,7 +4436,7 @@ window.QUESTIONS = [
   "title": "DataFrame Animal",
   "source": "TH7 – B1",
   "timeMinutes": 15,
-  "prompt": "Tạo DataFrame df (cột Animal: str, Weight: float, Average Age: int; index Data 1..Data 4):\nTiger 258.5 16 | Lion 320.2 15 | Cat 3.3 12 | Whale 41000 33.\nGán các biến: nang_nhat, nhe_nhat (tên động vật có Weight lớn/nhỏ nhất); tho_max, tho_min (tên động vật có tuổi thọ lớn/nhỏ nhất); con (DataFrame 2 dòng Data 1, Data 4 và 2 cột Animal, Weight); w_max, w_min; tuoi_tb (trung bình cột Average Age); hai_dau, hai_cuoi (2 dòng đầu/cuối); tuoi_cao (DataFrame các dòng có Average Age > 15); nhe (các dòng có Weight < 300).",
+  "prompt": "Tạo DataFrame df (cột Animal: str, Weight: float, Average Age: int; index Data 1..Data 4):\nTiger 258.5 16 | Lion 320.2 15 | Cat 3.3 12 | Whale 41000 33.\nGán các biến: nang_nhat, nhe_nhat (tên động vật có Weight lớn/nhỏ nhất); tho_max, tho_min (tên động vật có tuổi thọ lớn/nhỏ nhất); con (DataFrame 2 dòng Data 1, Data 4 và 2 cột Animal, Weight); w_max, w_min (Weight lớn nhất, nhỏ nhất); tuoi_tb (trung bình cột Average Age); hai_dau, hai_cuoi (2 dòng đầu/cuối); tuoi_cao (DataFrame các dòng có Average Age > 15); nhe (các dòng có Weight < 300).",
   "solution": "import pandas as pd\ndf = pd.DataFrame({\n    \"Animal\": [\"Tiger\", \"Lion\", \"Cat\", \"Whale\"],\n    \"Weight\": [258.5, 320.2, 3.3, 41000],\n    \"Average Age\": [16, 15, 12, 33]\n}, index=[\"Data 1\", \"Data 2\", \"Data 3\", \"Data 4\"])\nnang_nhat = df.loc[df[\"Weight\"].idxmax(), \"Animal\"]\nnhe_nhat = df.loc[df[\"Weight\"].idxmin(), \"Animal\"]\ntho_max = df.loc[df[\"Average Age\"].idxmax(), \"Animal\"]\ntho_min = df.loc[df[\"Average Age\"].idxmin(), \"Animal\"]\ncon = df.loc[[\"Data 1\", \"Data 4\"], [\"Animal\", \"Weight\"]]\nw_max, w_min = df[\"Weight\"].max(), df[\"Weight\"].min()\ntuoi_tb = df[\"Average Age\"].mean()\nhai_dau = df.head(2)\nhai_cuoi = df.tail(2)\ntuoi_cao = df[df[\"Average Age\"] > 15]\nnhe = df[df[\"Weight\"] < 300]",
   "rubric": [
    "pd.DataFrame(dict, index=[...]) tạo đúng cột và nhãn dòng",
@@ -4534,7 +4543,11 @@ window.QUESTIONS = [
    "print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])",
    "print(df.loc[df['Weight'].idxmax(), 'Animal'])",
    "print(df.loc[df[\"Weight\"].idxmax(), 'Animal'])",
-   "print(df.loc[df['Weight'].idxmax(), \"Animal\"])"
+   "print(df.loc[df['Weight'].idxmax(), \"Animal\"])",
+   "print(df.loc[df[\"Weight\"].idxmax()][\"Animal\"])",
+   "print(df.loc[df['Weight'].idxmax()]['Animal'])",
+   "print(df[\"Animal\"][df[\"Weight\"].idxmax()])",
+   "print(df['Animal'][df['Weight'].idxmax()])"
   ],
   "explanation": "Vai trò của dòng cần điền:\n1. `df[\"Weight\"].idxmax()` trả về NHÃN hàng có Weight lớn nhất.\n2. `df.loc[nhãn, \"Animal\"]` lấy giá trị cột Animal tại hàng đó.\nCách khác sai: `df[\"Weight\"].max()` chỉ cho con số cân nặng lớn nhất, không phải tên con vật.\nDấu nháy đơn hay kép đều được.\nGhi nhớ: tìm hàng max bằng `idxmax()`, rồi lấy cột bằng `df.loc[nhãn, \"Cột\"]`.",
   "core": true

@@ -23,7 +23,21 @@ window.Store = (function () {
     }
   }
 
+  // Tab khác vừa lưu thì dữ liệu trong tab này đã cũ: ngừng ghi (kẻo đè mất tiến trình mới) và nhắc tải lại.
+  // Không tự reload: lúc reload tab này lại lưu, tab kia nhận sự kiện rồi reload, cứ thế qua lại.
+  var stale = false;
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY || stale) return;
+    stale = true;
+    var b = document.createElement("button");
+    b.textContent = "Tiến trình vừa được lưu ở một tab khác. Tab này đã ngừng lưu – bấm vào đây để tải lại.";
+    b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99;padding:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--warn-bg);color:var(--warn)";
+    b.onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  });
+
   function save() {
+    if (stale) return;
     state.updatedAt = new Date().toISOString();
     try {
       localStorage.setItem(KEY, JSON.stringify(state));

@@ -30,7 +30,7 @@ DAYS = {
 }
 # Bộ "Trọng tâm" (cờ core trong questions.js): mọi câu tracing và điền khuyết, trừ NOT_CORE,
 # cộng các bài viết code trong CORE_CODE. Trắc nghiệm không thuộc bộ này (đề thi là tự luận).
-# Lý do chọn: bỏ bài trùng nhau, bài dài hơn một câu thi 15 phút, bài ngoài slide ôn tập 4–10.
+# Lý do chọn: bỏ bài trùng nhau, bài tổng hợp quá dài (trừ bài OOP của TH5 và bài ôn tập slide chương 2), bài ngoài slide ôn tập 4–10.
 CORE_CODE = set("""
 code_keo_abc code_keo_dictcomp code_keo_loc code_keo_sapxep code_keo_tongtien code_dem_tan_suat code_tu_nhieu_nhat
 code_ch4_sua_default code_ch4_sua_global

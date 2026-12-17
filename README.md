@@ -6,7 +6,7 @@ Web chạy hoàn toàn trên máy, không cần server, không cần mạng.
 
 Double-click `index.html`, trang sẽ mở trong Chrome, Edge hoặc Firefox.
 
-- Tiến trình được lưu trong trình duyệt bằng localStorage, key `pyexam_progress_v1`. Đóng rồi mở lại vẫn còn.
+- Tiến trình được lưu trong trình duyệt bằng localStorage, key `pyexam_progress_v1`. Đóng rồi mở lại vẫn còn. Mở web ở hai tab cùng lúc thì tab nào bị tab kia lưu đè sẽ ngừng lưu và hiện dải nhắc tải lại.
   Phải mở bằng **cùng một trình duyệt** thì mới thấy tiến trình cũ.
 - Muốn chuyển sang máy hoặc trình duyệt khác: vào **Cài đặt → Xuất JSON**, sang chỗ mới thì **Nhập JSON**.
 - Nút **▶ Chạy thử** ở bài viết code tải Pyodide từ CDN nên cần mạng. Không có mạng thì nút tự ẩn, mọi chức năng khác vẫn chạy.
@@ -90,7 +90,7 @@ tools/verify_questions.py  chạy thật mọi câu và so với đáp án
 
 ## Thi thử
 
-Mỗi lần thi rút ngẫu nhiên 6 câu: 2 câu tracing (2 điểm/câu), cùng 1 HOF, 1 OOP, 1 dict/string và 1 NumPy/Pandas (1,5 điểm/câu), tổng thang 10. Thời gian 90 phút, hết giờ thì tự nộp.
+Mỗi lần thi rút ngẫu nhiên 6 câu: 2 câu tracing (2 điểm/câu), cùng 1 HOF, 1 OOP, 1 dict/string và 1 NumPy/Pandas (1,5 điểm/câu), tổng thang 10. Câu NumPy/Pandas có thể là viết code hoặc tracing, đều 1,5 điểm. Thời gian 90 phút, hết giờ thì tự nộp.
 
 Cách chấm điểm:
 - Câu tracing tính điểm theo tỷ lệ số dòng đúng, làm tròn tới 0,25.
@@ -104,13 +104,13 @@ Thêm ngày 17/12/2026 vì 256 câu là quá nhiều so với thời gian ôn. B
 
 - Bộ lọc ở mỗi đợt mặc định là **Trọng tâm**; bấm **Tất cả** để thấy mọi câu (câu trọng tâm có nhãn riêng).
 - Tiến độ đợt, điều kiện "Hoàn thành đợt" (80%), số liệu Dashboard và đề thi thử đều tính trên bộ Trọng tâm.
-- Câu ngoài bộ vẫn làm được và vẫn lưu kết quả; câu sai nào cũng hiện ở "Ôn lại câu sai".
+- Câu ngoài bộ vẫn làm được và vẫn lưu kết quả; câu sai nào cũng hiện ở "Ôn lại câu sai" (danh sách này không có lọc Trọng tâm).
 
 Danh sách nằm ở đầu `tools/build_data.py`: `CORE_CODE` (id các bài viết code được chọn) và `NOT_CORE` (câu tracing bị loại). Sửa hai tập đó rồi build lại; không thêm trường `core` vào `data/src`.
 
 Cách chọn bài viết code, dựa trên slide ôn tập của thầy (đề 90 phút, 5 dạng câu, bài mẫu "kẹo"):
 - bỏ bài trùng ý với bài đã giữ (ví dụ `apply_n_times` có ở cả slide lẫn bài tập chương 2);
-- bỏ bài dài 20–30 phút, lớn hơn nhiều so với một câu thi khoảng 15 phút;
+- bỏ bài tổng hợp dài 20–30 phút, lớn hơn nhiều so với một câu thi khoảng 15 phút; riêng các bài OOP của TH5 và bài ôn tập slide chương 2 vẫn giữ dù dài 18–35 phút;
 - bỏ nội dung không có trong slide ôn tập 4–10: docstring, `zip_longest`, `deque`, `@property`, `@classmethod`, `@abstractmethod`, pivot/melt, merge, SF Salaries (cần file CSV).
 
 Hai tiêu chí đầu là nhận định khi soạn, thầy không nói được bỏ. Muốn ôn sát chữ thầy hơn thì thêm id vào `CORE_CODE`.

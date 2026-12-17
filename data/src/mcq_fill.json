@@ -422,14 +422,9 @@
   "title": "__str__ phải return",
   "source": "TONG_HOP mục 10 – Bẫy 13",
   "question": "class A:\n    def __str__(self):\n        print(\"x\")\nprint(A()) gây ra?",
-  "options": [
-   "TypeError",
-   "In ra x rồi in None",
-   "In ra địa chỉ object",
-   "In ra x"
-  ],
+  "options": ["TypeError", "In ra x rồi in None", "In ra địa chỉ object", "In ra x rồi kết thúc bình thường"],
   "answer": 0,
-  "explanation": "Vì sao đúng: khi `print(A())` Python gọi `A().__str__()` và cần nhận về một CHUỖI. Hàm của ta chỉ `print(\"x\")` rồi kết thúc, tức trả về `None`, nên Python báo `TypeError: __str__ returned non-string (type NoneType)`.\nVì sao các phương án khác sai:\n- \"In ra x rồi in None\": Python không tự in None thay cho chuỗi; nó báo lỗi.\n- \"In ra địa chỉ object\": chỉ khi không định nghĩa `__str__`.\n- \"In ra x\": print trong `__str__` không thay cho return.\nCách đúng: `def __str__(self): return \"x\"`.\nGhi nhớ: `__str__` phải `return` chuỗi, không `print`."
+  "explanation": "Vì sao đúng: khi `print(A())` Python gọi `A().__str__()` và cần nhận về một CHUỖI. Hàm của ta chỉ `print(\"x\")` rồi kết thúc, tức trả về `None`, nên Python báo `TypeError: __str__ returned non-string (type NoneType)`.\nVì sao các phương án khác sai:\n- \"In ra x rồi in None\": Python không tự in None thay cho chuỗi; nó báo lỗi.\n- \"In ra địa chỉ object\": chỉ khi không định nghĩa `__str__`.\n- \"In ra x rồi kết thúc bình thường\": `x` có được in (vì `print(\"x\")` chạy trước), nhưng ngay sau đó Python báo TypeError chứ không kết thúc bình thường.\nCách đúng: `def __str__(self): return \"x\"`.\nGhi nhớ: `__str__` phải `return` chuỗi, không `print`."
  },
  {
   "id": "mcq_super_missing",
@@ -720,11 +715,8 @@
   "title": "Dòng @wraps",
   "source": "TONG_HOP mục 2.4",
   "question": "from functools import wraps\ndef log(func):\n    ____\n    def wrapper(*args, **kwargs):\n        print(\"call\")\n        return func(*args, **kwargs)\n    return wrapper",
-  "accept": [
-   "@wraps(func)",
-   "@functools.wraps(func)"
-  ],
-  "explanation": "Vai trò của dòng cần điền: `@wraps(func)` đặt trên `wrapper` để wrapper \"mượn\" tên và docstring của hàm gốc.\nNếu bỏ dòng này: code vẫn chạy bình thường, nhưng hàm được trang trí có `__name__` là `'wrapper'` thay vì tên hàm gốc, và mất docstring, gây khó khi debug.\nCần dòng `from functools import wraps` ở trên (hoặc viết `@functools.wraps(func)`).\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`."
+  "accept": ["@wraps(func)"],
+  "explanation": "Vai trò của dòng cần điền: `@wraps(func)` đặt trên `wrapper` để wrapper \"mượn\" tên và docstring của hàm gốc.\nNếu bỏ dòng này: code vẫn chạy bình thường, nhưng hàm được trang trí có `__name__` là `'wrapper'` thay vì tên hàm gốc, và mất docstring, gây khó khi debug.\nCần dòng `from functools import wraps` ở trên. Nếu đầu file viết `import functools` thì dòng này là `@functools.wraps(func)`; ở đây không có `import functools` nên viết vậy sẽ gây `NameError`.\nGhi nhớ: khung decorator đầy đủ: `@wraps(func)`, `def wrapper(*args, **kwargs)`, `return func(*args, **kwargs)`, `return wrapper`."
  },
  {
   "id": "fill_return_wrapper",
@@ -776,13 +768,8 @@
   "difficulty": 2,
   "title": "Lambda cho key",
   "source": "TONG_HOP mục 2.1",
-  "question": "words = [\"bb\", \"a\", \"ccc\"]\nprint(sorted(words, key=____))",
-  "accept": [
-   "lambda w: len(w)",
-   "lambda x: len(x)",
-   "lambda s: len(s)",
-   "len"
-  ],
+  "question": "words = [\"bb\", \"a\", \"ccc\"]\n# sắp xếp theo độ dài, kết quả ['a', 'bb', 'ccc']\nprint(sorted(words, key=____))",
+  "accept": ["lambda w: len(w)", "lambda x: len(x)", "lambda s: len(s)", "len", "lambda word: len(word)", "lambda i: len(i)"],
   "explanation": "Vai trò của chỗ trống: `key` nhận một HÀM; `sorted` gọi hàm đó cho từng phần tử và sắp xếp theo giá trị trả về. `lambda w: len(w)` (hay gọn hơn là `len`) cho độ dài, nên kết quả `['a', 'bb', 'ccc']`.\nNếu viết `key=len(w)`: `w` chưa tồn tại, gây `NameError`; nếu viết `key=lambda w: w` thì sắp theo bảng chữ cái, không theo độ dài.\nGhi nhớ: `key=` nhận hàm, không phải kết quả gọi hàm."
  },
  {
@@ -808,9 +795,7 @@
   "title": "Kết thúc iterator",
   "source": "TONG_HOP mục 3.3",
   "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= self.n:\n            ____\n        self.i += 1\n        return self.i",
-  "accept": [
-   "raise StopIteration"
-  ],
+  "accept": ["raise StopIteration", "raise StopIteration()"],
   "explanation": "Vai trò của dòng cần điền: khi hết dữ liệu, `__next__` phải `raise StopIteration` để vòng `for` biết dừng.\nNếu thay bằng `pass`: `self.i` vẫn tăng quá n và hàm cứ trả giá trị mãi, vòng `for` lặp vô hạn.\nNếu dùng `return None`: vòng `for` coi `None` là một phần tử và cũng không dừng.\nGhi nhớ: iterator tự viết kết thúc bằng `raise StopIteration`."
  },
  {
@@ -821,7 +806,7 @@
   "difficulty": 2,
   "title": "__iter__ của iterator",
   "source": "TONG_HOP mục 3.3",
-  "question": "class Count:\n    def __iter__(self):\n        ____",
+  "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        ____\n    def __next__(self):\n        if self.i >= self.n:\n            raise StopIteration\n        self.i += 1\n        return self.i",
   "accept": [
    "return self"
   ],
@@ -835,10 +820,8 @@
   "difficulty": 1,
   "title": "__str__ trả về chuỗi",
   "source": "TONG_HOP mục 10 – Bẫy 13",
-  "question": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):\n        ____",
-  "accept": [
-   "return self.name"
-  ],
+  "question": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):  # trả về tên\n        ____",
+  "accept": ["return self.name", "return str(self.name)", "return f\"{self.name}\"", "return f'{self.name}'"],
   "explanation": "Vai trò của dòng cần điền: `__str__` quyết định chuỗi hiển thị khi `print(obj)` hoặc `str(obj)`. Phải RETURN một chuỗi: `return self.name`.\nNếu viết `print(self.name)` thay vì return: hàm trả về `None`, và `print(Person(\"An\"))` gây `TypeError: __str__ returned non-string`.\nNếu bỏ hẳn `__str__`: `print` hiện dạng mặc định như `<__main__.Person object at 0x...>`.\nGhi nhớ: `__str__` phải `return` chuỗi."
  },
  {
@@ -850,10 +833,7 @@
   "title": "Gọi __init__ của lớp cha",
   "source": "TONG_HOP mục 10 – Bẫy 14",
   "question": "class Animal:\n    def __init__(self, name, color):\n        self.name = name\n        self.color = color\nclass Dog(Animal):\n    def __init__(self, name, color, breed):\n        ____\n        self.breed = breed",
-  "accept": [
-   "super().__init__(name, color)",
-   "Animal.__init__(self, name, color)"
-  ],
+  "accept": ["super().__init__(name, color)", "Animal.__init__(self, name, color)", "super(Dog, self).__init__(name, color)", "super().__init__(name=name, color=color)"],
   "explanation": "Vai trò của dòng cần điền: gọi `__init__` của lớp cha `Animal` để thiết lập `name` và `color`, rồi `Dog` tự thêm `breed`. `super().__init__(name, color)` truyền hai đối số đó lên.\nNếu bỏ dòng này: `Dog.__init__` ghi đè `Animal.__init__`, nên `name` và `color` không được tạo; `Dog(\"Rex\", \"nau\", \"Husky\").name` gây `AttributeError`.\nNếu viết `super().__init__()` thiếu đối số: `TypeError: missing 2 required positional arguments`.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của cha."
  },
  {
@@ -879,9 +859,7 @@
   "title": "Boolean mask kết hợp",
   "source": "TONG_HOP mục 6.2",
   "question": "arr = np.array([1, 2, 3, 4, 5, 6])\n# lấy các phần tử lớn hơn 2 và nhỏ hơn 5\nresult = arr[____]",
-  "accept": [
-   "(arr > 2) & (arr < 5)"
-  ],
+  "accept": ["(arr > 2) & (arr < 5)", "(arr < 5) & (arr > 2)", "(2 < arr) & (arr < 5)", "np.logical_and(arr > 2, arr < 5)"],
   "explanation": "Vai trò của chỗ trống: mặt nạ bool `(arr > 2) & (arr < 5)` cho `[F F T T F F]`; `arr[mask]` chọn các phần tử ở vị trí True, ra `[3 4]`.\nNếu viết `arr[arr > 2 and arr < 5]`: `and` không dùng được với mảng, gây `ValueError`.\nNếu thiếu ngoặc `arr > 2 & arr < 5`: `&` ưu tiên cao hơn nên tính `2 & arr` trước, gây lỗi hoặc kết quả sai.\nGhi nhớ: kết hợp điều kiện mảng bằng `&`, `|` và bọc ngoặc từng điều kiện."
  },
  {
@@ -893,12 +871,7 @@
   "title": "Tên con vật nặng nhất",
   "source": "TONG_HOP mục 7.4",
   "question": "# df có cột Animal và Weight\n# in tên con vật nặng nhất\n____",
-  "accept": [
-   "print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])",
-   "print(df.loc[df['Weight'].idxmax(), 'Animal'])",
-   "print(df.loc[df[\"Weight\"].idxmax(), 'Animal'])",
-   "print(df.loc[df['Weight'].idxmax(), \"Animal\"])"
-  ],
+  "accept": ["print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])", "print(df.loc[df['Weight'].idxmax(), 'Animal'])", "print(df.loc[df[\"Weight\"].idxmax(), 'Animal'])", "print(df.loc[df['Weight'].idxmax(), \"Animal\"])", "print(df.loc[df[\"Weight\"].idxmax()][\"Animal\"])", "print(df.loc[df['Weight'].idxmax()]['Animal'])", "print(df[\"Animal\"][df[\"Weight\"].idxmax()])", "print(df['Animal'][df['Weight'].idxmax()])"],
   "explanation": "Vai trò của dòng cần điền:\n1. `df[\"Weight\"].idxmax()` trả về NHÃN hàng có Weight lớn nhất.\n2. `df.loc[nhãn, \"Animal\"]` lấy giá trị cột Animal tại hàng đó.\nCách khác sai: `df[\"Weight\"].max()` chỉ cho con số cân nặng lớn nhất, không phải tên con vật.\nDấu nháy đơn hay kép đều được.\nGhi nhớ: tìm hàng max bằng `idxmax()`, rồi lấy cột bằng `df.loc[nhãn, \"Cột\"]`."
  },
  {
@@ -910,9 +883,7 @@
   "title": "Tránh mutable default",
   "source": "TONG_HOP mục 4.7",
   "question": "def add_item(x, L=None):\n    ____\n        L = []\n    L.append(x)\n    return L",
-  "accept": [
-   "if L is None:"
-  ],
+  "accept": ["if L is None:", "if L == None:"],
   "explanation": "Vai trò của dòng cần điền: dùng `None` làm giá trị mặc định (bất biến), rồi `if L is None:` tạo list mới `[]` bên trong hàm, nên mỗi lần gọi không truyền L đều có list riêng.\nNếu để `L=[]` làm mặc định: list được dùng chung giữa các lần gọi, `add_item(1)` rồi `add_item(2)` ra `[1, 2]` thay vì `[2]`.\nDùng `is None` thay vì `not L`, vì `not L` cũng đúng với list rỗng người dùng truyền vào.\nGhi nhớ: không dùng list/dict làm giá trị mặc định; dùng `None` rồi tạo bên trong."
  }
 ]
