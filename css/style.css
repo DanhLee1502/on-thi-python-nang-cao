@@ -534,3 +534,12 @@ pre code, .code, textarea.out, .editor textarea, .editor .gutter { font-size: 15
 #refSearch { width: 100%; max-width: 780px !important; } /* app.js đặt inline max-width:560px, chữ to hơn nên cần rộng hơn */
 /* Code trong ô bảng không gãy giữa chữ (vd "tupl|e" ở bảng kiểu dữ liệu) */
 .theory td code, .ref-section td code { white-space: nowrap; }
+
+/* Bảng theo dõi trong khung Giải thích */
+.part table { white-space: normal; margin: 8px 0 0; font-size: .9em; }
+.part th, .part td { padding: 8px 10px; }
+.part td + td code, .part th { white-space: nowrap; }  /* giá trị như [0, 1, 0] không bị ngắt giữa chừng; bảng rộng thì cuộn ngang */
+.part td.w code { white-space: normal; }
+.part td.w { min-width: 9em; }
+.part td.w:last-child { min-width: 13em; }  /* cột cuối (In ra / Kết quả) rộng hơn để một dòng in ít bị ngắt */
+.part.step table { grid-column: 1 / -1; }

@@ -12,20 +12,31 @@
   function expl(t) {
     const blocks = [];
     for (const line of t.split("\n")) {
-      const label = line.match(/^(Ý tưởng|Từng bước|Bước \d+[^:\n]*|Vì sao[^:\n]*|⚠\s*[^:\n]+|Ghi nhớ|Cách sửa):/u);
+      // Dòng bắt đầu bằng "|" là một hàng của bảng theo dõi, thuộc về khối ngay trước nó
+      if (line.startsWith("|") && blocks.length) { (blocks.at(-1).rows ||= []).push(line); continue; }
+      const label = line.match(/^(Ý chính|Ý tưởng|Theo dõi từng lệnh|Chạy thử với ví dụ|Cách làm|Từng bước|Bước \d+[^:\n]*|Vì sao[^:\n]*|⚠\s*[^:\n]+|Ghi nhớ|Cách sửa):/u);
       if (label || !blocks.length || (line && !/^\s*[-•]/.test(line) && !blocks.at(-1).kind)) {
         const name = label ? label[0] : "";
-        const kind = name.startsWith("⚠") ? "trap" : name.startsWith("Ghi nhớ") ? "note" :
+        const kind = name.startsWith("⚠") ? "trap" : /^(Ghi nhớ|Ý chính)/.test(name) ? "note" :
           name.startsWith("Bước") && name.length < 13 ? "step" : "";
         blocks.push({name, kind, lines: []});
       }
       blocks.at(-1).lines.push(line);
     }
-    const inline = s => E(s).replace(/`([^`\n]+)`/g, "<code>$1</code>");
-    return '<section class="explain"><h3>Giải thích:</h3>' + blocks.map(({name, kind, lines}) => {
+    // `id_câu_hỏi` trong lời giải thích hiện thành liên kết mang tên câu đó
+    const inline = s => E(s).replace(/`([^`\n]+)`/g, (m, c) => QBY[c] ? `<a href="#/q/${c}">${E(QBY[c].title)}</a>` : `<code>${c}</code>`);
+    // Bảng kiểu markdown: hàng đầu là tiêu đề, bỏ hàng gạch |---|; trong ô viết \\| cho dấu | thật
+    const cells = (row) => row.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+    const table = (rows) => {
+      const [head, ...body] = rows.filter((r) => !/^\|[\s:|-]+$/.test(r)).map(cells);
+      // Ô giá trị dài (dict, list lồng nhau) được xuống dòng để bảng không tràn khung; ô ngắn thì giữ trên một dòng
+      const td = (c, i) => `<td${i && c.length > 16 ? ' class="w"' : ""}>${inline(c)}</td>`;
+      return `<table><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr>${body.map((r) => `<tr>${r.map(td).join("")}</tr>`).join("")}</table>`;
+    };
+    return '<section class="explain"><h3>Giải thích:</h3>' + blocks.map(({name, kind, lines, rows}) => {
       const head = name ? `<strong>${inline(name)}</strong>` : "";
       const body = lines.join("\n").slice(name.length);
-      return `<div class="part ${kind}">${head}<span>${inline(body)}</span></div>`;
+      return `<div class="part ${kind}">${head}<span>${inline(body)}</span>${rows ? table(rows) : ""}</div>`;
     }).join("") + "</section>";
   }
 

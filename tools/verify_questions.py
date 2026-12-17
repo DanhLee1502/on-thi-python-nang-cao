@@ -109,6 +109,50 @@ def check_schema(q, ids):
     return errs
 
 
+def expl_tables(text):
+    """Các bảng (kiểu markdown) trong explanation → list bảng, mỗi bảng là list hàng, mỗi hàng là list ô."""
+    tables, cur = [], None
+    for ln in text.split("\n"):
+        if ln.startswith("|"):
+            if re.fullmatch(r"\|[\s:|-]+", ln):
+                continue
+            row = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", ln.strip().strip("|"))]
+            if cur is None:
+                cur = []
+                tables.append(cur)
+            cur.append(row)
+        else:
+            cur = None
+    return tables
+
+
+def check_expl(q):
+    """Bảng trong explanation: đủ cột; với câu tracing, cột "In ra" phải khớp đáp án theo đúng thứ tự."""
+    errs, printed, has_out = [], [], False
+    for tb in expl_tables(q.get("explanation", "")):
+        for r in tb[1:]:
+            if len(r) != len(tb[0]):
+                errs.append(f"bảng giải thích: hàng có {len(r)} ô, tiêu đề có {len(tb[0])} ô: {r}")
+        if tb[0][-1] == "In ra":
+            has_out = True
+            for r in tb[1:]:
+                c = r[-1]
+                if c == "(dòng trống)":
+                    printed.append("")
+                elif len(c) > 1 and c[0] == c[-1] == "`":
+                    printed.append(c[1:-1])
+    if q.get("type") == "trace" and has_out:
+        nz = lambda ls: [norm_set_line(x) for x in norm_lines("\n".join(ls))]
+        got, exp = nz(printed), nz(q["expected"].split("\n"))
+        if q.get("topic") in ("numpy", "pandas"):  # in mảng/bảng nhiều dòng: chỉ cần các ô có ghi khớp theo thứ tự
+            it = iter(exp)
+            if not all(g in it for g in got):
+                errs.append(f"cột In ra không khớp thứ tự đáp án: {got} so với {exp}")
+        elif got != exp:
+            errs.append(f"cột In ra khác đáp án: {got} so với {exp}")
+    return errs
+
+
 def verify(only_ids=None):
     qs = load_questions()
     if only_ids is not None:
@@ -118,6 +162,7 @@ def verify(only_ids=None):
         counts[q.get("type")] = counts.get(q.get("type"), 0) + 1
         errs = check_schema(q, ids)
         ids.add(q.get("id"))
+        errs += check_expl(q)
         if q.get("type") == "trace" and not errs:
             out = run_py(q["code"])
             sl = set(q.get("set_lines", []))

@@ -48,7 +48,7 @@ tools/verify_questions.py  chạy thật mọi câu và so với đáp án
    - `type`: `trace`, `code`, `mcq` hoặc `fill`;
    - `topic`: một trong `kieu_du_lieu`, `dict_string`, `bien`, `hof`, `tuan_tu`, `oop`, `numpy`, `pandas`;
    - `day`: 1–14, câu sẽ nằm ở đợt này;
-   - `title`, `difficulty` (1–3; **3 = câu khó**, thi thử chỉ rút tối đa 1 câu khó/đề), `source` (bắt đầu bằng "Tự soạn" hoặc "TONG_HOP" thì tính là tự soạn, còn lại là bài của thầy), `explanation` (giải thích chi tiết; viết `` `code` `` để hiện thành code).
+   - `title`, `difficulty` (1–3; **3 = câu khó**, thi thử chỉ rút tối đa 1 câu khó/đề), `source` (bắt đầu bằng "Tự soạn" hoặc "TONG_HOP" thì tính là tự soạn, còn lại là bài của thầy), `explanation` (giải thích chi tiết; viết `` `code` `` để hiện thành code). Câu trọng tâm viết theo khuôn: dòng `Ý chính:` → `Theo dõi từng lệnh:` (câu tracing) hoặc `Cách làm:` + `Chạy thử với ví dụ:` (bài code), ngay sau là một bảng kiểu markdown (`| a | b |`, dấu `|` trong ô viết `\|`) → `⚠ Dễ sai:` → `Ghi nhớ:`. Với câu tracing, cột cuối của bảng đặt tên `In ra`; `verify_questions.py` so các ô `` `...` `` trong cột đó với `expected` theo đúng thứ tự.
 
    Các trường riêng của từng loại:
 
