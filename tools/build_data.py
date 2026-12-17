@@ -16,7 +16,7 @@ DAYS = {
     1: ("Chương 1: kiểu dữ liệu và method của str/list/tuple/set/dict", ["kieu_du_lieu"], ["1", "1.1", "1.2", "1.3"]),
     2: ("Chương 1: unpacking, *args/**kwargs, bài \"kẹo\"", ["dict_string"], ["1.4", "1.5", "8"]),
     3: ("Chương 4: quản lý biến (1)", ["bien"], ["4", "4.1", "4.2", "4.3", "4.4"]),
-    4: ("Chương 4: quản lý biến (2) – LEGB, truyền đối số", ["bien"], ["4.5", "4.6", "4.7"]),
+    4: ("Chương 4: quản lý biến (2) – LEGB, truyền đối số", ["bien"], ["4.5", "4.6", "4.7", "4.8"]),
     5: ("Chương 2: lambda, map/filter/sorted, callback", ["hof"], ["2", "2.1", "2.2"]),
     6: ("Chương 2: closure, decorator", ["hof"], ["2.3", "2.4"]),
     7: ("Chương 3: iterable, zip/any/all, iterator, generator", ["tuan_tu"], ["3", "3.1", "3.2", "3.3", "3.4"]),
@@ -25,7 +25,7 @@ DAYS = {
     10: ("Chương 5: tổng hợp – quản lý nhân viên", ["oop"], ["5.4"]),
     11: ("Chương 6: NumPy", ["numpy"], ["6", "6.1", "6.2", "6.3", "6.4", "6.5", "6.6"]),
     12: ("Chương 8: Pandas", ["pandas"], ["7", "7.1", "7.2", "7.3", "7.4", "7.5"]),
-    13: ("Tổng ôn – thi thử 90 phút", [], ["0"]),
+    13: ("Tổng ôn – thi thử 90 phút", [], ["0", "9"]),
     14: ("Nhẹ nhàng – bảng bẫy, làm lại câu sai", [], ["10"]),
 }
 # Bộ "Trọng tâm" (cờ core trong questions.js): mọi câu tracing và điền khuyết, trừ NOT_CORE,
@@ -44,7 +44,7 @@ code_pd_series_phone code_pd_series_sort code_pd_animal code_pd_fruit code_ch8s_
 NOT_CORE = {"tr_ch5s_abstract", "tr_ch5s_classmethod", "tr_ch5s_property"}  # ngoài slide ôn tập 8
 
 # Mục chứa lời giải bài tập của đợt → gói trong <details> để không lộ đáp án
-SPOILER = {"8"}
+SPOILER = {"8", "4.8", "9"}
 
 
 _MD = MarkdownIt("commonmark", {"html": True}).enable("table")
