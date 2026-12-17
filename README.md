@@ -100,7 +100,7 @@ Lịch sử các lần thi hiện ở Dashboard. Đề chỉ rút trong **bộ T
 
 ## Bộ Trọng tâm
 
-Thêm ngày 17/12/2026 vì 256 câu là quá nhiều so với thời gian ôn. Bộ Trọng tâm có **150 câu**: 42 bài viết code (khoảng 8 giờ theo `timeMinutes`, so với 21 giờ của cả 101 bài), 92 câu tracing và 16 câu điền khuyết. Trắc nghiệm không thuộc bộ này vì đề thi là tự luận.
+Thêm ngày 17/12/2026 vì 256 câu là quá nhiều so với thời gian ôn. Bộ Trọng tâm có **151 câu**: 43 bài viết code (khoảng 8 giờ theo `timeMinutes`, so với 21 giờ của cả 101 bài), 92 câu tracing và 16 câu điền khuyết. Trắc nghiệm không thuộc bộ này vì đề thi là tự luận.
 
 - Bộ lọc ở mỗi đợt mặc định là **Trọng tâm**; bấm **Tất cả** để thấy mọi câu (câu trọng tâm có nhãn riêng).
 - Tiến độ đợt, điều kiện "Hoàn thành đợt" (80%), số liệu Dashboard và đề thi thử đều tính trên bộ Trọng tâm.
