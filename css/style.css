@@ -534,6 +534,10 @@ pre code, .code, textarea.out, .editor textarea, .editor .gutter { font-size: 15
 #refSearch { width: 100%; max-width: 780px !important; } /* app.js đặt inline max-width:560px, chữ to hơn nên cần rộng hơn */
 /* Code trong ô bảng không gãy giữa chữ (vd "tupl|e" ở bảng kiểu dữ liệu) */
 .theory td code, .ref-section td code { white-space: nowrap; }
+/* Bảng theo dõi nhiều cột trong Lý thuyết: chữ nhỏ hơn, giá trị dài được xuống dòng để cột "In ra" không bị đẩy khỏi khung */
+.theory table:has(th:nth-child(4)) { font-size: .9em; }
+.theory table:has(th:nth-child(4)) :is(th, td) { padding: 8px 10px; min-width: 6em; }
+.theory table:has(th:nth-child(4)) :is(td:first-child, td.w) code { white-space: normal; }
 
 /* Bảng theo dõi trong khung Giải thích */
 .part table { white-space: normal; margin: 8px 0 0; font-size: .9em; }

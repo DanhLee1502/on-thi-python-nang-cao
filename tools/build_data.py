@@ -51,7 +51,10 @@ _MD = MarkdownIt("commonmark", {"html": True}).enable("table")
 
 
 def md_to_html(text):
-    return _MD.render(text)
+    # Ô bảng có nội dung dài (dict, list lồng nhau) mang class "w" để CSS cho phép xuống dòng; ô ngắn giữ trên một dòng
+    return re.sub(r"<td>((?:(?!</td>).)*)</td>",
+                  lambda m: ('<td class="w">' if len(re.sub(r"<[^>]+>", "", m.group(1))) > 16 else "<td>") + m.group(1) + "</td>",
+                  _MD.render(text), flags=re.S)
 
 
 def split_sections(md):
