@@ -64,7 +64,7 @@
   }
   const isDone = (id) => ["ok", "bad"].includes(status(id));
   const lesson = (d) => LESSONS.find((l) => l.day === d);
-  const dayQs = (d) => ((lesson(d) || {}).questionIds || []).filter((id) => QBY[id]);
+  const dayQs = (d) => ((lesson(d) || {}).questionIds || []).filter((id) => QBY[id]).sort((x, y) => (QBY[x].difficulty || 1) - (QBY[y].difficulty || 1)); // dễ → khó, cùng độ khó giữ thứ tự gốc
   const dayState = (d) => S().days[d] || (S().days[d] = {});
   function dayProgress(d) { const ids = dayQs(d).filter((id) => QBY[id].core); return { total: ids.length, done: ids.filter(isDone).length }; }
   function canComplete(d) {
@@ -125,7 +125,7 @@
 
   function qItem(id, showDay) {
     const q = QBY[id], st = status(id);
-    return `<li><a href="#/q/${E(id)}"><span class="st-${st}" aria-label="${({ok:"Đúng",bad:"Sai",doing:"Đang làm",new:"Chưa làm"})[st]}">${MARK[st]}</span><div><b>${E(q.title || q.id)}</b><div class="meta"><span>${TYPES[q.type]}</span>${q.core ? '<span class="tag src-t">Trọng tâm</span>' : ""}${srcBadge(q)}<span class="tag">${showDay ? "Đợt " + q.day : TOPICS[q.topic] || ""}</span></div></div></a></li>`;
+    return `<li><a href="#/q/${E(id)}"><span class="st-${st}" aria-label="${({ok:"Đúng",bad:"Sai",doing:"Đang làm",new:"Chưa làm"})[st]}">${MARK[st]}</span><div><b>${E(q.title || q.id)}</b><div class="meta"><span>${TYPES[q.type]}</span>${q.core ? '<span class="tag src-t">Trọng tâm</span>' : ""}${srcBadge(q)}<span class="tag">${showDay ? "Đợt " + q.day : TOPICS[q.topic] || ""}</span><span class="tag" title="Độ khó">${"★".repeat(q.difficulty || 1)}</span></div></div></a></li>`;
   }
 
   // Danh sách câu kèm bộ lọc Tất cả / Bài của thầy / Tự soạn
