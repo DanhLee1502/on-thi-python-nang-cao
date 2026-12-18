@@ -173,6 +173,21 @@ def build_glossary():
     print(f"glossary.js: {len(out)} mục")
 
 
+def stamp_index():
+    """Gắn ?v=<hash nội dung> vào css/js/data trong index.html: file nào đổi thì trình duyệt tải lại, không cần Ctrl+F5."""
+    import hashlib
+    p = os.path.join(ROOT, "index.html")
+    html = open(p, encoding="utf-8", newline="").read()
+    def ver(m):
+        h = hashlib.md5(open(os.path.join(ROOT, m.group(2)), "rb").read().replace(b"\r\n", b"\n")).hexdigest()[:8]
+        return f'{m.group(1)}"{m.group(2)}?v={h}"'
+    new = re.sub(r'((?:src|href)=)"((?:css|js|data)/[\w./-]+)(?:\?v=\w+)?"', ver, html)
+    if new != html:
+        open(p, "w", encoding="utf-8", newline="").write(new)
+    print("index.html: đã gắn mã phiên bản cho", len(re.findall(r"\?v=\w+", new)), "file")
+
+
 if __name__ == "__main__":
     build_lessons(build_questions())
     build_glossary()
+    stamp_index()
