@@ -31,7 +31,8 @@ window.Glossary = (function () {
   function lines(t) {
     const keep = [];
     t = esc(t).replace(/`([^`\n]+)`/g, (m, c) => "\u0001" + (keep.push("<code>" + c + "</code>") - 1) + "\u0002")
-      .replace(/^#{1,6}\s+(.*)$/gm, "**$1**").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+      .replace(/^#{1,6}\s+(.*)$/gm, "**$1**").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+      .replace(/(?<![*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g, "<i>$1</i>"); // *nghiêng*; không đụng "2 * 3" hay "*args và **kwargs"
     let out = "", list = false, para = [];
     const flush = () => { if (para.length) out += "<p>" + para.join("<br>") + "</p>"; para = []; };
     for (const ln of t.split("\n")) {

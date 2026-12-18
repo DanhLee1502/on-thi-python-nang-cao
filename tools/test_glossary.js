@@ -53,6 +53,8 @@ assert.ok(h.includes("<b>Quy tắc:</b>") && h.includes("<code>a&lt;b</code>"), 
 assert.ok(h.includes("<ul><li>một</li><li>hai</li></ul>"), h);
 assert.ok(h.includes('<pre><code>print("&lt;b&gt;")</code></pre>'), h);
 assert.ok(!G.aiHtml("`**x**` và **y**").includes("<b>x</b>"), "đậm không chạy vào trong code");
+assert.ok(G.aiHtml("quy tắc *unpacking* (mở gói)").includes("<i>unpacking</i>"), "*nghiêng*");
+assert.ok(!G.aiHtml("2 * 3 * 4, *args và **kwargs, a*b*c").includes("<i>"), "dấu * của phép nhân và *args không thành nghiêng");
 assert.ok(!/<(?!\/?(p|br|b|code|pre|ul|li)\b)/.test(G.aiHtml("<svg onload=x> ```\n<iframe>\n``` <a href=y>")), "chỉ còn thẻ do hàm tự tạo");
 
 // chọn model
