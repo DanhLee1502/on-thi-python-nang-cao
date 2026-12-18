@@ -4,9 +4,11 @@
 
 - data/questions.js  ← gộp data/src/*.json (nguồn câu hỏi, sửa ở đây)
 - data/lessons.js    ← lý thuyết 14 đợt + trang tra cứu, chép từ ../TONG_HOP_ON_THI.md (không sửa file .md)
+- data/glossary.js   ← từ điển popup, từ data/src/glossary/*.md (định dạng: xem tools/check_gl.py)
 """
 import glob, json, os, re
 from markdown_it import MarkdownIt  # CommonMark: hiểu list/code lồng trong blockquote "💡 Giải thích" (python-markdown thì không)
+from check_gl import parse  # tools/check_gl.py: đọc file từ điển
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MD = os.path.join(os.path.dirname(ROOT), "TONG_HOP_ON_THI.md")
@@ -147,5 +149,30 @@ def build_questions():
     return qs
 
 
+def build_glossary():
+    entries = [e for p in sorted(glob.glob(os.path.join(ROOT, "data", "src", "glossary", "*.md"))) for e in parse(p)]
+    sec_day = {k: d for d, (_, _, keys) in DAYS.items() for k in keys}  # mục lý thuyết → đợt, để popup dẫn "Xem lý thuyết mục X.Y"
+    seen, out = {}, []
+    for i, e in enumerate(entries):
+        where = f"{os.path.basename(e['file'])}:{e['ln']} \"{e['title']}\""
+        text = [" ".join(t.split()) for t in e["text"]]
+        for kind, terms in (("code", e["code"]), ("text", text)):
+            for t in terms:
+                k = (kind, t if kind == "code" else t.lower())
+                if k in seen:
+                    raise SystemExit(f"LỖI từ điển: chuỗi {kind} {t!r} có ở cả {seen[k]} và {where}")
+                seen[k] = where
+        muc = e["muc"].rstrip(".")
+        if muc not in sec_day:  # mục không nằm trong đợt nào (vd 6.7 Matplotlib): popup không có dòng "Xem lý thuyết"
+            muc = ""
+        out.append({"id": i, "title": _MD.renderInline(e["title"]), "code": e["code"], "text": text,
+                    "muc": muc, "day": sec_day.get(muc), "html": md_to_html("\n".join(e["body"]).strip("\n"))})
+    js = ("// File sinh tự động bởi tools/build_data.py từ data/src/glossary/*.md – sửa ở đó rồi build lại\n"
+          "window.GLOSSARY = " + json.dumps(out, ensure_ascii=False, indent=1) + ";\n")
+    open(os.path.join(ROOT, "data", "glossary.js"), "w", encoding="utf-8").write(js)
+    print(f"glossary.js: {len(out)} mục")
+
+
 if __name__ == "__main__":
     build_lessons(build_questions())
+    build_glossary()

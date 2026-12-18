@@ -197,7 +197,7 @@ details.spoiler[open] { background: transparent; }
 /* ---------- Ô nhập, đề bài ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .split > * { min-width: 0; }
-textarea, input[type=text], input[type=search] { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--edge);
+textarea, input[type=text], input[type=search], input[type=password], select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--edge);
   border-radius: var(--radius-sm); padding: 10px 14px; width: 100%; transition: border-color var(--ease), box-shadow var(--ease); }
 textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 input[type=search] { min-height: 44px; }
@@ -475,7 +475,7 @@ pre code { background: rgba(245, 246, 253, .8); }
 :root:not([data-theme="dark"]) #nav a { background: rgba(243, 244, 250, .78); }
 :root:not([data-theme="dark"]) #nav a:hover { background: #f6f7fb; }
 :root:not([data-theme="dark"]) pre code { background: rgba(236, 238, 247, .85); }
-:root:not([data-theme="dark"]) :is(textarea, input[type=text], input[type=search]) { background: #f6f7fb; }
+:root:not([data-theme="dark"]) :is(textarea, input[type=text], input[type=search], input[type=password], select) { background: #f6f7fb; }
 
 /* =====================================================================
    Demo v5d — audit font: Be Vietnam Pro (rộng, chắc, dấu tiếng Việt rõ),
@@ -547,3 +547,24 @@ pre code, .code, textarea.out, .editor textarea, .editor .gutter { font-size: 15
 .part td.w { min-width: 9em; }
 .part td.w:last-child { min-width: 13em; }  /* cột cuối (In ra / Kết quả) rộng hơn để một dòng in ít bị ngắt */
 .part.step table { grid-column: 1 / -1; }
+
+/* ---------- Từ điển popup + hỏi AI (js/glossary.js) ---------- */
+.gl { cursor: pointer; border-radius: 3px; text-decoration: underline dotted var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+pre .gl, .gl-op { text-decoration: none; }  /* trong khối code không gạch chân cho đỡ rối */
+.gl:hover { background: var(--soft); }
+.gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gl-pop { position: absolute; z-index: 60; display: flex; flex-direction: column; background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 18px 48px -12px rgba(0, 0, 0, .35); font-size: 15px; line-height: 1.6; outline: none; }
+.gl-pop[hidden], .gl-ask[hidden] { display: none; }
+.gl-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--border); }
+.gl-head > b { flex: 1; padding-top: 4px; }
+.gl-x { flex: none; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 22px/1 var(--sans); cursor: pointer; }
+.gl-x:hover { background: var(--panel-2); color: var(--text); }
+.gl-body { overflow: auto; min-height: 0; padding: 4px 16px 12px; overflow-wrap: anywhere; }
+.gl-body pre code { font-size: 13.5px; padding: 10px 12px; }
+.gl-body ul { padding-left: 20px; }
+.gl-body table { font-size: .92em; }
+.gl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px 12px; border-top: 1px solid var(--border); }
+.gl-foot:empty { display: none; }
+.gl-note { margin-bottom: 0; }
+.gl-ask { position: absolute; z-index: 59; }

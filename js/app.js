@@ -598,8 +598,31 @@
         <div class="row"><button class="btn" id="expBtn">⬇ Xuất JSON</button>
         <label class="btn ghost" for="impFile">⬆ Nhập JSON</label><input type="file" id="impFile" accept=".json,application/json" class="file-input">
         <button class="btn danger" id="resetBtn">Reset tiến trình</button></div><p id="msg" class="small" aria-live="polite"></p></div>
+      <div class="card" style="margin-top:16px"><h2 style="margin-top:0">Hỏi AI (Groq)</h2>
+        <p class="muted small">Bôi đen một đoạn bất kỳ trong bài rồi bấm "Giải thích đoạn này" để AI giải thích. Key lấy miễn phí ở <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>, chỉ lưu trong trình duyệt này (không nằm trong file Xuất JSON) và chỉ gửi tới api.groq.com.</p>
+        <div class="row"><input type="password" id="aiKey" placeholder="Dán key Groq (gsk_...)" autocomplete="off" spellcheck="false" aria-label="Key Groq" style="max-width:420px">
+          <button class="btn" id="aiSave">Lưu và kiểm tra</button><button class="btn ghost" id="aiClear">Xoá key</button></div>
+        <div class="row" style="margin-top:10px"><label for="aiModel" class="small">Model</label><select id="aiModel" style="max-width:420px"></select></div>
+        <p id="aiMsg" class="small" aria-live="polite"></p></div>
       <p class="muted small" style="margin-top:16px">Ngân hàng: ${QS.length} câu (${Object.keys(TYPES).map((t) => QS.filter((q) => q.type === t).length + " " + TYPES[t].toLowerCase()).join(", ")}), trong đó ${QS.filter((q) => q.core).length} câu trọng tâm.</p>`;
-    const msg = (t, ok) => { const m = document.getElementById("msg"); m.textContent = t; m.className = "small " + (ok ? "st-ok" : "st-bad"); };
+    const msg = (t, ok, id) => { const m = document.getElementById(id || "msg"); m.textContent = t; m.className = "small " + (ok ? "st-ok" : "st-bad"); };
+    const ai = Glossary.ai, aiKey = document.getElementById("aiKey"), aiModel = document.getElementById("aiModel");
+    const fillModels = (ids, cur) => { aiModel.innerHTML = ids.map((id) => `<option${id === cur ? " selected" : ""}>${E(id)}</option>`).join(""); aiModel.disabled = !ids.length; };
+    aiKey.value = ai.conf().key || "";
+    fillModels(ai.conf().model ? [ai.conf().model] : [], ai.conf().model);
+    document.getElementById("aiSave").onclick = () => {
+      const key = aiKey.value.trim();
+      if (!key) return msg("Dán key vào ô trước đã.", false, "aiMsg");
+      msg("Đang kiểm tra key…", true, "aiMsg");
+      ai.models(key).then((ids) => {
+        const model = ai.pick(ids, ai.conf().model);
+        ai.save({ key, model });
+        fillModels(ids, model);
+        msg("Key dùng được, đã lưu. Đang dùng model " + model + ".", true, "aiMsg");
+      }, (e) => msg(e.message + " Chưa lưu key.", false, "aiMsg"));
+    };
+    aiModel.onchange = () => { ai.save({ key: ai.conf().key, model: aiModel.value }); msg("Đã đổi sang model " + aiModel.value + ".", true, "aiMsg"); };
+    document.getElementById("aiClear").onclick = () => { ai.clear(); aiKey.value = ""; fillModels([], ""); msg("Đã xoá key khỏi trình duyệt này.", true, "aiMsg"); };
     document.getElementById("themeBtn2").onclick = toggleTheme;
     document.getElementById("expBtn").onclick = () => {
       Store.exportJSON().then(() => msg("Đã tải file tien_trinh_on_thi.json.", true), (e) => {
