@@ -14,7 +14,7 @@
     for (const line of t.split("\n")) {
       // Dòng bắt đầu bằng "|" là một hàng của bảng theo dõi, thuộc về khối ngay trước nó
       if (line.startsWith("|") && blocks.length) { (blocks.at(-1).rows ||= []).push(line); continue; }
-      const label = line.match(/^(Ý chính|Ý tưởng|Theo dõi từng lệnh|Chạy thử với ví dụ|Cách làm|Từng bước|Bước \d+[^:\n]*|Vì sao[^:\n]*|⚠\s*[^:\n]+|Ghi nhớ|Cách sửa):/u);
+      const label = line.match(/^(Ý chính|Ý tưởng|Đọc code|Theo dõi[^:\n]*|Chạy thử với ví dụ|Cách làm|Từng bước|Bước \d+[^:\n]*|Vì sao[^:\n]*|⚠\s*[^:\n]+|Ghi nhớ|Cách sửa):/u);
       if (label || !blocks.length || (line && !/^\s*[-•]/.test(line) && !blocks.at(-1).kind)) {
         const name = label ? label[0] : "";
         const kind = name.startsWith("⚠") ? "trap" : /^(Ghi nhớ|Ý chính)/.test(name) ? "note" :
