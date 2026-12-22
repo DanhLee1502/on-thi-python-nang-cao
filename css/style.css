@@ -175,6 +175,9 @@ label:has(+ .file-input:focus-visible) { outline: 3px solid var(--accent); outli
 details.spoiler { border: 1px dashed var(--warn); background: var(--warn-bg); border-radius: var(--radius-sm); padding: 10px 16px; margin: 18px 0; }
 details.spoiler summary { cursor: pointer; color: var(--warn); font-weight: 600; padding: 2px 0; }
 details.spoiler[open] { background: transparent; }
+details.fold { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 16px; margin: 14px 0; }
+details.fold summary { cursor: pointer; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+details.fold summary > * { display: inline; margin: 0; font-size: inherit; }
 
 /* ---------- Danh sách câu hỏi ---------- */
 .qlist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }

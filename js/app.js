@@ -181,6 +181,32 @@
   }
 
   // ---------- Đợt học ----------
+  // Đọc nhanh: gói phần giải thích dài vào <details>. Chỉ xét con trực tiếp của .theory để không đụng details.spoiler.
+  function foldTheory(root) {
+    const text = (el) => el.textContent.trim();
+    // Các nhãn này nằm sau "Nếu đổi thì sao?" nhưng mở đầu bảng tra cứu, ví dụ mới hay quy tắc cần nhớ, không phải biến thể → để hiện
+    const stop = (el) => el.matches("h3, h4, details") || /^(⚠|Ý chính|Bảng |Ví dụ thứ |Đã có sẵn một list|Một bẫy hay gặp|Một hệ quả hay bị hỏi|Ghi nhớ chung|Pipeline thật sự)/.test(text(el));
+    for (let el = root.firstElementChild; el; el = el.nextElementSibling) {
+      const t = text(el);
+      let head = el, last = el;
+      if (el.matches("blockquote") && t.startsWith("💡 Giải thích")) head = el.firstElementChild;
+      else if (el.matches("p") && /^Theo dõi /.test(t) && el.nextElementSibling?.matches("table, ul, ol")) last = el.nextElementSibling;
+      else if (el.matches("p, h4") && /^Nếu đổi .*thì sao\?/.test(t)) while (last.nextElementSibling && !stop(last.nextElementSibling)) last = last.nextElementSibling;
+      else continue;
+      // Dời chính nhãn lên summary (không chép) để chữ không bị lặp; câu dẫn sau nhãn ở lại trong phần thân
+      const label = head.matches("p") && head.querySelector("strong");
+      if (label && text(label) !== text(head)) head = label;
+      const d = document.createElement("details"), s = document.createElement("summary"), r = document.createRange();
+      r.setStartBefore(el);
+      r.setEndAfter(last);
+      d.className = "fold";
+      r.surroundContents(d);
+      s.append(head);
+      d.prepend(s);
+      el = d;
+    }
+  }
+
   function pageDay(d, tab) {
     const l = lesson(d);
     if (!l) return pageNotFound();
@@ -188,7 +214,9 @@
     tab = tab === "bt" ? "bt" : "lt";
     let body;
     if (tab === "lt") {
-      body = `<div class="theory">${l.theoryHtml}</div>
+      // Đợt 13, 14 không có phần nào để gói
+      body = `${d < 13 ? `<div class="row" style="margin-bottom:10px"><button type="button" class="btn small ${S().quick ? "" : "ghost"}" id="quickBtn" aria-pressed="${!!S().quick}">Đọc nhanh</button></div>` : ""}
+        <div class="theory">${l.theoryHtml}</div>
         <div class="row" style="margin-top:20px"><button class="btn ${ds.theoryRead ? "ghost" : ""}" id="readBtn">${ds.theoryRead ? "✓ Đã đọc (bấm để bỏ)" : "Đã đọc"}</button>
         <a class="btn ghost" href="#/day/${d}/bt">Sang phần bài tập →</a></div>`;
     } else {
@@ -213,7 +241,25 @@
         ${d < 14 ? `<span class="spacer"></span><a class="btn ghost" href="#/day/${d + 1}">Đợt ${d + 1} →</a>` : ""}
       </div>`;
     Highlight.apply(app);
+    const theory = app.querySelector(".theory");
+    if (theory && S().quick) foldTheory(theory);
     const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
+    on("quickBtn", (e) => {
+      // Gói/mở không thêm bớt các khối này nên thứ tự giữ nguyên: neo theo khối đang ở mép trên màn hình
+      const blocks = () => [...theory.querySelectorAll("h3, h4, p, pre, li, tr")];
+      const box = (el) => (el.closest("details:not([open])") || el).getBoundingClientRect(); // khối đang gập thì lấy khung của <details>
+      const old = blocks(), i = old.findIndex((el) => box(el).bottom > 0), y = i < 0 ? 0 : box(old[i]).top;
+      const opened = [...theory.querySelectorAll("details.spoiler")].map((d) => d.open);
+      const q = S().quick = !S().quick;
+      Store.save();
+      e.currentTarget.classList.toggle("ghost", !q);
+      e.currentTarget.setAttribute("aria-pressed", q);
+      theory.innerHTML = l.theoryHtml;
+      Highlight.apply(theory);
+      if (q) foldTheory(theory);
+      theory.querySelectorAll("details.spoiler").forEach((d, k) => { d.open = opened[k]; });
+      if (i >= 0) window.scrollBy(0, box(blocks()[i]).top - y);
+    });
     on("readBtn", () => { ds.theoryRead = !ds.theoryRead; Store.save(); route(); });
     on("doneBtn", () => { ds.completed = true; ds.completedAt = new Date().toISOString(); Store.save(); route(); });
     on("undoBtn", () => { ds.completed = false; Store.save(); route(); });
