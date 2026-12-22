@@ -43,10 +43,17 @@ window.Editor = (function () {
     }
 
     ta.addEventListener("keydown", function (e) {
-      if (e.key === "Tab" && !e.ctrlKey && !e.altKey) {
+      if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.shiftKey) {
         e.preventDefault();
-        insert(ta, "    ");
-      } else if (e.key === "Enter" && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.isComposing) {
+        var end = ta.selectionEnd;
+        if (ta.selectionStart === end) return insert(ta, "    ");
+        // đang bôi đen: thụt lề các dòng đó, không thay chúng bằng 4 dấu cách
+        var start = ta.value.slice(0, ta.selectionStart).lastIndexOf("\n") + 1;
+        var block = ta.value.slice(start, end).replace(/^(?=.)/gm, "    ");
+        ta.setSelectionRange(start, end);
+        insert(ta, block);
+        ta.setSelectionRange(start, start + block.length);
+      } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !e.isComposing) {
         var before = ta.value.slice(0, ta.selectionStart);
         var indent = before.slice(before.lastIndexOf("\n") + 1).match(/^[ \t]*/)[0];
         e.preventDefault();

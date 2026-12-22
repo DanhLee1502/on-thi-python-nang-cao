@@ -56,6 +56,8 @@ assert.ok(!G.aiHtml("`**x**` và **y**").includes("<b>x</b>"), "đậm không ch
 assert.ok(G.aiHtml("quy tắc *unpacking* (mở gói)").includes("<i>unpacking</i>"), "*nghiêng*");
 assert.ok(!G.aiHtml("2 * 3 * 4, *args và **kwargs, a*b*c").includes("<i>"), "dấu * của phép nhân và *args không thành nghiêng");
 assert.ok(!/<(?!\/?(p|br|b|code|pre|ul|li)\b)/.test(G.aiHtml("<svg onload=x> ```\n<iframe>\n``` <a href=y>")), "chỉ còn thẻ do hàm tự tạo");
+assert.strictEqual(G.aiHtml("gọi ```print(a)``` rồi\n```py\nx\n``` và ```\ny\n```"),
+  "<p>gọi <code>print(a)</code> rồi</p><pre><code>x</code></pre><p>và</p><pre><code>y</code></pre>", "khối ``` trong một dòng không nuốt phần sau");
 
 // chọn model
 const pick = G.ai.pick;

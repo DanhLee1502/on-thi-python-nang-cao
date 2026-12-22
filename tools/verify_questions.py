@@ -5,9 +5,10 @@ Cách dùng (chạy trong thư mục web_on_thi):
     python tools/verify_questions.py --fill     # điền "expected" còn trống trong data/src/*.json, build lại rồi kiểm tra
     python tools/verify_questions.py --fill --only trace.json   # chỉ điền + kiểm tra câu của 1 file nguồn
 
-Quy tắc chuẩn hóa giống hệt js/grader.js.
+Chuẩn hóa như js/grader.js nhưng so chặt hơn: js/grader.js còn bỏ qua dấu cách thiếu sau "," ":" trong ngoặc,
+ở đây thì không, vì đáp án phải đúng y như Python in ra.
 """
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, "data", "src")
@@ -42,7 +43,7 @@ def run_py(code, timeout=60):
 
 
 def norm_lines(text):
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     # gộp khoảng trắng; bỏ khoảng trắng đệm sau "[" và trước "]" (NumPy in "[  0   1 100]")
     lines = [re.sub(r"\s+\]", "]", re.sub(r"\[\s+", "[", re.sub(r"[ \t]+", " ", ln))).strip() for ln in text.split("\n")]
     while lines and lines[-1] == "":
@@ -214,4 +215,6 @@ if __name__ == "__main__":
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import build_data
         build_data.build_lessons(build_data.build_questions())  # cả lessons.js: danh sách câu của mỗi đợt nằm ở đó
+        build_data.build_glossary()
+        build_data.stamp_index()  # đổi mã ?v= để trình duyệt tải data mới
     sys.exit(0 if verify(only_ids) else 1)

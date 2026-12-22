@@ -46,7 +46,8 @@ window.Glossary = (function () {
     return out.replace(/\u0001(\d+)\u0002/g, (m, i) => keep[i]);
   }
   function aiHtml(s) {
-    const parts = String(s).split(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(?:```|$)/); // [chữ, ngôn ngữ, code, chữ, ...]
+    s = String(s).replace(/```(?=\S)([^`\n]*\S)```/g, "`$1`"); // ```x``` gọn trong một dòng: coi như `x`
+    const parts = s.split(/```([\w+-]*)[^\n]*\n([\s\S]*?)(?:```|$)/); // [chữ, ngôn ngữ, code, chữ, ...]
     let out = "";
     for (let k = 0; k < parts.length; k += 3) {
       out += lines(parts[k]);
@@ -213,7 +214,8 @@ Viết tiếng Việt đời thường, ngắn gọn, dưới khoảng 200 từ;
   // Văn bản quanh một vùng (khoảng 1500 ký tự mỗi phía) trong khối nội dung gần nhất, để AI biết đang nói ví dụ nào
   function around(r) {
     const n = r.startContainer, el = n.nodeType === 1 ? n : n.parentElement;
-    const block = el.closest(".theory, .exam-q, .ref-section, .gl-body") || app;
+    // .prompt: chỉ gửi đề bài, vì Range lấy cả lời giải mẫu đang ẩn trong trang
+    const block = el.closest(".theory, .prompt, .exam-q, .ref-section, .gl-body") || app;
     const a = document.createRange(), b = document.createRange();
     a.selectNodeContents(block); a.setEnd(r.startContainer, r.startOffset);
     b.selectNodeContents(block); b.setStart(r.endContainer, r.endOffset);

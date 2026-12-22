@@ -2,6 +2,19 @@
 window.PyRunner = (function () {
   var URL_BASE = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
   var loading = null, failed = false;
+  // Code chạy ngay trên luồng của trang nên vòng lặp vô hạn sẽ treo tab: quá 20 giây thì ném TimeoutError.
+  // shortcut: không ngắt được một lệnh C chạy lâu (vd 10**10**9), cần thì chuyển sang Web Worker
+  var GUARD = [
+    "def _guard():",
+    "    import sys, time",
+    "    end = time.time() + 20",
+    "    def t(f, e, a):",
+    "        if f.f_code.co_filename != 'bai_lam.py': return None",
+    "        if time.time() > end: raise TimeoutError('chạy quá 20 giây, có thể bị lặp vô hạn')",
+    "        return t",
+    "    sys.settrace(t)",
+    "_guard()"
+  ].join("\n");
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
@@ -26,17 +39,23 @@ window.PyRunner = (function () {
   // → Promise<{ ok, output }>
   function run(code) {
     return get().then(function (py) {
-      var out = [];
-      py.setStdout({ batched: function (s) { out.push(s); } });
-      py.setStderr({ batched: function (s) { out.push(s); } });
       return py.loadPackagesFromImports(code).then(function () {
+        // gắn stdout ngay trước khi chạy: hai lần bấm chờ tải cùng lúc không in lẫn vào nhau
+        var out = [], err = null;
+        py.setStdout({ batched: function (s) { out.push(s); } });
+        py.setStderr({ batched: function (s) { out.push(s); } });
         try {
-          py.runPython(code, { globals: py.globals.get("dict")() });
-          return { ok: true, output: out.join("\n") };
+          // import pandas lần đầu mất tới 10 giây: làm trước khi tính giờ
+          if (/pandas/.test(code)) py.runPython("try:\n    import pandas\nexcept ImportError:\n    pass");
+          py.runPython(GUARD);
+          py.runPython(code, { globals: py.toPy({ __name__: "__main__" }), filename: "bai_lam.py" });
         } catch (e) {
-          var msg = String(e.message || e).trim().split("\n");
-          return { ok: false, output: out.join("\n") + (out.length ? "\n" : "") + msg[msg.length - 1] };
+          err = String(e.message || e).trim().split("\n").pop();
         }
+        // fsync đẩy nốt phần in chưa xuống dòng, kẻo nó lẫn sang lần chạy sau
+        py.runPython("import os, sys\nsys.settrace(None)\nsys.stdout.flush()\nos.fsync(1)");
+        if (err !== null) out.push(err);
+        return { ok: err === null, output: out.join("\n") };
       });
     });
   }

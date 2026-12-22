@@ -25,7 +25,7 @@ window.Store = (function () {
 
   // Tab khác vừa lưu thì dữ liệu trong tab này đã cũ: ngừng ghi (kẻo đè mất tiến trình mới) và nhắc tải lại.
   // Không tự reload: lúc reload tab này lại lưu, tab kia nhận sự kiện rồi reload, cứ thế qua lại.
-  var stale = false;
+  var stale = false, STALE_MSG = "Tab này đã ngừng lưu vì tiến trình vừa được lưu ở tab khác. Tải lại trang rồi làm lại.";
   window.addEventListener("storage", function (e) {
     if (e.key !== KEY || stale) return;
     stale = true;
@@ -68,6 +68,7 @@ window.Store = (function () {
 
   // Trả về Promise; chỉ ghi đè khi file đúng cấu trúc
   function importJSON(file) {
+    if (stale) return Promise.reject(new Error(STALE_MSG));
     return file.text().then(function (txt) {
       var o;
       try { o = JSON.parse(txt); } catch (e) { throw new Error("File không phải JSON hợp lệ."); }
@@ -78,6 +79,7 @@ window.Store = (function () {
   }
 
   function reset() {
+    if (stale) throw new Error(STALE_MSG);
     var theme = state.theme;
     state = blank();
     state.theme = theme;

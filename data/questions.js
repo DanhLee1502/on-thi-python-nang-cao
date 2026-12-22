@@ -1676,11 +1676,7 @@ window.QUESTIONS = [
   "question": "words = [\"bb\", \"a\", \"ccc\"]\n# sắp xếp theo độ dài, kết quả ['a', 'bb', 'ccc']\nprint(sorted(words, key=____))",
   "accept": [
    "lambda w: len(w)",
-   "lambda x: len(x)",
-   "lambda s: len(s)",
-   "len",
-   "lambda word: len(word)",
-   "lambda i: len(i)"
+   "len"
   ],
   "explanation": "Ý chính: Điền `lambda w: len(w)` (hoặc gọn hơn là `len`). `key` nhận một hàm; `sorted` gọi hàm đó cho từng phần tử rồi xếp theo giá trị trả về, ở đây là độ dài `2`, `1`, `3`, nên ra `['a', 'bb', 'ccc']`.\nVì sao phải điền như vậy: Viết `key=len(w)` thì Python tính `len(w)` ngay khi gọi `sorted`, lúc đó chưa có `w`, nên báo `NameError`. Viết `key=len()` báo `TypeError` vì `len` cần một đối số. Đổi tên biến trong lambda cũng đúng: `lambda x: len(x)`, `lambda s: len(s)`.\n⚠ Dễ sai: viết `key=lambda w: w` và thấy vẫn ra `['a', 'bb', 'ccc']`. Đó là tình cờ: hàm này xếp theo bảng chữ cái, và với dữ liệu này thứ tự chữ cái trùng thứ tự độ dài. Với `[\"bb\", \"c\"]` nó ra `['bb', 'c']`, còn `key=len` ra `['c', 'bb']`.\nGhi nhớ: `key=` nhận một hàm (tên hàm hoặc `lambda`), không nhận kết quả gọi hàm.",
   "core": true
@@ -2101,7 +2097,8 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 10 – Bẫy 15",
   "question": "def log(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs)\n    ____",
   "accept": [
-   "return wrapper"
+   "return wrapper",
+   "return (wrapper)"
   ],
   "explanation": "Ý chính: Điền `return wrapper`. `log` phải trả về chính hàm `wrapper` (không có ngoặc), để `@log` thay hàm gốc bằng `wrapper`.\nVì sao phải điền như vậy: Bỏ dòng này thì `log` trả về `None`. Sau khi đặt `@log` trên `def add(a, b)`, tên `add` thành `None`, gọi `add(2, 3)` báo `TypeError: 'NoneType' object is not callable`. Có dòng này thì `add(2, 3)` ra `5`.\n⚠ Dễ sai: viết `return wrapper()`. Khi đó `wrapper` bị gọi ngay lúc trang trí, không có đối số nào, nên với `add` (cần `a`, `b`) Python báo `TypeError` ngay ở chỗ định nghĩa hàm. Nếu hàm gốc không cần đối số thì tên hàm lại thành kết quả của nó (ví dụ một chuỗi), gọi tiếp sẽ lỗi.\nGhi nhớ: decorator kết thúc bằng `return wrapper`, không có ngoặc: trả về hàm, không gọi hàm.",
   "core": true
@@ -2914,7 +2911,8 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 3.4",
   "question": "def count_up(n):\n    i = 1\n    while i <= n:\n        ____\n        i += 1",
   "accept": [
-   "yield i"
+   "yield i",
+   "yield (i)"
   ],
   "explanation": "Ý chính: Điền `yield i`. Dòng này đưa giá trị hiện tại của `i` ra ngoài rồi tạm dừng hàm; lần lấy tiếp theo, hàm chạy tiếp ngay sau `yield`. Có `yield` nên `count_up` là generator (hàm sinh giá trị từng cái một): `list(count_up(3))` ra `[1, 2, 3]`.\nVì sao phải điền như vậy: Bỏ dòng này thì hàm không còn là generator. Nó chạy hết vòng lặp rồi trả về `None`, nên `list(count_up(3))` báo `TypeError: 'NoneType' object is not iterable`. Thay bằng `return i` thì hàm kết thúc ngay ở lượt đầu: `count_up(3)` chỉ trả về số `1`, và `list(count_up(3))` báo `TypeError: 'int' object is not iterable`.\n⚠ Dễ sai: tưởng gọi `count_up(3)` là code bên trong chạy ngay. Thực ra nó chỉ tạo một generator object; code chỉ chạy khi lấy giá trị bằng `for`, `next()` hoặc `list()`.\nGhi nhớ: hàm có `yield` là generator; `yield` tạm dừng, `return` kết thúc hẳn.",
   "core": true
@@ -2945,7 +2943,8 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 3.3",
   "question": "class Count:\n    def __init__(self, n):\n        self.n = n\n        self.i = 0\n    def __iter__(self):\n        ____\n    def __next__(self):\n        if self.i >= self.n:\n            raise StopIteration\n        self.i += 1\n        return self.i",
   "accept": [
-   "return self"
+   "return self",
+   "return (self)"
   ],
   "explanation": "Ý chính: Điền `return self`. Vòng `for` gọi `__iter__` để lấy một iterator (đối tượng có `__next__` trả từng phần tử). `Count` đã có `__next__` nên chính nó là iterator, vì vậy `__iter__` trả về chính nó.\nVì sao phải điền như vậy: Bỏ dòng này (hoặc để `pass`) thì `__iter__` trả về `None`, và `for x in Count(3)` báo `TypeError: iter() returned non-iterator of type 'NoneType'`. Có dòng này thì `list(Count(3))` ra `[1, 2, 3]`.\n⚠ Dễ sai: nghĩ có `__next__` là đủ. `next(Count(2))` thì chạy được, nhưng `for x in Count(3)` cần cả `__iter__`; thiếu hẳn method này thì báo `TypeError: 'Count' object is not iterable`.\nGhi nhớ: iterator tự viết cần đủ hai method: `__iter__` trả về `self`, `__next__` trả phần tử kế tiếp hoặc `raise StopIteration`.",
   "core": true
@@ -3219,7 +3218,9 @@ window.QUESTIONS = [
    "return self.name",
    "return str(self.name)",
    "return f\"{self.name}\"",
-   "return f'{self.name}'"
+   "return (self.name)",
+   "return \"{}\".format(self.name)",
+   "return \"%s\" % self.name"
   ],
   "explanation": "Ý chính: Điền `return self.name`. `__str__` quyết định chuỗi hiện ra khi `print(p)` hoặc `str(p)`, và nó phải trả về (return) một chuỗi. Với `p = Person(\"An\")`, `print(p)` in `An`.\nVì sao phải điền như vậy: Viết `print(self.name)` thay cho return thì hàm trả về `None`: màn hình hiện `An` (do lệnh print bên trong) rồi báo `TypeError: __str__ returned non-string (type NoneType)`. Không có `__str__` thì `print(p)` hiện dạng mặc định `<__main__.Person object at 0x...>`. Các cách khác cũng đúng: `return str(self.name)`, `return f\"{self.name}\"`.\n⚠ Dễ sai: `return self.name` chỉ đúng khi `name` là chuỗi. Với `Person(5)`, `print` báo `TypeError: __str__ returned non-string (type int)`; khi đó dùng `return str(self.name)`.\nGhi nhớ: `__str__` phải `return` một chuỗi, không `print`.",
   "core": true
@@ -3237,7 +3238,10 @@ window.QUESTIONS = [
    "super().__init__(name, color)",
    "Animal.__init__(self, name, color)",
    "super(Dog, self).__init__(name, color)",
-   "super().__init__(name=name, color=color)"
+   "super().__init__(name=name, color=color)",
+   "super().__init__(name, color=color)",
+   "Animal.__init__(self, name=name, color=color)",
+   "super().__init__(color=color, name=name)"
   ],
   "explanation": "Ý chính: Điền `super().__init__(name, color)`. Dòng này gọi `__init__` của lớp cha `Animal` để tạo `self.name` và `self.color`, rồi `Dog` tự thêm `self.breed`.\nVì sao phải điền như vậy: `Dog` có `__init__` riêng nên `Animal.__init__` không tự chạy. Bỏ dòng này thì `Dog(\"Rex\", \"nau\", \"Husky\").breed` vẫn có, nhưng `.name` báo `AttributeError: 'Dog' object has no attribute 'name'`. Cũng đúng: `Animal.__init__(self, name, color)`, `super(Dog, self).__init__(name, color)`.\n⚠ Dễ sai:\n- `super().__init__()` thiếu đối số: báo `TypeError` (thiếu `name` và `color`).\n- `super().__init__(self, name, color)` thừa `self`: báo `TypeError` (4 đối số cho hàm nhận 3). Chỉ khi gọi qua tên lớp `Animal.__init__(...)` bạn mới phải tự viết `self` vào.\nGhi nhớ: lớp con có `__init__` riêng thì gọi `super().__init__(...)` với đúng đối số của lớp cha.",
   "core": true
@@ -3388,7 +3392,11 @@ window.QUESTIONS = [
   "source": "TONG_HOP mục 5.3",
   "question": "class Vec:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        ____",
   "accept": [
-   "return Vec(self.x + other.x, self.y + other.y)"
+   "return Vec(self.x + other.x, self.y + other.y)",
+   "return Vec(other.x + self.x, other.y + self.y)",
+   "return Vec(x=self.x + other.x, y=self.y + other.y)",
+   "return type(self)(self.x + other.x, self.y + other.y)",
+   "return self.__class__(self.x + other.x, self.y + other.y)"
   ],
   "explanation": "Ý chính: Điền `return Vec(self.x + other.x, self.y + other.y)`. Python gọi `__add__` khi gặp `v1 + v2` (`v1` là `self`, `v2` là `other`); hàm phải tạo và trả về một `Vec` mới. `Vec(1, 2) + Vec(10, 20)` ra `Vec` có `x` là `11`, `y` là `22`.\nVì sao phải điền như vậy: Thiếu `return` (chỉ viết `Vec(...)`) hoặc bỏ dòng thì `v1 + v2` ra `None`, dùng tiếp `(v1 + v2).x` báo `AttributeError: 'NoneType' object has no attribute 'x'`. Trả về tuple `(self.x + other.x, self.y + other.y)` thì kết quả không phải `Vec`, `.x` cũng báo `AttributeError`.\n⚠ Dễ sai: cộng thẳng vào `self` (`self.x += other.x` rồi `return self`). Kết quả trông đúng nhưng `v1` gốc bị đổi thành `x` là `11`, `y` là `22`, trái với ý nghĩa phép `+`.\nGhi nhớ: `+` gọi `__add__(self, other)`, và hàm này phải `return` một đối tượng mới.",
   "core": true
@@ -3917,7 +3925,12 @@ window.QUESTIONS = [
    "(arr > 2) & (arr < 5)",
    "(arr < 5) & (arr > 2)",
    "(2 < arr) & (arr < 5)",
-   "np.logical_and(arr > 2, arr < 5)"
+   "np.logical_and(arr > 2, arr < 5)",
+   "(arr < 5) & (2 < arr)",
+   "(arr > 2) & (5 > arr)",
+   "(5 > arr) & (arr > 2)",
+   "(2 < arr) & (5 > arr)",
+   "np.logical_and(arr < 5, arr > 2)"
   ],
   "explanation": "Ý chính: Điền `(arr > 2) & (arr < 5)`. Mỗi vế cho một mảng True/False; `&` ghép từng vị trí thành boolean mask (mặt nạ đúng/sai) `[False False True True False False]`. `arr[mask]` giữ các phần tử ở vị trí True, ra `[3 4]`.\nVì sao phải điền như vậy: `and` chỉ làm việc với một giá trị đúng/sai, không làm từng phần tử của mảng, nên `arr[arr > 2 and arr < 5]` báo `ValueError: The truth value of an array with more than one element is ambiguous`. Cũng đúng: đổi thứ tự hai vế, `(2 < arr) & (arr < 5)`, hoặc `np.logical_and(arr > 2, arr < 5)`.\n⚠ Dễ sai:\n- Bỏ ngoặc: `arr > 2 & arr < 5`. `&` được tính trước `>` và `<`, nên Python tính `2 & arr` trước, rồi cũng báo `ValueError`.\n- Viết kiểu toán `2 < arr < 5`: Python tách thành hai phép so sánh nối bằng `and`, cũng báo `ValueError`.\nGhi nhớ: ghép điều kiện trên mảng bằng `&` (và), `|` (hoặc), và bọc ngoặc từng điều kiện.",
   "core": true
@@ -4541,13 +4554,17 @@ window.QUESTIONS = [
   "question": "# df có cột Animal và Weight\n# in tên con vật nặng nhất\n____",
   "accept": [
    "print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])",
-   "print(df.loc[df['Weight'].idxmax(), 'Animal'])",
-   "print(df.loc[df[\"Weight\"].idxmax(), 'Animal'])",
-   "print(df.loc[df['Weight'].idxmax(), \"Animal\"])",
    "print(df.loc[df[\"Weight\"].idxmax()][\"Animal\"])",
-   "print(df.loc[df['Weight'].idxmax()]['Animal'])",
    "print(df[\"Animal\"][df[\"Weight\"].idxmax()])",
-   "print(df['Animal'][df['Weight'].idxmax()])"
+   "print(df[\"Animal\"].loc[df[\"Weight\"].idxmax()])",
+   "print(df.loc[df.Weight.idxmax(), \"Animal\"])",
+   "print(df.at[df[\"Weight\"].idxmax(), \"Animal\"])",
+   "print(df[df[\"Weight\"] == df[\"Weight\"].max()][\"Animal\"].iloc[0])",
+   "print(df[df[\"Weight\"] == df[\"Weight\"].max()][\"Animal\"].values[0])",
+   "print(df.loc[df[\"Weight\"] == df[\"Weight\"].max(), \"Animal\"].iloc[0])",
+   "print(df.loc[df[\"Weight\"] == df[\"Weight\"].max(), \"Animal\"].values[0])",
+   "print(df.sort_values(\"Weight\", ascending=False)[\"Animal\"].iloc[0])",
+   "print(df.sort_values(\"Weight\", ascending=False).iloc[0][\"Animal\"])"
   ],
   "explanation": "Ý chính: Điền `print(df.loc[df[\"Weight\"].idxmax(), \"Animal\"])`. `df[\"Weight\"].idxmax()` trả về nhãn (index) của hàng có `Weight` lớn nhất; `df.loc[nhãn, \"Animal\"]` lấy ô cột `Animal` ở hàng đó.\nVì sao phải điền như vậy: Thử với bảng có `Animal` là `Meo`, `Cho`, `Voi`, `Ga` và `Weight` là `4`, `20`, `5000`, `2`: `idxmax()` ra `2` (nhãn hàng `Voi`), cả dòng in `Voi`. Dùng `df[\"Weight\"].max()` chỉ ra con số `5000`, không phải tên. Cũng đúng: `df.loc[df[\"Weight\"].idxmax()][\"Animal\"]`, `df[\"Animal\"][df[\"Weight\"].idxmax()]`; nháy đơn hay kép đều được.\n⚠ Dễ sai: dùng `iloc` với kết quả của `idxmax()`. `idxmax()` trả về nhãn, còn `iloc` cần vị trí số. Index mặc định `0, 1, 2...` thì tình cờ chạy đúng; index là chữ như `\"a\"`, `\"b\"` thì báo `TypeError`.\nGhi nhớ: tìm hàng lớn nhất bằng `idxmax()` (ra nhãn), rồi lấy ô bằng `df.loc[nhãn, \"Cột\"]`.",
   "core": true
@@ -4638,7 +4655,7 @@ window.QUESTIONS = [
    "Lỗi"
   ],
   "answer": 1,
-  "explanation": "Vì sao đúng: tuple là immutable nên không có cách sửa tại chỗ. `t += (1,)` tạo tuple MỚI `(0, 1)` và gán lại tên cục bộ `t`; tuple gốc mà `x` trỏ vẫn là `(0,)`.\nVì sao các phương án khác sai:\n- `(0, 1)`: chỉ đúng nếu tuple sửa được như list, nhưng tuple không làm được.\n- `(1,)`: không có gì thay thế phần tử cũ.\n- `Lỗi`: `+=` với tuple hợp lệ (tạo tuple mới), không lỗi.\nSo sánh với list: `def f(t): t += [1]` sẽ sửa list gốc vì list mutable.\nGhi nhớ: int, str, tuple truyền vào hàm không bao giờ bị đổi.",
+  "explanation": "Vì sao đúng: tuple là immutable nên không có cách sửa tại chỗ. `t += (1,)` tạo tuple MỚI `(0, 1)` và gán lại tên cục bộ `t`; tuple gốc mà `x` trỏ vẫn là `(0,)`.\nVì sao các phương án khác sai:\n- `(0, 1)`: chỉ đúng nếu tuple sửa được như list, nhưng tuple không làm được.\n- `(1,)`: không có gì thay thế phần tử cũ.\n- `Lỗi`: `+=` với tuple hợp lệ (tạo tuple mới), không lỗi.\nSo sánh với list: `def f(t): t += [1]` sẽ sửa list gốc vì list mutable.\nGhi nhớ: int, str, tuple truyền vào hàm không bị đổi; riêng list nằm trong tuple thì vẫn sửa được (`t[0].append(9)`).",
   "core": false
  },
  {

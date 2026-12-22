@@ -40,7 +40,8 @@
     }).join("") + "</section>";
   }
 
-  const promptHtml = text => E(text).replace(/\b[A-Za-z_]\w*\([^()\n]{0,60}\)/g, "<code>$&</code>");
+  // Đề và rubric: `...` và lời gọi hàm f(...) hiện thành <code>; khớp chung một regex để không lồng <code>
+  const promptHtml = text => E(text).replace(/`([^`\n]+)`|\b[A-Za-z_]\w*\([^()`\n]{0,60}\)/g, (m, c) => `<code>${c || m}</code>`);
   const hl = (code) => Highlight.toHtml(String(code || ""));
   const pct = (a, b) => (b ? Math.round((a * 100) / b) : 0);
   const fmtTime = (sec) => { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); };
@@ -176,7 +177,7 @@
     if (!exams.length) return `<p class="muted">Chưa thi lần nào.</p>`;
     const all = S().exams;
     return `<table class="hist"><tr><th>Ngày</th><th>Điểm</th><th>Thời gian làm</th><th></th></tr>${exams.map((x) =>
-      `<tr><td>${fmtDate(x.at)}</td><td><b>${x.score}</b>/10</td><td>${fmtTime(x.durationSec)}</td><td><a href="#/exam/h/${all.indexOf(x)}">Xem lại</a></td></tr>`).join("")}</table>`;
+      `<tr><td>${fmtDate(x.at)}</td><td><b>${E(x.score)}</b>/10</td><td>${fmtTime(x.durationSec)}</td><td><a href="#/exam/h/${all.indexOf(x)}">Xem lại</a></td></tr>`).join("")}</table>`;
   }
 
   // ---------- Đợt học ----------
@@ -233,7 +234,7 @@
       <h1 style="margin-top:10px">${E(q.title || q.id)}</h1>
       <div class="row small" style="margin-bottom:14px"><span class="tag">${TYPES[q.type]}</span><span class="tag">${TOPICS[q.topic]}</span>
         <span class="tag">Độ khó ${"★".repeat(q.difficulty || 1)}</span><span class="tag ${isTeacher(q) ? "src-t" : ""}">${isTeacher(q) ? "Bài của thầy" : "Tự soạn"}</span><span class="muted">Nguồn: ${E(q.source || "")}</span>
-        ${a ? `<span class="spacer"></span><span class="st-${status(id)}">${MARK[status(id)]} Lần trước: ${{ ok: "đúng/đạt", bad: "sai/chưa đạt", doing: "đang làm dở", new: "" }[status(id)]} · ${a.attempts || 0} lần nộp</span>` : ""}</div>
+        ${a ? `<span class="spacer"></span><span class="st-${status(id)}">${MARK[status(id)]} Lần trước: ${{ ok: "đúng/đạt", bad: "sai/chưa đạt", doing: "đang làm dở", new: "" }[status(id)]} · ${E(a.attempts || 0)} lần nộp</span>` : ""}</div>
       <div id="qbody"></div>`;
     const box = document.getElementById("qbody");
     ({ trace: renderTrace, code: renderCode, mcq: renderMcq, fill: renderFill })[q.type](box, q, a);
@@ -308,17 +309,17 @@
       const ok = Grader.gradeFill(q.accept, inp.value), prev = S().answers[q.id];
       recordAnswer(q.id, { attempts: ((prev && prev.attempts) || 0) + 1, lastAnswer: inp.value, correct: ok });
       document.getElementById("res").innerHTML = `<div class="verdict ${ok ? "ok" : "bad"}">${ok ? "✓ Đúng" : "✗ Sai"}</div>
-        <div class="small">Đáp án: <code>${E(q.accept[0])}</code>${q.accept.length > 1 ? ` <span class="muted">(hoặc: ${q.accept.slice(1).map((x) => "<code>" + E(x) + "</code>").join(", ")})</span>` : ""}</div>
+        <div class="small">Đáp án: <code>${E(q.accept[0])}</code>${q.accept.length > 1 ? ` <span class="muted">(hoặc: ${q.accept.slice(1, 4).map((x) => "<code>" + E(x) + "</code>").join(", ")})</span>` : ""}</div>
         ${expl(q.explanation)}`;
       renderNav("q", q.id);
     };
     document.getElementById("submit").onclick = onSubmit;
-    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.ctrlKey) { e.preventDefault(); onSubmit(); } });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); onSubmit(); } });
     inp.focus();
   }
 
   function rubricHtml(q, checked, name) {
-    return `<div class="rubric">${q.rubric.map((r, i) => `<label><input type="checkbox" data-r="${i}" name="${name}" ${checked.includes(i) ? "checked" : ""}><span>${E(r)}</span></label>`).join("")}</div>`;
+    return `<div class="rubric">${q.rubric.map((r, i) => `<label><input type="checkbox" data-r="${i}" name="${name}" ${checked.includes(i) ? "checked" : ""}><span>${promptHtml(r)}</span></label>`).join("")}</div>`;
   }
   const readRubric = (root) => [...root.querySelectorAll(".rubric input")].filter((x) => x.checked).map((x) => +x.dataset.r);
 
@@ -541,18 +542,18 @@
       Store.save();
       location.hash = "#/exam/h/" + (S().exams.length - 1);
     };
+    // Không gán onSubmit: Ctrl+Enter thừa sau khi nộp sẽ lưu luôn điểm khi chưa tick rubric
     document.getElementById("finish").onclick = finish;
-    onSubmit = finish;
   }
 
   function examReview(x, idx) {
     if (!x) return pageNotFound();
-    app.innerHTML = `<div class="small"><a href="#/exam">← Thi thử</a></div><h1>Kết quả thi thử: ${x.score}/10</h1>
+    app.innerHTML = `<div class="small"><a href="#/exam">← Thi thử</a></div><h1>Kết quả thi thử: ${E(x.score)}/10</h1>
       <p class="muted">${fmtDate(x.at)} · làm trong ${fmtTime(x.durationSec)}</p>
       ${x.questionIds.map((id, i) => {
         const q = QBY[id], d = (x.detail || {})[id] || {};
         if (!q) return "";
-        return `<div class="exam-q"><div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="tag">${TYPES[q.type]}</span><span class="spacer"></span><b>${d.score}/${d.max}</b></div>
+        return `<div class="exam-q"><div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="tag">${TYPES[q.type]}</span><span class="spacer"></span><b>${E(d.score)}/${E(d.max)}</b></div>
           <div class="split"><div><div class="muted small">Bài làm</div><pre translate="no"><code>${d.answer ? hl(d.answer) : "(bỏ trống)"}</code></pre></div>
           <div><div class="muted small">${q.type === "trace" ? "Đáp án" : "Lời giải mẫu"}</div><pre translate="no"><code>${q.type === "trace" ? E(q.expected) : hl(q.solution)}</code></pre></div></div>
           ${q.explanation ? expl(q.explanation) : ""}<a class="small" href="#/q/${E(id)}">Luyện lại câu này →</a></div>`;
@@ -573,7 +574,8 @@
       const term = fold(inp.value.trim());
       let hits = 0;
       app.querySelectorAll(".ref-section").forEach((sec) => {
-        const items = sec.querySelectorAll("li, tbody tr, p");
+        // mục con đi theo mục cha: tìm trúng một dòng của bẫy thì vẫn hiện cả "Vì sao sai" lẫn "Viết đúng"
+        const items = [...sec.querySelectorAll("li, tbody tr, p")].filter((it) => !it.parentElement.closest("li"));
         let any = false;
         items.forEach((it) => {
           const m = !term || fold(it.textContent).includes(term);
@@ -640,7 +642,7 @@
     };
     document.getElementById("resetBtn").onclick = () => ask("Xóa toàn bộ tiến trình (đợt đã học, bài làm, lịch sử thi)? Không hoàn tác được. Nên Xuất JSON trước.", "Xóa hết").then((y) => {
       if (y) { Store.reset(); route(); msg("Đã reset tiến trình.", true); }
-    });
+    }).catch((err) => msg(err.message, false));
   }
 
   function toggleTheme() {
@@ -681,7 +683,9 @@
     if (b) { srcFilter = b.dataset.src; route(); }
   });
   window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
-  window.addEventListener("beforeunload", () => cleanups.forEach((f) => f()));
+  window.addEventListener("pagehide", () => { cleanups.forEach((f) => f()); cleanups = []; });
+  // Bấm Back về trang được trình duyệt giữ nguyên (bfcache): đồng hồ đã dừng, dữ liệu có thể cũ → tải lại
+  window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
   applyTheme();
   route();
 })();
