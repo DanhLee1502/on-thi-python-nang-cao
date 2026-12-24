@@ -3382,8 +3382,8 @@ window.GLOSSARY = [
   "text": [
    "matplotlib"
   ],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p><code>plt</code> là tên ngắn đặt cho module vẽ biểu đồ bằng dòng <code>import matplotlib.pyplot as plt</code>, giống <code>np</code> với NumPy.</p>\n<p><strong>Quy tắc:</strong></p>\n<ul>\n<li><code>matplotlib.pyplot</code> phải viết đúng. <code>plt</code> là tên tự đặt theo quy ước.</li>\n<li><code>matplotlib.use(&quot;Agg&quot;)</code> vẽ vào bộ nhớ, không mở cửa sổ. Phải gọi trước khi import <code>pyplot</code>. Máy có màn hình thì không cần.</li>\n<li>Hai kiểu viết: <code>plt.plot(...)</code> (vẽ vào khung hiện tại) hoặc <code>fig, ax = plt.subplots()</code> rồi <code>ax.plot(...)</code>. Bài dùng kiểu <code>ax</code>.</li>\n</ul>\n<pre><code class=\"language-python\">import matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nprint(plt.__name__, matplotlib.get_backend())\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">matplotlib.pyplot Agg\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Viết <code>import matplotlib as plt</code> rồi gọi <code>plt.subplots()</code>: lỗi <code>AttributeError</code>, vì <code>subplots</code> nằm trong <code>matplotlib.pyplot</code>.</li>\n</ul>\n"
  },
  {
@@ -3395,8 +3395,8 @@ window.GLOSSARY = [
    "figsize="
   ],
   "text": [],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p><code>fig, ax = plt.subplots()</code> tạo một hình (<code>fig</code>) và một khung vẽ (<code>ax</code>). Mọi lệnh vẽ, đặt nhãn đều gọi qua <code>ax</code>.</p>\n<p><strong>Quy tắc:</strong></p>\n<ul>\n<li>Trả về một tuple 2 phần tử, rồi unpacking gán: phần tử đầu luôn là hình, phần tử sau luôn là khung. <code>fig</code>, <code>ax</code> là tên tự đặt; cái quyết định là thứ tự.</li>\n<li><code>plt.subplots(1, 2)</code>: 1 hàng 2 khung, phần tử sau là mảng khung: <code>axes[0]</code>, <code>axes[1]</code>. Với <code>(2, 2)</code> thì <code>axes[0, 1]</code>.</li>\n<li><code>figsize=(rộng, cao)</code> đặt kích thước hình (đơn vị inch).</li>\n</ul>\n<pre><code class=\"language-python\">import matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nr = plt.subplots()\nprint(type(r).__name__, len(r))\nfig, axes = plt.subplots(1, 2, figsize=(6, 3))\ntry:\n    axes.plot([1, 2])\nexcept AttributeError:\n    print(&quot;AttributeError:&quot;, axes.shape)\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">tuple 2\nAttributeError: (2,)\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Tạo nhiều khung rồi gọi <code>axes.plot(...)</code>: lỗi <code>AttributeError</code> vì <code>axes</code> là mảng. Phải chọn khung: <code>axes[0].plot(...)</code>.</li>\n</ul>\n"
  },
  {
@@ -3408,8 +3408,8 @@ window.GLOSSARY = [
    "linestyle="
   ],
   "text": [],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p><code>ax.plot(x, y)</code> vẽ các điểm (x, y) rồi nối chúng bằng đường thẳng.</p>\n<p><strong>Quy tắc:</strong></p>\n<ul>\n<li>Nhận theo vị trí: cái thứ nhất là trục ngang, cái thứ hai là trục dọc. Hai dãy phải dài bằng nhau.</li>\n<li>Chỉ đưa một dãy: <code>ax.plot(y)</code>, trục ngang tự là 0, 1, 2...</li>\n<li><code>marker=&quot;o&quot;</code> chấm tròn ở mỗi điểm, <code>linestyle=&quot;--&quot;</code> nét đứt, <code>color=&quot;r&quot;</code> màu đỏ, <code>label=</code> tên trong chú thích. Đây là tên tham số có sẵn.</li>\n<li>Gọi <code>plot</code> nhiều lần trên cùng <code>ax</code> thì có nhiều đường trên cùng hình. Pandas có <code>df.plot()</code> riêng.</li>\n</ul>\n<pre><code class=\"language-python\">import matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nlines = ax.plot([5, 7, 6], marker=&quot;o&quot;)\nprint(lines[0].get_xdata())\ntry:\n    ax.plot([1, 2], [3, 4, 5])\nexcept ValueError:\n    print(&quot;ValueError&quot;)\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">[0. 1. 2.]\nValueError\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Đảo chỗ <code>ax.plot(pm, hours)</code>: hai trục đổi vai, hình sai mà không báo lỗi.</li>\n</ul>\n"
  },
  {
@@ -3424,8 +3424,8 @@ window.GLOSSARY = [
    "plt.ylabel"
   ],
   "text": [],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p>Ba method này đặt tiêu đề của khung vẽ, tên trục ngang và tên trục dọc.</p>\n<p><strong>Quy tắc:</strong></p>\n<ul>\n<li>Kiểu <code>ax</code> có tiền tố <code>set_</code>: <code>ax.set_title(&quot;...&quot;)</code>, <code>ax.set_xlabel(&quot;...&quot;)</code>, <code>ax.set_ylabel(&quot;...&quot;)</code>.</li>\n<li>Kiểu <code>plt</code> thì không có <code>set_</code>: <code>plt.title</code>, <code>plt.xlabel</code>, <code>plt.ylabel</code>.</li>\n<li>Xem lại bằng <code>ax.get_title()</code>, <code>ax.get_xlabel()</code>.</li>\n</ul>\n<pre><code class=\"language-python\">import matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_title(&quot;PM2.5 theo giờ&quot;)\nax.set_xlabel(&quot;Giờ&quot;)\nprint(ax.get_title(), &quot;|&quot;, ax.get_xlabel())\ntry:\n    ax.xlabel(&quot;Giờ&quot;)\nexcept AttributeError:\n    print(&quot;AttributeError&quot;)\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">PM2.5 theo giờ | Giờ\nAttributeError\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Trộn hai kiểu: <code>ax.xlabel(...)</code> lỗi <code>AttributeError</code>, <code>ax.title(...)</code> lỗi <code>TypeError</code>. Với <code>ax</code> phải có <code>set_</code>.</li>\n</ul>\n"
  },
  {
@@ -3436,8 +3436,8 @@ window.GLOSSARY = [
    "label="
   ],
   "text": [],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p><code>ax.legend()</code> hiện khung chú thích, mỗi dòng là tên của một đường đã vẽ.</p>\n<p><strong>Quy tắc:</strong></p>\n<ul>\n<li>Tên lấy từ <code>label=</code> trong các lệnh vẽ. Đường không có <code>label</code> thì không có mặt trong chú thích.</li>\n<li>Gọi sau các lệnh vẽ. Quên gọi thì <code>label</code> không hiện ở đâu cả.</li>\n</ul>\n<pre><code class=\"language-python\">import matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2], label=&quot;PM2.5&quot;)\nax.plot([2, 1])\nprint(ax.get_legend())\nleg = ax.legend()\nprint([t.get_text() for t in leg.get_texts()])\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">None\n['PM2.5']\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Ghi <code>label=</code> mà quên <code>ax.legend()</code>: hình không có chú thích.</li>\n</ul>\n"
  },
  {
@@ -3450,8 +3450,8 @@ window.GLOSSARY = [
    "dpi="
   ],
   "text": [],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p><code>plt.show()</code> mở cửa sổ hiện các hình đã vẽ. <code>fig.savefig(...)</code> lưu hình ra file. <code>plt.close(...)</code> đóng hình để giải phóng bộ nhớ.</p>\n<p><strong>Quy tắc:</strong></p>\n<ul>\n<li>Chạy script: chương trình dừng ở <code>plt.show()</code> cho tới khi bạn đóng cửa sổ. Jupyter tự hiện hình.</li>\n<li><code>fig.savefig(&quot;pm25.png&quot;, dpi=300)</code>: đuôi file quyết định định dạng, <code>dpi</code> là độ nét. Gọi trước <code>plt.show()</code>, vì sau đó hình có thể đã bị đóng, file lưu ra bị trắng.</li>\n<li><code>plt.close(fig)</code> đóng một hình, <code>plt.close(&quot;all&quot;)</code> đóng hết.</li>\n</ul>\n<pre><code class=\"language-python\">import os, tempfile\nimport matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\npath = os.path.join(tempfile.gettempdir(), &quot;g4_demo.png&quot;)\nfig.savefig(path, dpi=50)\nprint(os.path.exists(path), plt.get_fignums())\nplt.close(fig)\nprint(plt.get_fignums())\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">True [1]\n[]\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Gọi <code>savefig</code> sau <code>plt.show()</code>: file ảnh có thể trắng trơn.</li>\n</ul>\n"
  },
  {
@@ -3467,8 +3467,8 @@ window.GLOSSARY = [
    "bins="
   ],
   "text": [],
-  "muc": "",
-  "day": null,
+  "muc": "6.7",
+  "day": 11,
   "html": "<p>Ngoài <code>ax.plot</code> (đường), khung vẽ <code>ax</code> có các lệnh vẽ khác:</p>\n<table>\n<thead>\n<tr>\n<th>Lệnh</th>\n<th>Vẽ gì</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>ax.bar(x, h)</code></td>\n<td class=\"w\">cột đứng: <code>x</code> là nhãn hoặc vị trí, <code>h</code> là chiều cao</td>\n</tr>\n<tr>\n<td><code>ax.barh(y, w)</code></td>\n<td>cột nằm ngang</td>\n</tr>\n<tr>\n<td><code>ax.scatter(x, y)</code></td>\n<td class=\"w\">các điểm rời, không nối</td>\n</tr>\n<tr>\n<td class=\"w\"><code>ax.hist(v, bins=3)</code></td>\n<td class=\"w\">chia <code>v</code> thành 3 khoảng, vẽ số giá trị mỗi khoảng</td>\n</tr>\n<tr>\n<td><code>ax.boxplot(v)</code></td>\n<td class=\"w\">hộp: trung vị và các tứ phân vị</td>\n</tr>\n<tr>\n<td><code>ax.axhline(35)</code></td>\n<td class=\"w\">một đường nằm ngang tại y = 35</td>\n</tr>\n</tbody>\n</table>\n<pre><code class=\"language-python\">import matplotlib\nmatplotlib.use(&quot;Agg&quot;)\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nn, edges, _ = ax.hist([1, 2, 2, 3, 3, 3], bins=3)\nprint(n, len(ax.bar([&quot;A&quot;, &quot;B&quot;], [3, 5])))\n</code></pre>\n<p><strong>Kết quả khi chạy:</strong></p>\n<pre><code class=\"language-text\">[1. 2. 3.] 2\n</code></pre>\n<p><strong>⚠ Dễ sai:</strong></p>\n<ul>\n<li>Nhầm <code>bar</code> với <code>hist</code>: <code>bar</code> vẽ chiều cao bạn đưa vào, <code>hist</code> tự đếm số giá trị rơi vào từng khoảng.</li>\n</ul>\n"
  },
  {

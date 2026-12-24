@@ -3,7 +3,8 @@
     python tools/build_data.py
 
 - data/questions.js  ← gộp data/src/*.json (nguồn câu hỏi, sửa ở đây)
-- data/lessons.js    ← lý thuyết 14 đợt + trang tra cứu, chép từ ../TONG_HOP_ON_THI.md (không sửa file .md)
+- data/lessons.js    ← lý thuyết 14 đợt + trang tra cứu, chép từ ../TONG_HOP_ON_THI.md (không sửa file .md);
+                       bản tóm tắt từ data/src/tom_tat/*.md, các buổi ôn gấp từ data/src/cap_toc.md
 - data/glossary.js   ← từ điển popup, từ data/src/glossary/*.md (định dạng: xem tools/check_gl.py)
 """
 import glob, json, os, re
@@ -25,7 +26,7 @@ DAYS = {
     8: ("Chương 5: class, __init__, __str__, kế thừa, super()", ["oop"], ["5", "5.1", "5.2"]),
     9: ("Chương 5: nạp chồng toán tử", ["oop"], ["5.3"]),
     10: ("Chương 5: tổng hợp – quản lý nhân viên", ["oop"], ["5.4"]),
-    11: ("Chương 6: NumPy", ["numpy"], ["6", "6.1", "6.2", "6.3", "6.4", "6.5", "6.6"]),
+    11: ("Chương 6: NumPy", ["numpy"], ["6", "6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7"]),
     12: ("Chương 8: Pandas", ["pandas"], ["7", "7.1", "7.2", "7.3", "7.4", "7.5"]),
     13: ("Tổng ôn – thi thử 90 phút", [], ["0", "9"]),
     14: ("Nhẹ nhàng – bảng bẫy, làm lại câu sai", [], ["10"]),
@@ -79,8 +80,8 @@ def split_sections(md):
 
 
 def demote(md):
-    # ## → h3, ### → h4 cho hợp khung trang
-    return re.sub(r"^(#{2,3}) ", lambda m: "#" + m.group(1) + " ", md, flags=re.M)
+    # ## → h3, ### → h4, #### → h5 cho hợp khung trang
+    return re.sub(r"^(#{2,4}) ", lambda m: "#" + m.group(1) + " ", md, flags=re.M)
 
 
 def first_table(md):
@@ -94,35 +95,41 @@ def first_table(md):
 
 
 def build_crash(questions):
-    """Trang "Ôn 4 ngày": mỗi "# Buổi n | ngày | tiêu đề" trong cap_toc.md, dòng kế là "cau: id id …", còn lại là lý thuyết rút gọn."""
+    """Trang "Ôn 4 ngày": mỗi "# Buổi n | ngày | tiêu đề" trong cap_toc.md, "muc: 1 1.1 …" (mục lý thuyết), "cau: id id …", còn lại là phần dặn thêm."""
     by_id, out = {q["id"]: q for q in questions}, []
     md = open(os.path.join(ROOT, "data", "src", "cap_toc.md"), encoding="utf-8").read()
-    for n, date, title, cau, body in re.findall(r"^# Buổi (\d) \| (\S+) \| ([^\n]+)\ncau: ([^\n]+)\n(.*?)(?=^# Buổi |\Z)", md, flags=re.M | re.S):
+    for n, date, title, muc, cau, body in re.findall(r"^# Buổi (\d) \| (\S+) \| ([^\n]+)\nmuc: ([^\n]+)\ncau: ([^\n]+)\n(.*?)(?=^# Buổi |\Z)", md, flags=re.M | re.S):
         ids = cau.split()
         missing = set(ids) - by_id.keys()
         assert not missing, f"id trong cap_toc.md không có trong data/src: {missing}"
         # Bài tracing tính 4 phút: gồm cả viết kết quả ra giấy
-        out.append({"n": int(n), "date": date, "title": title, "ids": ids, "html": md_to_html(body),
+        out.append({"n": int(n), "date": date, "title": title, "keys": muc.split(), "ids": ids, "html": md_to_html(body),
                     "estMinutes": sum(by_id[i]["timeMinutes"] if by_id[i]["type"] == "code" else 4 for i in ids)})
     return out
 
 
+def section_html(key, md):
+    html = md_to_html(demote(md))
+    if key in SPOILER:
+        html = f'<details class="spoiler"><summary>Mục {key}: bài mẫu có lời giải – tự làm phần Bài tập trước rồi mới mở</summary>{html}</details>'
+    return html
+
+
 def build_lessons(questions):
     secs = split_sections(open(MD, encoding="utf-8").read())
+    short = {}
+    for p in sorted(glob.glob(os.path.join(ROOT, "data", "src", "tom_tat", "*.md"))):
+        short |= split_sections(open(p, encoding="utf-8").read())
+    # Mục 0 (cách làm bài) và 10 (bảng bẫy) vốn đã ngắn; mọi mục khác phải có bản tóm tắt
+    assert short.keys() == secs.keys() - {"0", "10", "11"}, f"tom_tat thiếu/thừa mục: {short.keys() ^ (secs.keys() - {'0', '10', '11'})}"
     lessons = []
     for day, (title, topics, keys) in DAYS.items():
-        parts = []
-        for k in keys:
-            html = md_to_html(demote(secs[k]))
-            if k in SPOILER:
-                html = f'<details class="spoiler"><summary>Bài mẫu có lời giải – tự làm phần Bài tập trước rồi mới mở</summary>{html}</details>'
-            parts.append(html)
         core = [q for q in questions if q["day"] == day and q["core"]]
         # Ước lượng thời gian làm bài tập trọng tâm: bài code theo timeMinutes, tracing 3 phút, điền khuyết 1 phút
         est = sum(q["timeMinutes"] if q["type"] == "code" else 3 if q["type"] == "trace" else 1 for q in core)
         lessons.append({
             "day": day, "title": title, "topics": topics, "estMinutes": est,
-            "theoryHtml": "\n".join(parts),
+            "keys": keys, "theoryHtml": "\n".join(section_html(k, secs[k]) for k in keys),
             "questionIds": [q["id"] for q in questions if q["day"] == day],
         })
     ref = [
@@ -136,8 +143,11 @@ def build_lessons(questions):
         ("Iterable – iterator – generator", md_to_html(first_table(secs["3.1"]))),
     ]
     crash = build_crash(questions)
-    js = ("// File sinh tự động bởi tools/build_data.py từ TONG_HOP_ON_THI.md và data/src/cap_toc.md – đừng sửa tay\n"
+    assert sorted(k for c in crash for k in c["keys"]) == sorted(short), "các buổi trong cap_toc.md phải gồm đủ mọi mục tóm tắt, mỗi mục một lần"
+    short_html = {k: section_html(k, short.get(k) or secs[k]) for keys in (v[2] for v in DAYS.values()) for k in keys}
+    js = ("// File sinh tự động bởi tools/build_data.py từ TONG_HOP_ON_THI.md, data/src/tom_tat/ và data/src/cap_toc.md – đừng sửa tay\n"
           "window.LESSONS = " + json.dumps(lessons, ensure_ascii=False, indent=1) + ";\n"
+          "window.SHORT = " + json.dumps(short_html, ensure_ascii=False, indent=1) + ";\n"
           "window.REFERENCE = " + json.dumps([{"title": t, "html": h} for t, h in ref], ensure_ascii=False, indent=1) + ";\n"
           "window.CRASH = " + json.dumps(crash, ensure_ascii=False, indent=1) + ";\n")
     open(os.path.join(ROOT, "data", "lessons.js"), "w", encoding="utf-8").write(js)

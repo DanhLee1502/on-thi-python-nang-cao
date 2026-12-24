@@ -4,7 +4,7 @@ window.Store = (function () {
   var state;
 
   function blank() {
-    return { version: 1, updatedAt: null, theme: "light", quick: false, days: {}, answers: {}, exams: [], currentExam: null };
+    return { version: 1, updatedAt: null, theme: "light", fullTheory: false, days: {}, answers: {}, exams: [], currentExam: null };
   }
 
   function isValid(o) {
@@ -80,10 +80,10 @@ window.Store = (function () {
 
   function reset() {
     if (stale) throw new Error(STALE_MSG);
-    var theme = state.theme, quick = state.quick;
+    var theme = state.theme, full = state.fullTheory;
     state = blank();
     state.theme = theme;
-    state.quick = quick;
+    state.fullTheory = full;
     save();
   }
 

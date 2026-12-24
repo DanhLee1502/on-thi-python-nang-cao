@@ -171,6 +171,7 @@ label:has(+ .file-input:focus-visible) { outline: 3px solid var(--accent); outli
   line-height: 1.75; box-shadow: var(--shadow); }
 .theory h3 { font-size: 21px; color: var(--text); padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-top: 34px; }
 .theory h4 { color: var(--accent); }
+.theory h5 { font-size: 1rem; margin: 22px 0 8px; }
 .theory li { margin: 4px 0; }
 details.spoiler { border: 1px dashed var(--warn); background: var(--warn-bg); border-radius: var(--radius-sm); padding: 10px 16px; margin: 18px 0; }
 details.spoiler summary { cursor: pointer; color: var(--warn); font-weight: 600; padding: 2px 0; }

@@ -4,6 +4,7 @@
   const QS = window.QUESTIONS || [];
   const LESSONS = window.LESSONS || [];
   const REF = window.REFERENCE || [];
+  const SHORT = window.SHORT || {};                 // mục lý thuyết → bản tóm tắt (data/src/tom_tat)
   const CRASH = window.CRASH || [];                 // 4 buổi ôn gấp (data/src/cap_toc.md)
   const MUST = CRASH.flatMap((c) => c.ids);         // câu cần làm để nhắm 8 điểm
   const QBY = {};
@@ -194,7 +195,8 @@
       <div class="tabs">${CRASH.map((x) => `<a href="#/on4ngay/${x.n}" class="${x === c ? "active" : ""}" style="white-space:nowrap;padding-inline:12px" aria-label="Buổi ${x.n}, ngày ${E(x.date)}">${E(x.date)}${x.ids.every(isDone) ? " ✓" : ""}</a>`).join("")}</div>
       <h2>Buổi ${c.n}: ${E(c.title)}</h2>
       <div class="row"><div style="width:260px">${bar(done, c.ids.length)}</div><span class="muted small">${done}/${c.ids.length} câu · bài tập khoảng ${String(Math.round(c.estMinutes / 6) / 10).replace(".", ",")} giờ</span><span class="spacer"></span><a class="btn ghost small" href="#" id="toBt">Xuống bài tập ↓</a></div>
-      <div class="theory" style="margin-top:16px">${c.html}</div>
+      <p class="muted small" style="margin-top:16px">Bấm vào từng mục để mở. Học các mục có ⭐ trước (cần cho 8 điểm), mục không có ⭐ đọc sau.</p>
+      <div class="theory">${shortHtml(c.keys, true)}${c.html}</div>
       <h2 id="bt">Bài tập buổi ${c.n}: làm theo thứ tự, viết ra giấy trước</h2>
       <ul class="qlist">${c.ids.map((id) => qItem(id)).join("")}</ul>
       ${c.n === CRASH.length ? `<div class="card row" style="margin-top:16px"><a class="btn" href="#/exam">Thi thử 90 phút</a><a class="btn ghost" href="#/traps">Bảng bẫy</a><a class="btn ghost" href="#/day/14/bt">Làm lại câu sai</a></div>`
@@ -204,31 +206,8 @@
   }
 
   // ---------- Đợt học ----------
-  // Đọc nhanh: gói phần giải thích dài vào <details>. Chỉ xét con trực tiếp của .theory để không đụng details.spoiler.
-  function foldTheory(root) {
-    const text = (el) => el.textContent.trim();
-    // Các nhãn này nằm sau "Nếu đổi thì sao?" nhưng mở đầu bảng tra cứu, ví dụ mới hay quy tắc cần nhớ, không phải biến thể → để hiện
-    const stop = (el) => el.matches("h3, h4, details") || /^(⚠|Ý chính|Bảng |Ví dụ thứ |Đã có sẵn một list|Một bẫy hay gặp|Một hệ quả hay bị hỏi|Ghi nhớ chung|Pipeline thật sự)/.test(text(el));
-    for (let el = root.firstElementChild; el; el = el.nextElementSibling) {
-      const t = text(el);
-      let head = el, last = el;
-      if (el.matches("blockquote") && t.startsWith("💡 Giải thích")) head = el.firstElementChild;
-      else if (el.matches("p") && /^Theo dõi /.test(t) && el.nextElementSibling?.matches("table, ul, ol")) last = el.nextElementSibling;
-      else if (el.matches("p, h4") && /^Nếu đổi .*thì sao\?/.test(t)) while (last.nextElementSibling && !stop(last.nextElementSibling)) last = last.nextElementSibling;
-      else continue;
-      // Dời chính nhãn lên summary (không chép) để chữ không bị lặp; câu dẫn sau nhãn ở lại trong phần thân
-      const label = head.matches("p") && head.querySelector("strong");
-      if (label && text(label) !== text(head)) head = label;
-      const d = document.createElement("details"), s = document.createElement("summary"), r = document.createRange();
-      r.setStartBefore(el);
-      r.setEndAfter(last);
-      d.className = "fold";
-      r.surroundContents(d);
-      s.append(head);
-      d.prepend(s);
-      el = d;
-    }
-  }
+  // Bản tóm tắt của các mục; fold: gập từng mục "x.y" lại, tiêu đề mục thành dòng bấm để mở
+  const shortHtml = (keys, fold) => keys.map((k) => fold ? SHORT[k].replace(/^<h4>(.*?)<\/h4>([^]*)$/, '<details class="fold"><summary><h4>$1</h4></summary>$2</details>') : SHORT[k]).join("\n");
 
   function pageDay(d, tab) {
     const l = lesson(d);
@@ -237,9 +216,11 @@
     tab = tab === "bt" ? "bt" : "lt";
     let body;
     if (tab === "lt") {
-      // Đợt 13, 14 không có phần nào để gói
-      body = `${d < 13 ? `<div class="row" style="margin-bottom:10px"><button type="button" class="btn small ${S().quick ? "" : "ghost"}" id="quickBtn" aria-pressed="${!!S().quick}">Đọc nhanh</button></div>` : ""}
-        <div class="theory">${l.theoryHtml}</div>
+      const full = !!S().fullTheory;
+      const btn = (v, t) => `<button type="button" class="btn small ${full === v ? "" : "ghost"}" data-full="${+v}" aria-pressed="${full === v}">${t}</button>`;
+      // Đợt 14 (bảng bẫy) chỉ có một bản
+      body = `${d < 14 ? `<div class="row" role="group" aria-label="Bản lý thuyết" style="margin-bottom:10px">${btn(false, "Tóm tắt")}${btn(true, "Đầy đủ")}<span class="muted small">⭐ là phần cần cho 8 điểm</span></div>` : ""}
+        <div class="theory">${full ? l.theoryHtml : shortHtml(l.keys)}</div>
         <div class="row" style="margin-top:20px"><button class="btn ${ds.theoryRead ? "ghost" : ""}" id="readBtn">${ds.theoryRead ? "✓ Đã đọc (bấm để bỏ)" : "Đã đọc"}</button>
         <a class="btn ghost" href="#/day/${d}/bt">Sang phần bài tập →</a></div>`;
     } else {
@@ -264,25 +245,19 @@
         ${d < 14 ? `<span class="spacer"></span><a class="btn ghost" href="#/day/${d + 1}">Đợt ${d + 1} →</a>` : ""}
       </div>`;
     Highlight.apply(app);
-    const theory = app.querySelector(".theory");
-    if (theory && S().quick) foldTheory(theory);
     const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
-    on("quickBtn", (e) => {
-      // Gói/mở không thêm bớt các khối này nên thứ tự giữ nguyên: neo theo khối đang ở mép trên màn hình
-      const blocks = () => [...theory.querySelectorAll("h3, h4, p, pre, li, tr")];
-      const box = (el) => (el.closest("details:not([open])") || el).getBoundingClientRect(); // khối đang gập thì lấy khung của <details>
-      const old = blocks(), i = old.findIndex((el) => box(el).bottom > 0), y = i < 0 ? 0 : box(old[i]).top;
-      const opened = [...theory.querySelectorAll("details.spoiler")].map((d) => d.open);
-      const q = S().quick = !S().quick;
+    app.querySelectorAll("[data-full]").forEach((b) => { b.onclick = () => {
+      // Hai bản dài khác nhau: đổi xong thì về lại đúng mục đang đọc (theo số mục ở tiêu đề)
+      const muc = (h) => (h.textContent.match(/^\d+(\.\d+)?/) || [])[0];
+      const heads = () => [...app.querySelectorAll(".theory h3, .theory h4")].filter((h) => muc(h) && h.getClientRects().length);
+      const cur = heads().filter((h) => h.getBoundingClientRect().top < 100).at(-1);
+      S().fullTheory = b.dataset.full === "1";
       Store.save();
-      e.currentTarget.classList.toggle("ghost", !q);
-      e.currentTarget.setAttribute("aria-pressed", q);
-      theory.innerHTML = l.theoryHtml;
-      Highlight.apply(theory);
-      if (q) foldTheory(theory);
-      theory.querySelectorAll("details.spoiler").forEach((d, k) => { d.open = opened[k]; });
-      if (i >= 0) window.scrollBy(0, box(blocks()[i]).top - y);
-    });
+      pageDay(d, tab);
+      const to = cur && heads().find((h) => muc(h) === muc(cur));
+      if (to) to.scrollIntoView();
+      app.querySelector(`[data-full="${b.dataset.full}"]`).focus({ preventScroll: true });
+    }; });
     on("readBtn", () => { ds.theoryRead = !ds.theoryRead; Store.save(); route(); });
     on("doneBtn", () => { ds.completed = true; ds.completedAt = new Date().toISOString(); Store.save(); route(); });
     on("undoBtn", () => { ds.completed = false; Store.save(); route(); });
