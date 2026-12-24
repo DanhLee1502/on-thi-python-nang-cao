@@ -93,6 +93,20 @@ def first_table(md):
     return "\n".join(out)
 
 
+def build_crash(questions):
+    """Trang "Ôn 4 ngày": mỗi "# Buổi n | ngày | tiêu đề" trong cap_toc.md, dòng kế là "cau: id id …", còn lại là lý thuyết rút gọn."""
+    by_id, out = {q["id"]: q for q in questions}, []
+    md = open(os.path.join(ROOT, "data", "src", "cap_toc.md"), encoding="utf-8").read()
+    for n, date, title, cau, body in re.findall(r"^# Buổi (\d) \| (\S+) \| ([^\n]+)\ncau: ([^\n]+)\n(.*?)(?=^# Buổi |\Z)", md, flags=re.M | re.S):
+        ids = cau.split()
+        missing = set(ids) - by_id.keys()
+        assert not missing, f"id trong cap_toc.md không có trong data/src: {missing}"
+        # Bài tracing tính 4 phút: gồm cả viết kết quả ra giấy
+        out.append({"n": int(n), "date": date, "title": title, "ids": ids, "html": md_to_html(body),
+                    "estMinutes": sum(by_id[i]["timeMinutes"] if by_id[i]["type"] == "code" else 4 for i in ids)})
+    return out
+
+
 def build_lessons(questions):
     secs = split_sections(open(MD, encoding="utf-8").read())
     lessons = []
@@ -121,11 +135,13 @@ def build_lessons(questions):
         ("[], .loc, .iloc trong Pandas", md_to_html(first_table(secs["7.3"]))),
         ("Iterable – iterator – generator", md_to_html(first_table(secs["3.1"]))),
     ]
-    js = ("// File sinh tự động bởi tools/build_data.py từ TONG_HOP_ON_THI.md – đừng sửa tay\n"
+    crash = build_crash(questions)
+    js = ("// File sinh tự động bởi tools/build_data.py từ TONG_HOP_ON_THI.md và data/src/cap_toc.md – đừng sửa tay\n"
           "window.LESSONS = " + json.dumps(lessons, ensure_ascii=False, indent=1) + ";\n"
-          "window.REFERENCE = " + json.dumps([{"title": t, "html": h} for t, h in ref], ensure_ascii=False, indent=1) + ";\n")
+          "window.REFERENCE = " + json.dumps([{"title": t, "html": h} for t, h in ref], ensure_ascii=False, indent=1) + ";\n"
+          "window.CRASH = " + json.dumps(crash, ensure_ascii=False, indent=1) + ";\n")
     open(os.path.join(ROOT, "data", "lessons.js"), "w", encoding="utf-8").write(js)
-    print(f"lessons.js: {len(lessons)} đợt, {len(ref)} mục tra cứu")
+    print(f"lessons.js: {len(lessons)} đợt, {len(ref)} mục tra cứu, ôn 4 ngày: {[(c["n"], len(c["ids"]), c["estMinutes"]) for c in crash]} (buổi, số câu, phút)")
 
 
 def load_src():

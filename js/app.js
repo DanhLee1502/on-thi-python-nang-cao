@@ -4,6 +4,8 @@
   const QS = window.QUESTIONS || [];
   const LESSONS = window.LESSONS || [];
   const REF = window.REFERENCE || [];
+  const CRASH = window.CRASH || [];                 // 4 buổi ôn gấp (data/src/cap_toc.md)
+  const MUST = CRASH.flatMap((c) => c.ids);         // câu cần làm để nhắm 8 điểm
   const QBY = {};
   QS.forEach((q) => { QBY[q.id] = q; });
   const S = () => Store.state;
@@ -96,6 +98,7 @@
     const curDay = page === "day" ? +arg : page === "q" && QBY[arg] ? QBY[arg].day : 0;
     const today = todayDay();
     let h = `<a href="#/dashboard" class="${page === "dashboard" ? "active" : ""}"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg></span>Dashboard</a>`;
+    if (CRASH.length) h += `<a href="#/on4ngay" class="${page === "on4ngay" ? "active" : ""}"><span class="mark">8+</span>Ôn 4 ngày (mục tiêu 8 điểm)</a>`;
     h += `<div class="sep">Lộ trình 14 đợt</div>`;
     LESSONS.forEach((l) => {
       const done = (S().days[l.day] || {}).completed;
@@ -119,21 +122,21 @@
   // Nguồn: "Tự soạn…"/"TONG_HOP…" là tự soạn, còn lại là bài của thầy
   const isTeacher = (q) => !/^(Tự soạn|TONG_HOP)/.test(q.source || "");
   const isHard = (q) => (q.difficulty || 1) >= 3;
-  const SRC = { core: "Trọng tâm", all: "Tất cả", teacher: "Bài của thầy", self: "Tự soạn" };
+  const SRC = { must: "Cần cho 8 điểm", core: "Trọng tâm", all: "Tất cả", teacher: "Bài của thầy", self: "Tự soạn" };
   let srcFilter = "core";
-  const bySrc = (ids, f) => ids.filter((id) => f === "all" || (f === "core" ? QBY[id].core : (f === "teacher") === isTeacher(QBY[id])));
+  const bySrc = (ids, f) => ids.filter((id) => f === "all" || (f === "must" ? MUST.includes(id) : f === "core" ? QBY[id].core : (f === "teacher") === isTeacher(QBY[id])));
   const srcBadge = (q) => `<span class="tag src ${isTeacher(q) ? "src-t" : ""}" title="${E(q.source)}">${E(q.source || "")}</span>`;
 
   function qItem(id, showDay) {
     const q = QBY[id], st = status(id);
-    return `<li><a href="#/q/${E(id)}"><span class="st-${st}" aria-label="${({ok:"Đúng",bad:"Sai",doing:"Đang làm",new:"Chưa làm"})[st]}">${MARK[st]}</span><div><b>${E(q.title || q.id)}</b><div class="meta"><span>${TYPES[q.type]}</span>${q.core ? '<span class="tag src-t">Trọng tâm</span>' : ""}${srcBadge(q)}<span class="tag">${showDay ? "Đợt " + q.day : TOPICS[q.topic] || ""}</span><span class="tag" title="Độ khó">${"★".repeat(q.difficulty || 1)}</span></div></div></a></li>`;
+    return `<li><a href="#/q/${E(id)}"><span class="st-${st}" aria-label="${({ok:"Đúng",bad:"Sai",doing:"Đang làm",new:"Chưa làm"})[st]}">${MARK[st]}</span><div><b>${E(q.title || q.id)}</b><div class="meta"><span>${TYPES[q.type]}</span>${MUST.includes(id) ? '<span class="tag src-t">Cần cho 8 điểm</span>' : q.core ? '<span class="tag">Trọng tâm</span>' : ""}${srcBadge(q)}<span class="tag">${showDay ? "Đợt " + q.day : TOPICS[q.topic] || ""}</span><span class="tag" title="Độ khó">${"★".repeat(q.difficulty || 1)}</span></div></div></a></li>`;
   }
 
   // Danh sách câu kèm bộ lọc Tất cả / Bài của thầy / Tự soạn
   function qList(ids, showDay, emptyMsg) {
-    const f = showDay && srcFilter === "core" ? "all" : srcFilter; // danh sách ôn câu sai: không có lọc Trọng tâm, kẻo giấu câu sai
+    const f = showDay && ["core", "must"].includes(srcFilter) ? "all" : srcFilter; // danh sách ôn câu sai: không có lọc Trọng tâm/Cần cho 8 điểm, kẻo giấu câu sai
     const shown = bySrc(ids, f);
-    const btns = Object.keys(SRC).filter((k) => !(showDay && k === "core")).map((k) => `<button type="button" class="btn small ${f === k ? "" : "ghost"}" data-src="${k}" aria-pressed="${f === k}">${SRC[k]} (${bySrc(ids, k).length})</button>`).join("");
+    const btns = Object.keys(SRC).filter((k) => !(showDay && ["core", "must"].includes(k))).map((k) => `<button type="button" class="btn small ${f === k ? "" : "ghost"}" data-src="${k}" aria-pressed="${f === k}">${SRC[k]} (${bySrc(ids, k).length})</button>`).join("");
     return `<div class="row" role="group" aria-label="Lọc theo nguồn" style="margin-bottom:10px">${btns}</div>` +
       (shown.length ? `<ul class="qlist">${shown.map((id) => qItem(id, showDay)).join("")}</ul>` : `<p class="muted">${emptyMsg}</p>`);
   }
@@ -154,6 +157,7 @@
     const exams = S().exams.slice().reverse();
     app.innerHTML = `
       <h1>Dashboard</h1>
+      ${CRASH.length ? `<div class="card" style="margin-bottom:16px"><div class="row"><div><b>Ôn 4 ngày, mục tiêu 8 điểm</b><div class="muted small">Đã làm ${MUST.filter(isDone).length}/${MUST.length} câu cần thiết</div></div><span class="spacer"></span><a class="btn" href="#/on4ngay">Vào ôn →</a></div>${bar(MUST.filter(isDone).length, MUST.length, true)}</div>` : ""}
       <div class="grid cols-3">
         <div class="card"><div class="muted small">Tiến độ lộ trình</div><div class="stat">${days}/14 đợt</div>${bar(days, 14)}</div>
         <div class="card"><div class="muted small">Câu trọng tâm đã làm đúng</div><div class="stat">${pct(ok.length, ids.length)}%</div>${bar(ok.length, ids.length)}
@@ -178,6 +182,25 @@
     const all = S().exams;
     return `<table class="hist"><tr><th>Ngày</th><th>Điểm</th><th>Thời gian làm</th><th></th></tr>${exams.map((x) =>
       `<tr><td>${fmtDate(x.at)}</td><td><b>${E(x.score)}</b>/10</td><td>${fmtTime(x.durationSec)}</td><td><a href="#/exam/h/${all.indexOf(x)}">Xem lại</a></td></tr>`).join("")}</table>`;
+  }
+
+  // ---------- Ôn 4 ngày ----------
+  function pageCrash(n) {
+    const c = CRASH.find((x) => x.n === n) || CRASH.find((x) => !x.ids.every(isDone)) || CRASH[0]; // không chỉ rõ buổi: vào buổi đầu tiên còn câu chưa làm
+    if (!c) return pageNotFound();
+    srcFilter = "must"; // để nút Câu trước/sau đi đúng danh sách này
+    const done = c.ids.filter(isDone).length;
+    app.innerHTML = `<h1>Ôn 4 ngày, mục tiêu 8 điểm</h1>
+      <div class="tabs">${CRASH.map((x) => `<a href="#/on4ngay/${x.n}" class="${x === c ? "active" : ""}" style="white-space:nowrap;padding-inline:12px" aria-label="Buổi ${x.n}, ngày ${E(x.date)}">${E(x.date)}${x.ids.every(isDone) ? " ✓" : ""}</a>`).join("")}</div>
+      <h2>Buổi ${c.n}: ${E(c.title)}</h2>
+      <div class="row"><div style="width:260px">${bar(done, c.ids.length)}</div><span class="muted small">${done}/${c.ids.length} câu · bài tập khoảng ${String(Math.round(c.estMinutes / 6) / 10).replace(".", ",")} giờ</span><span class="spacer"></span><a class="btn ghost small" href="#" id="toBt">Xuống bài tập ↓</a></div>
+      <div class="theory" style="margin-top:16px">${c.html}</div>
+      <h2 id="bt">Bài tập buổi ${c.n}: làm theo thứ tự, viết ra giấy trước</h2>
+      <ul class="qlist">${c.ids.map((id) => qItem(id)).join("")}</ul>
+      ${c.n === CRASH.length ? `<div class="card row" style="margin-top:16px"><a class="btn" href="#/exam">Thi thử 90 phút</a><a class="btn ghost" href="#/traps">Bảng bẫy</a><a class="btn ghost" href="#/day/14/bt">Làm lại câu sai</a></div>`
+        : `<p style="margin-top:16px"><a class="btn" href="#/on4ngay/${c.n + 1}">Buổi ${c.n + 1} →</a></p>`}`;
+    Highlight.apply(app);
+    document.getElementById("toBt").onclick = (e) => { e.preventDefault(); document.getElementById("bt").scrollIntoView(); };
   }
 
   // ---------- Đợt học ----------
@@ -270,12 +293,14 @@
     const q = QBY[id];
     if (!q) return pageNotFound();
     let ids = bySrc(dayQs(q.day), srcFilter); // Câu trước/sau đi theo bộ lọc đang chọn
+    const crash = srcFilter === "must" && CRASH.find((c) => c.ids.includes(id));
+    if (crash) ids = MUST;
     if (!ids.includes(id)) ids = dayQs(q.day);
     const i = ids.indexOf(id);
     const prev = ids[i - 1], next = ids[i + 1];
     const a = S().answers[id];
     app.innerHTML = `
-      <div class="row small"><a href="#/day/${q.day}/bt">← Đợt ${q.day}</a><span class="spacer"></span>
+      <div class="row small"><a href="${crash ? `#/on4ngay/${crash.n}` : `#/day/${q.day}/bt`}">← ${crash ? `Ôn 4 ngày, buổi ${crash.n}` : `Đợt ${q.day}`}</a><span class="spacer"></span>
         ${prev ? `<a class="btn ghost small" href="#/q/${E(prev)}">← Câu trước</a>` : ""}${next ? `<a class="btn ghost small" href="#/q/${E(next)}">Câu sau →</a>` : ""}</div>
       <h1 style="margin-top:10px">${E(q.title || q.id)}</h1>
       <div class="row small" style="margin-bottom:14px"><span class="tag">${TYPES[q.type]}</span><span class="tag">${TOPICS[q.topic]}</span>
@@ -709,6 +734,7 @@
     const p = page || "dashboard";
     renderNav(p, arg);
     if (p === "dashboard") pageDashboard();
+    else if (p === "on4ngay") pageCrash(+arg);
     else if (p === "day") pageDay(+arg, sub);
     else if (p === "q") pageQuestion(arg);
     else if (p === "exam") pageExam(arg, sub);
