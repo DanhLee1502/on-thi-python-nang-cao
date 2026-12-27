@@ -1,0 +1,123 @@
+[
+ {
+  "id": "tr_de2_c1",
+  "type": "trace",
+  "topic": "kieu_du_lieu",
+  "day": 13,
+  "exam": "Đề số 2",
+  "difficulty": 2,
+  "title": "Đề 2, câu 1: chuỗi, list, dict, set, tuple",
+  "source": "Tự soạn (đề số 2, theo cấu trúc slide ôn tập 12)",
+  "code": "s = \"an,binh,an,chi\"\nL = s.split(\",\")\nprint(L[1:3])\nD = {}\nfor x in L:\n    D[x] = D.get(x, 0) + 1\nprint(D)\nprint(sorted(set(L), reverse=True))\nt = (1, [2, 3])\nt[1].append(4)\nprint(t, len(t))\na, *b = L\nprint(a, b)",
+  "expected": "['binh', 'an']\n{'an': 2, 'binh': 1, 'chi': 1}\n['chi', 'binh', 'an']\n(1, [2, 3, 4]) 2\nan ['binh', 'an', 'chi']",
+  "set_lines": [],
+  "explanation": "Ý chính: `split` cắt chuỗi thành list. `D.get(x, 0) + 1` là khuôn đếm số lần xuất hiện. Tuple không đổi được phần tử, nhưng list nằm bên trong tuple thì vẫn `append` được.\nTheo dõi từng lệnh:\n| Lệnh đang chạy | Giá trị lúc này | In ra |\n|---|---|---|\n| `L = s.split(\",\")` | `L` là `['an', 'binh', 'an', 'chi']` | |\n| `print(L[1:3])` | lấy chỉ số 1 và 2, không lấy 3 | `['binh', 'an']` |\n| vòng `for`: `an`, `binh`, `an`, `chi` | `an` gặp 2 lần, hai tên kia 1 lần | |\n| `print(D)` | dict giữ thứ tự key được thêm vào | `{'an': 2, 'binh': 1, 'chi': 1}` |\n| `print(sorted(set(L), reverse=True))` | `set` bỏ trùng, `sorted` trả về list giảm dần | `['chi', 'binh', 'an']` |\n| `t[1].append(4)` | list bên trong tuple thành `[2, 3, 4]` | |\n| `print(t, len(t))` | tuple vẫn có 2 phần tử | `(1, [2, 3, 4]) 2` |\n| `a, *b = L` | `a` lấy phần tử đầu, `b` là list phần còn lại | |\n| `print(a, b)` | in chuỗi riêng thì không có dấu nháy, chuỗi trong list thì có | `an ['binh', 'an', 'chi']` |\n⚠ Dễ sai: tưởng `t[1].append(4)` báo lỗi. Chỉ `t[1] = ...` mới báo `TypeError`.\nGhi nhớ: `L[1:3]` không lấy điểm cuối; `sorted` luôn trả về list; `*b` luôn là list."
+ },
+ {
+  "id": "tr_de2_c2",
+  "type": "trace",
+  "topic": "bien",
+  "day": 13,
+  "exam": "Đề số 2",
+  "difficulty": 2,
+  "title": "Đề 2, câu 2: truyền list vào hàm, alias, copy",
+  "source": "Tự soạn (đề số 2, theo cấu trúc slide ôn tập 12)",
+  "code": "def A(x, y):\n    x.append(len(y))\n    y = y + [0]\n    print(x, y)\n\ndef B(x, y):\n    A(x, y)\n    y.append(x[0])\n    x = [9]\n    print(x, y)\n\na = [1, 2]\nb = [5]\nc = a\nB(a, b)\nprint(a, b)\nprint(c is a, c)\nd = b[:]\nd[0] = 7\nprint(b, d)",
+  "expected": "[1, 2, 1] [5, 0]\n[9] [5, 1]\n[1, 2, 1] [5, 1]\nTrue [1, 2, 1]\n[5, 1] [7, 1]",
+  "set_lines": [],
+  "explanation": "Ý chính: `append` sửa chính list đang dùng chung nên bên ngoài cũng thấy. `y = y + [0]` và `x = [9]` chỉ cho tên trong hàm trỏ sang list mới, bên ngoài không đổi.\nTheo dõi từng lệnh:\n| Lệnh đang chạy | List của `a` | List của `b` | In ra |\n|---|---|---|---|\n| `a = [1, 2]`, `b = [5]`, `c = a` | `[1, 2]` | `[5]` | |\n| A: `x.append(len(y))` tức `append(1)` | `[1, 2, 1]` | `[5]` | |\n| A: `y = y + [0]` tạo list mới, chỉ `y` trong A thấy | `[1, 2, 1]` | `[5]` | |\n| A: `print(x, y)` | | | `[1, 2, 1] [5, 0]` |\n| B: `y.append(x[0])` tức `append(1)` vào list của `b` | `[1, 2, 1]` | `[5, 1]` | |\n| B: `x = [9]`, chỉ `x` trong B đổi | `[1, 2, 1]` | `[5, 1]` | |\n| B: `print(x, y)` | | | `[9] [5, 1]` |\n| `print(a, b)` | | | `[1, 2, 1] [5, 1]` |\n| `print(c is a, c)`: `c` là tên thứ hai của cùng list | | | `True [1, 2, 1]` |\n| `d = b[:]` là bản sao, `d[0] = 7` không đụng tới `b` | | `[5, 1]` | |\n| `print(b, d)` | | | `[5, 1] [7, 1]` |\n⚠ Dễ sai: tưởng `y = y + [0]` thêm số 0 vào list của `b`, nên viết `b` là `[5, 0, 1]`.\nGhi nhớ: sửa tại chỗ (`append`, `L[i] = ...`) thì bên ngoài thấy; gán lại tên (`x = ...`) thì không."
+ },
+ {
+  "id": "code_de2_c3",
+  "type": "code",
+  "topic": "hof",
+  "day": 13,
+  "exam": "Đề số 2",
+  "difficulty": 2,
+  "title": "Đề 2, câu 3: đơn hàng với map, filter, closure, decorator",
+  "source": "Tự soạn (đề số 2, theo cấu trúc slide ôn tập 12)",
+  "timeMinutes": 15,
+  "prompt": "Cho list đơn hàng, mỗi đơn là tuple (tên hàng, đơn giá, số lượng):\ndon = [(\"but\", 5, 10), (\"vo\", 12, 4), (\"thuoc\", 8, 7), (\"cap\", 150, 1)]\na) Dùng map + lambda tạo list thanh_tien.\nCông thức: thành tiền = đơn giá × số lượng.\nVí dụ kết quả: [50, 48, 56, 150].\nb) Dùng filter + lambda tạo list don_lon gồm các đơn có thành tiền lớn hơn 50.\nVí dụ kết quả: [(\"thuoc\", 8, 7), (\"cap\", 150, 1)].\nc) Viết hàm tao_giam_gia(phan_tram) trả về một hàm con. Hàm con nhận tien và trả về số tiền sau khi giảm.\nCông thức: tiền sau giảm = tiền × (100 - phần trăm) / 100.\nVí dụ: giam10 = tao_giam_gia(10); giam10(150) -> 135.0.\nd) Viết decorator kiem_tra_am: nếu số tiền truyền vào nhỏ hơn 0 thì raise ValueError(\"Tiền không hợp lệ\"), ngược lại gọi hàm gốc và trả về kết quả của nó. Gắn decorator này lên hàm tinh_vat(tien).\nCông thức: thuế VAT = tiền × 8 / 100.\nVí dụ: tinh_vat(50) -> 4.0; tinh_vat(-1) báo ValueError.",
+  "rubric": [
+   "Câu a: `map` + `lambda` nhân phần tử [1] với phần tử [2], bọc `list(...)`",
+   "Câu b: `filter` + `lambda` với điều kiện thành tiền > 50, giữ nguyên cả tuple",
+   "Câu c: có hàm con bên trong, hàm con dùng được `phan_tram`",
+   "Câu c: `return` hàm con không có ngoặc, công thức giảm giá đúng",
+   "Câu d: decorator nhận `func`, có `wrapper` kiểm tra tiền < 0 và `raise ValueError`",
+   "Câu d: `wrapper` trả về `func(tien)`, decorator trả về `wrapper`, gắn bằng `@kiem_tra_am`"
+  ],
+  "solution": "don = [(\"but\", 5, 10), (\"vo\", 12, 4), (\"thuoc\", 8, 7), (\"cap\", 150, 1)]\n\n# a)\nthanh_tien = list(map(lambda d: d[1] * d[2], don))\n\n# b)\ndon_lon = list(filter(lambda d: d[1] * d[2] > 50, don))\n\n# c) closure\ndef tao_giam_gia(phan_tram):\n    def giam(tien):\n        return tien * (100 - phan_tram) / 100\n    return giam\n\n# d) decorator\ndef kiem_tra_am(func):\n    def wrapper(tien):\n        if tien < 0:\n            raise ValueError(\"Tiền không hợp lệ\")\n        return func(tien)\n    return wrapper\n\n@kiem_tra_am\ndef tinh_vat(tien):\n    return tien * 8 / 100\n\ngiam10 = tao_giam_gia(10)\nprint(thanh_tien)\nprint(don_lon)\nprint(giam10(150))\nprint(tinh_vat(50))",
+  "test_code": "assert thanh_tien == [50, 48, 56, 150]\nassert don_lon == [(\"thuoc\", 8, 7), (\"cap\", 150, 1)]\nassert tao_giam_gia(10)(150) == 135.0 and tao_giam_gia(50)(150) == 75.0\nassert tinh_vat(50) == 4.0\ntry:\n    tinh_vat(-1)\n    assert False\nexcept ValueError:\n    pass",
+  "explanation": "Ý chính: `map` biến đổi từng phần tử, `filter` giữ lại phần tử thỏa điều kiện. Closure là hàm con nhớ biến của hàm ngoài. Decorator nhận một hàm và trả về hàm bọc quanh nó.\nCách làm:\nBước 1: mỗi đơn `d` là tuple, nên `d[1]` là đơn giá, `d[2]` là số lượng.\nBước 2: `map` và `filter` trả về iterator, phải bọc `list(...)`.\nBước 3: closure viết theo khuôn: hàm ngoài nhận `phan_tram`, hàm con nhận `tien`, cuối hàm ngoài `return giam`.\nBước 4: decorator viết theo khuôn: nhận `func`, viết `wrapper`, trong `wrapper` có `return func(tien)`, cuối cùng `return wrapper`.\nChạy thử với ví dụ:\n| Lệnh | Kết quả | Vì sao |\n|---|---|---|\n| `thanh_tien` | `[50, 48, 56, 150]` | 5×10, 12×4, 8×7, 150×1 |\n| `don_lon` | `[('thuoc', 8, 7), ('cap', 150, 1)]` | chỉ 56 và 150 lớn hơn 50; 50 không lớn hơn 50 |\n| `giam10(150)` | `135.0` | 150 × 90 / 100 |\n| `tinh_vat(50)` | `4.0` | 50 × 8 / 100 |\n| `tinh_vat(-1)` | báo `ValueError` | `wrapper` chặn trước khi gọi hàm gốc |\n⚠ Dễ sai: viết `return giam()` hoặc `return wrapper()`. Có ngoặc là gọi hàm ngay, không phải trả về hàm.\nGhi nhớ: closure và decorator đều kết thúc bằng `return tên_hàm_con`, không có ngoặc."
+ },
+ {
+  "id": "code_de2_c4",
+  "type": "code",
+  "topic": "oop",
+  "day": 13,
+  "exam": "Đề số 2",
+  "difficulty": 2,
+  "title": "Đề 2, câu 4: tài khoản và tài khoản tiết kiệm",
+  "source": "Tự soạn (đề số 2, theo cấu trúc slide ôn tập 12)",
+  "timeMinutes": 18,
+  "prompt": "a) Viết class TaiKhoan:\n- __init__(chu, so_du=0): lưu tên chủ tài khoản và số dư.\n- nap(tien): cộng tiền vào số dư.\n- rut(tien): nếu tien lớn hơn số dư thì raise ValueError(\"Không đủ tiền\"), ngược lại trừ vào số dư.\n- __str__ trả về chuỗi dạng \"chủ: số dư\".\n- Nạp chồng toán tử > (__gt__): tài khoản nào có số dư lớn hơn thì lớn hơn.\nVí dụ: a = TaiKhoan(\"An\", 500); a.nap(200); a.rut(100); print(a) in ra An: 600.\nb) Viết class TietKiem kế thừa TaiKhoan, có thêm thuộc tính lai_suat (đơn vị %/năm):\n- __init__(chu, so_du, lai_suat): gọi lại __init__ của lớp cha.\n- tien_lai(so_thang): trả về tiền lãi.\nCông thức: tiền lãi = số dư × lãi suất × số tháng / 1200.\n- __str__ dùng lại chuỗi của lớp cha rồi thêm lãi suất.\nVí dụ: b = TietKiem(\"Binh\", 1200, 5); b.tien_lai(6) -> 30.0; print(b) in ra Binh: 1200, lãi 5%/năm; b > a là True.",
+  "rubric": [
+   "`__init__` có `self`, gán `self.chu` và `self.so_du`, mặc định `so_du=0`",
+   "`nap` cộng, `rut` kiểm tra rồi mới trừ, thiếu tiền thì `raise ValueError`",
+   "`__str__` dùng `return`, không `print`",
+   "`__gt__` nhận `other` và trả về kết quả so sánh hai số dư",
+   "`class TietKiem(TaiKhoan)` và gọi `super().__init__(chu, so_du)`",
+   "`tien_lai` đúng công thức đề cho",
+   "`__str__` của lớp con gọi `super().__str__()` rồi nối thêm lãi suất"
+  ],
+  "solution": "class TaiKhoan:\n    def __init__(self, chu, so_du=0):\n        self.chu = chu\n        self.so_du = so_du\n\n    def nap(self, tien):\n        self.so_du += tien\n\n    def rut(self, tien):\n        if tien > self.so_du:\n            raise ValueError(\"Không đủ tiền\")\n        self.so_du -= tien\n\n    def __str__(self):\n        return f\"{self.chu}: {self.so_du}\"\n\n    def __gt__(self, other):\n        return self.so_du > other.so_du\n\nclass TietKiem(TaiKhoan):\n    def __init__(self, chu, so_du, lai_suat):\n        super().__init__(chu, so_du)\n        self.lai_suat = lai_suat\n\n    def tien_lai(self, so_thang):\n        return self.so_du * self.lai_suat * so_thang / 1200\n\n    def __str__(self):\n        return super().__str__() + f\", lãi {self.lai_suat}%/năm\"\n\na = TaiKhoan(\"An\", 500)\na.nap(200)\na.rut(100)\nb = TietKiem(\"Binh\", 1200, 5)\nprint(a)\nprint(b)\nprint(b.tien_lai(6), b > a)",
+  "test_code": "a = TaiKhoan(\"An\", 500)\na.nap(200)\na.rut(100)\nassert str(a) == \"An: 600\" and TaiKhoan(\"X\").so_du == 0\ntry:\n    a.rut(601)\n    assert False\nexcept ValueError:\n    pass\nb = TietKiem(\"Binh\", 1200, 5)\nassert isinstance(b, TaiKhoan) and b.tien_lai(6) == 30.0\nassert str(b) == \"Binh: 1200, lãi 5%/năm\"\nassert b > a and not (a > b)",
+  "explanation": "Ý chính: lớp cha giữ phần chung (chủ, số dư, nạp, rút). Lớp con gọi `super()` để dùng lại phần đó rồi chỉ viết thêm phần riêng.\nCách làm:\nBước 1: `__init__` gán `self.chu`, `self.so_du`. Viết `so_du=0` để không truyền thì mặc định là 0.\nBước 2: `rut` kiểm tra `tien > self.so_du` trước, sai thì `raise`, đúng mới trừ.\nBước 3: `a > b` thực chất là `a.__gt__(b)`, nên hàm nhận `self` và `other`, trả về `self.so_du > other.so_du`.\nBước 4: lớp con gọi `super().__init__(chu, so_du)` rồi mới gán `self.lai_suat`.\nBước 5: `__str__` của lớp con lấy `super().__str__()` rồi nối thêm phần lãi suất.\nChạy thử với ví dụ:\n| Lệnh | Kết quả | Vì sao |\n|---|---|---|\n| `a.nap(200)`, `a.rut(100)` | `a.so_du` là `600` | 500 + 200 - 100 |\n| `print(a)` | in `An: 600` | `print` tự gọi `__str__` |\n| `b.tien_lai(6)` | `30.0` | 1200 × 5 × 6 / 1200 |\n| `print(b)` | in `Binh: 1200, lãi 5%/năm` | chuỗi của lớp cha, nối thêm lãi suất |\n| `b > a` | `True` | 1200 lớn hơn 600 |\n⚠ Dễ sai: quên `super().__init__(...)`, khi đó `b.so_du` báo `AttributeError`. Dùng `print` trong `__str__` thay cho `return` thì báo `TypeError`.\nGhi nhớ: lớp con có `__init__` riêng thì dòng đầu tiên là `super().__init__(...)`."
+ },
+ {
+  "id": "code_de2_c5",
+  "type": "code",
+  "topic": "dict_string",
+  "day": 13,
+  "exam": "Đề số 2",
+  "difficulty": 2,
+  "title": "Đề 2, câu 5: bảng điểm sinh viên",
+  "source": "Tự soạn (đề số 2, theo cấu trúc slide ôn tập 12)",
+  "timeMinutes": 15,
+  "prompt": "Cho list L, mỗi chuỗi có dạng \"<mã SV>,<tên>,<điểm quá trình>,<điểm thi>\" (hai điểm là số thực, tên không trùng nhau):\nL = [\"SV01,An,8,7\", \"SV02,Binh,6,9\", \"SV03,Chi,9,9.5\", \"SV04,Dung,5,3\"]\na) Viết hàm tao_dict(L) trả về dict: key là tên, value là điểm tổng kết, làm tròn 1 chữ số thập phân.\nCông thức: điểm tổng kết = điểm quá trình × 0.4 + điểm thi × 0.6.\nVí dụ: tao_dict(L) -> {'An': 7.4, 'Binh': 7.8, 'Chi': 9.3, 'Dung': 3.8}.\nb) Viết hàm cao_nhat(D) trả về tên sinh viên có điểm tổng kết cao nhất.\nVí dụ: cao_nhat(D) -> 'Chi'.\nc) Viết hàm xep_loai(D) trả về dict: key là loại, value là list tên thuộc loại đó.\nQuy định: từ 8.5 trở lên là 'Giỏi'; từ 5 đến dưới 8.5 là 'Đạt'; dưới 5 là 'Rớt'.\nVí dụ: xep_loai(D) -> {'Giỏi': ['Chi'], 'Đạt': ['An', 'Binh'], 'Rớt': ['Dung']} (thứ tự các key không quan trọng).",
+  "rubric": [
+   "Câu a: `split(',')` rồi lấy đúng tên và hai cột điểm",
+   "Câu a: ép điểm về `float`, tính đúng công thức, `round(..., 1)`",
+   "Câu a: gán vào dict và `return` dict",
+   "Câu b: tìm theo value, trả về tên (key) chứ không phải điểm",
+   "Câu c: `if / elif / else` đúng ba mức 8.5 và 5",
+   "Câu c: thêm tên vào đúng list của từng loại rồi `return` dict"
+  ],
+  "solution": "L = [\"SV01,An,8,7\", \"SV02,Binh,6,9\", \"SV03,Chi,9,9.5\", \"SV04,Dung,5,3\"]\n\n# a)\ndef tao_dict(L):\n    D = {}\n    for s in L:\n        ma, ten, qt, thi = s.split(',')\n        D[ten] = round(float(qt) * 0.4 + float(thi) * 0.6, 1)\n    return D\n\n# b)\ndef cao_nhat(D):\n    return max(D, key=D.get)\n\n# c)\ndef xep_loai(D):\n    kq = {'Giỏi': [], 'Đạt': [], 'Rớt': []}\n    for ten, diem in D.items():\n        if diem >= 8.5:\n            kq['Giỏi'].append(ten)\n        elif diem >= 5:\n            kq['Đạt'].append(ten)\n        else:\n            kq['Rớt'].append(ten)\n    return kq\n\nD = tao_dict(L)\nprint(D)\nprint(cao_nhat(D))\nprint(xep_loai(D))",
+  "test_code": "D = tao_dict([\"SV01,An,8,7\", \"SV02,Binh,6,9\", \"SV03,Chi,9,9.5\", \"SV04,Dung,5,3\"])\nassert D == {'An': 7.4, 'Binh': 7.8, 'Chi': 9.3, 'Dung': 3.8}\nassert cao_nhat(D) == 'Chi'\nassert xep_loai(D) == {'Giỏi': ['Chi'], 'Đạt': ['An', 'Binh'], 'Rớt': ['Dung']}\nr = xep_loai({'x': 8.5, 'y': 5})\nassert r['Giỏi'] == ['x'] and r['Đạt'] == ['y']",
+  "explanation": "Ý chính: cùng khuôn với bài kẹo: `split` từng chuỗi, ép kiểu, đưa vào dict, rồi xử lý trên dict.\nCách làm:\nBước 1: `ma, ten, qt, thi = s.split(',')` tách 4 phần. Cả 4 đều là chuỗi nên phải `float(...)` hai cột điểm.\nBước 2: tính theo công thức rồi `round(..., 1)`, gán `D[ten] = ...`.\nBước 3: `max(D, key=D.get)` duyệt các key và so theo value, nên trả về tên. Viết bằng vòng lặp như bài kẹo cũng được.\nBước 4: tạo sẵn dict có 3 list rỗng, duyệt `D.items()`, xét từ mức cao xuống rồi `append` tên.\nChạy thử với ví dụ:\n| Sinh viên | Tính | Tổng kết | Loại |\n|---|---|---|---|\n| `An` | 8×0.4 + 7×0.6 | `7.4` | Đạt |\n| `Binh` | 6×0.4 + 9×0.6 | `7.8` | Đạt |\n| `Chi` | 9×0.4 + 9.5×0.6 | `9.3` | Giỏi |\n| `Dung` | 5×0.4 + 3×0.6 | `3.8` | Rớt |\n⚠ Dễ sai: quên `float(...)`: `'8' * 0.4` báo `TypeError`. Viết `max(D)` thì so theo tên, ra `'Dung'`.\nGhi nhớ: `max(D, key=D.get)` trả về key có value lớn nhất."
+ },
+ {
+  "id": "code_de2_c6",
+  "type": "code",
+  "topic": "pandas",
+  "day": 13,
+  "exam": "Đề số 2",
+  "difficulty": 2,
+  "title": "Đề 2, câu 6: doanh thu cửa hàng với pandas",
+  "source": "Tự soạn (đề số 2, theo cấu trúc slide ôn tập 12)",
+  "timeMinutes": 15,
+  "prompt": "Cho DataFrame sau (cột so_luong bị thiếu một giá trị):\nimport numpy as np\nimport pandas as pd\ndf = pd.DataFrame({\n    \"chi_nhanh\": [\"Q1\", \"Q3\", \"Q1\", \"Q5\", \"Q3\", \"Q5\"],\n    \"mon\": [\"trà\", \"cà phê\", \"bánh\", \"kem\", \"nước ép\", \"pizza\"],\n    \"gia\": [30, 45, 30, 25, 45, 60],\n    \"so_luong\": [10, 8, np.nan, 20, 6, 6]\n})\na) Gán so_thieu là số giá trị thiếu của cột so_luong, rồi điền giá trị thiếu bằng trung bình của cột đó (trung bình tính trên các giá trị không thiếu).\nVí dụ kết quả: so_thieu là 1; giá trị được điền là (10 + 8 + 20 + 6 + 6) / 5 = 10.0.\nb) Thêm cột doanh_thu.\nCông thức: doanh thu = giá × số lượng.\nVí dụ kết quả: cột doanh_thu là 300, 360, 300, 500, 270, 360.\nc) Gán ban_chay là các hàng có doanh_thu lớn hơn 300, sắp xếp doanh_thu giảm dần.\nVí dụ kết quả: hàng đầu tiên là kem (500), sau đó là cà phê và pizza (cùng 360).\nd) Gán tong_cn là tổng doanh_thu theo từng chi nhánh.\nVí dụ kết quả: Q1 600, Q3 630, Q5 860.\ne) Gán mon_top là tên món có doanh_thu lớn nhất.\nVí dụ kết quả: 'kem'.",
+  "rubric": [
+   "Câu a: đếm thiếu bằng `isna().sum()`",
+   "Câu a: `fillna(...)` với `mean()` và gán lại vào cột",
+   "Câu b: tạo cột mới bằng phép nhân hai cột, không cần vòng lặp",
+   "Câu c: lọc bằng `df[df[\"doanh_thu\"] > 300]` rồi `sort_values(..., ascending=False)`",
+   "Câu d: `groupby(\"chi_nhanh\")[\"doanh_thu\"].sum()`",
+   "Câu e: `idxmax()` rồi `df.loc[nhãn, \"mon\"]`"
+  ],
+  "solution": "import numpy as np\nimport pandas as pd\ndf = pd.DataFrame({\n    \"chi_nhanh\": [\"Q1\", \"Q3\", \"Q1\", \"Q5\", \"Q3\", \"Q5\"],\n    \"mon\": [\"trà\", \"cà phê\", \"bánh\", \"kem\", \"nước ép\", \"pizza\"],\n    \"gia\": [30, 45, 30, 25, 45, 60],\n    \"so_luong\": [10, 8, np.nan, 20, 6, 6]\n})\n\n# a)\nso_thieu = df[\"so_luong\"].isna().sum()\ndf[\"so_luong\"] = df[\"so_luong\"].fillna(df[\"so_luong\"].mean())\n\n# b)\ndf[\"doanh_thu\"] = df[\"gia\"] * df[\"so_luong\"]\n\n# c)\nban_chay = df[df[\"doanh_thu\"] > 300].sort_values(\"doanh_thu\", ascending=False)\n\n# d)\ntong_cn = df.groupby(\"chi_nhanh\")[\"doanh_thu\"].sum()\n\n# e)\nmon_top = df.loc[df[\"doanh_thu\"].idxmax(), \"mon\"]\n\nprint(so_thieu, mon_top)\nprint(ban_chay)\nprint(tong_cn)",
+  "test_code": "assert so_thieu == 1 and df[\"so_luong\"].tolist() == [10, 8, 10, 20, 6, 6]\nassert df[\"doanh_thu\"].tolist() == [300, 360, 300, 500, 270, 360]\nassert ban_chay[\"doanh_thu\"].tolist() == [500, 360, 360] and ban_chay[\"mon\"].iloc[0] == \"kem\"\nassert tong_cn.to_dict() == {\"Q1\": 600, \"Q3\": 630, \"Q5\": 860}\nassert mon_top == \"kem\"",
+  "explanation": "Ý chính: đúng trình tự xử lý dữ liệu cơ bản: đếm và điền giá trị thiếu, tạo cột mới, lọc và sắp xếp, gom nhóm, tìm lớn nhất.\nCách làm:\nBước 1: `isna()` cho cột True/False, `.sum()` đếm số True. `mean()` tự bỏ qua NaN nên ra đúng 10.0.\nBước 2: `fillna(...)` trả về cột mới, phải gán lại `df[\"so_luong\"] = ...`.\nBước 3: nhân hai cột, pandas tự nhân theo từng hàng.\nBước 4: lọc bằng điều kiện trong ngoặc vuông, rồi `sort_values(\"doanh_thu\", ascending=False)`.\nBước 5: `groupby(\"chi_nhanh\")[\"doanh_thu\"].sum()` gom các hàng cùng chi nhánh rồi cộng.\nBước 6: `idxmax()` trả về nhãn hàng, dùng nhãn đó trong `df.loc[nhãn, \"mon\"]` để lấy tên.\nChạy thử với ví dụ:\n| Biểu thức | Kết quả | Vì sao |\n|---|---|---|\n| `so_thieu` | `1` | chỉ hàng bánh bị thiếu |\n| `df[\"doanh_thu\"]` | 300, 360, 300, 500, 270, 360 | giá nhân số lượng từng hàng |\n| `tong_cn` | Q1 600, Q3 630, Q5 860 | 300 + 300, 360 + 270, 500 + 360 |\n| `df[\"doanh_thu\"].idxmax()` | `3` | hàng nhãn 3 là kem |\n⚠ Dễ sai: viết `df[\"so_luong\"].fillna(...)` mà không gán lại thì `df` không đổi. Dùng `max()` thay cho `idxmax()` thì ra 500, không phải tên món.\nGhi nhớ: `max()` cho giá trị, `idxmax()` cho nhãn; có nhãn rồi thì `df.loc[nhãn, \"cột\"]`."
+ }
+]

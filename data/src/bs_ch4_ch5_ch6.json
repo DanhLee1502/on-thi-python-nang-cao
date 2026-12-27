@@ -285,7 +285,7 @@
   "title": "Bài 1: tạo mảng, arange so với linspace",
   "source": "Bài tập chương 6 – Bài 1",
   "timeMinutes": 8,
-  "prompt": "Viết hàm tao_mang() trả về tuple 4 mảng:\na) a: mảng 0..19 reshape thành 4x5 (dùng np.arange).\nb) z: ma trận 3x4 toàn 0.\nc) n: ma trận 3x4 toàn np.nan.\nd) ls: np.linspace(0, 1, 11).\nSau hàm, trong comment giải thích khác biệt: np.arange(0, 1, 0.1) có bao nhiêu phần tử, np.linspace(0, 1, 11) có bao nhiêu phần tử và bao gồm điểm cuối không.",
+  "prompt": "Viết hàm tao_mang() trả về tuple 4 mảng:\na) a: mảng 0..19 reshape thành 4x5 (dùng np.arange).\nb) z: ma trận 3x4 toàn 0.\nc) n: ma trận 3x4 toàn np.nan.\nd) ls: np.linspace(0, 1, 11).\nSau hàm, trong comment giải thích khác biệt: np.arange(0, 1, 0.1) có bao nhiêu phần tử, np.linspace(0, 1, 11) có bao nhiêu phần tử và bao gồm điểm cuối không.\nVí dụ kết quả: a có hàng đầu [0 1 2 3 4], hàng cuối [15 16 17 18 19]; ls là [0. 0.1 0.2 ... 0.9 1.].",
   "solution": "import numpy as np\n\ndef tao_mang():\n    a = np.arange(20).reshape(4, 5)\n    z = np.zeros((3, 4))\n    n = np.full((3, 4), np.nan)\n    ls = np.linspace(0, 1, 11)\n    return a, z, n, ls\n\n# arange(start, stop, step): cho BƯỚC, không lấy stop -> np.arange(0, 1, 0.1) có 10 phần tử (0 .. 0.9)\n# linspace(start, stop, num): cho SỐ ĐIỂM, lấy cả stop -> np.linspace(0, 1, 11) có 11 phần tử (0 .. 1.0)",
   "rubric": [
    "`np.arange(20).reshape(4, 5)`",

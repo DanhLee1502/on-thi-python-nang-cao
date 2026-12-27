@@ -47,6 +47,37 @@ window.Grader = (function () {
     return { correct: correct && e.length > 0, lines: lines };
   }
 
+  // Bỏ khác biệt về trình bày: hoa/thường, dấu nháy, dấu phẩy, dấu cách. "[1 2]" ~ "[1, 2]", nhưng "[12]" thì khác
+  function plain(line) {
+    return line.toLowerCase().replace(/['"]/g, "").replace(/[\s,]+/g, " ").replace(/([\[({:]) | (?=[\])}:])/g, "$1").trim();
+  }
+
+  // Chấm nới tay cho thi thử: thiếu/thừa một dòng không làm các dòng sau bị sai theo; dòng chỉ sai trình bày được nửa điểm.
+  // → { ratio: 0..1 theo số dòng của đáp án, correct, lines: [{ got, exp, ok, half }] }
+  function gradeSoft(expected, actual, setLines) {
+    var e = normLines(expected), a = normLines(actual), strict = gradeTrace(expected, actual, setLines);
+    var pt = function (i, j) {
+      if (gradeTrace(e[i], a[j], (setLines || []).indexOf(i) >= 0 ? [0] : []).correct || e[i] === a[j]) return 1;
+      return plain(e[i]) === plain(a[j]) ? 0.5 : 0;
+    };
+    // best[i][j]: điểm cao nhất khi ghép e[i..] với a[j..], giữ đúng thứ tự
+    var best = [], i, j;
+    for (i = e.length; i >= 0; i--) {
+      best[i] = [];
+      for (j = a.length; j >= 0; j--) {
+        best[i][j] = i === e.length || j === a.length ? 0 : Math.max(best[i + 1][j], best[i][j + 1], best[i + 1][j + 1] + pt(i, j));
+      }
+    }
+    var lines = [];
+    for (i = 0, j = 0; i < e.length || j < a.length;) {
+      var both = i < e.length && j < a.length, p = both ? pt(i, j) : 0;
+      if (both && best[i][j] === best[i + 1][j + 1] + p) { lines.push({ exp: e[i++], got: a[j++], ok: p === 1, half: p === 0.5 }); }
+      else if (j >= a.length || (i < e.length && best[i][j] === best[i + 1][j])) lines.push({ exp: e[i++], got: null, ok: false });
+      else lines.push({ exp: null, got: a[j++], ok: false });
+    }
+    return { ratio: e.length ? best[0][0] / e.length : 0, correct: strict.correct, lines: lines };
+  }
+
   // Giữ một dấu cách giữa hai từ ("returnself" là sai cú pháp), bỏ các dấu cách còn lại
   function normFill(s) {
     return String(s || "").replace(/\s+/g, " ").trim().replace(/ ?([^\p{L}\p{N}_ ]) ?/gu, "$1")
@@ -63,7 +94,7 @@ window.Grader = (function () {
     return a !== "" && (accept || []).some(function (x) { return normFill(x) === a; });
   }
 
-  return { normLines: normLines, normSetLine: normSetLine, gradeTrace: gradeTrace, gradeFill: gradeFill };
+  return { normLines: normLines, normSetLine: normSetLine, gradeTrace: gradeTrace, gradeSoft: gradeSoft, gradeFill: gradeFill };
 })();
 
 // Tự kiểm tra nhanh các quy tắc chấm (chỉ log ra console khi sai)
@@ -82,6 +113,10 @@ window.Grader = (function () {
   console.assert(G.gradeTrace("{1, 2} [3, 4]", "{2,1} [3,4]", [0]).correct, "grader: set_lines thiếu dấu cách");
   [["a, b", "a,b"], ["Tổng: 5", "Tổng:5"], ["[1, 2, 3]", "[1 2 3]"], ["[1, 2]", "[12]"], ["['a, b']", "['a,b']"]].forEach(function (p) {
     console.assert(!G.gradeTrace(p[0], p[1], []).correct, "grader: phải sai " + p[1]);
+  });
+  // [đáp án, bài làm, tỷ lệ điểm mong đợi] khi chấm nới tay
+  [["1\n2\n3\n4", "1\n3\n4", 0.75], ["1\n2", "9\n1\n2", 1], ["['a', 'b']", "[a, b]", 0.5], ["[1, 2]", "[12]", 0], ["True\n5", "true\n5", 0.75], ["1\n2", "", 0], ["1\n2", "2\n1", 0.5], ["{1, 2}", "{2, 1}", 1]].forEach(function (p) {
+    console.assert(G.gradeSoft(p[0], p[1], p[0][0] === "{" ? [0] : []).ratio === p[2], "grader: nới tay " + p[1]);
   });
   [["nonlocal count", " nonlocal   count "], ["lambda w: len(w)", "lambda a : len( a )"], ['return f"{self.name}"', "return f'{self.name}'"], ["return (self)", "return(self)"]].forEach(function (p) {
     console.assert(G.gradeFill([p[0]], p[1]), "grader: fill " + p[1]);

@@ -130,7 +130,7 @@ def build_lessons(questions):
         lessons.append({
             "day": day, "title": title, "topics": topics, "estMinutes": est,
             "keys": keys, "theoryHtml": "\n".join(section_html(k, secs[k]) for k in keys),
-            "questionIds": [q["id"] for q in questions if q["day"] == day],
+            "questionIds": [q["id"] for q in questions if q["day"] == day and "exam" not in q],
         })
     ref = [
         ("15 bẫy hay gặp", md_to_html(secs["10"].split("\n", 1)[1])),
@@ -167,7 +167,8 @@ def build_questions():
     missing = (CORE_CODE | NOT_CORE) - {q["id"] for q in qs}
     assert not missing, f"id trong CORE_CODE/NOT_CORE không có trong data/src: {missing}"
     for q in qs:
-        q["core"] = q["id"] in CORE_CODE or (q["type"] in ("trace", "fill") and q["id"] not in NOT_CORE)
+        # Câu của đề soạn sẵn (có trường exam) không vào ngân hàng: không lộ trước trong danh sách, không bị rút vào đề ngẫu nhiên
+        q["core"] = "exam" not in q and (q["id"] in CORE_CODE or (q["type"] in ("trace", "fill") and q["id"] not in NOT_CORE))
     js = ("// File sinh tự động bởi tools/build_data.py từ data/src/*.json – sửa ở data/src rồi build lại\n"
           "window.QUESTIONS = " + json.dumps(qs, ensure_ascii=False, indent=1) + ";\n")
     open(os.path.join(ROOT, "data", "questions.js"), "w", encoding="utf-8").write(js)

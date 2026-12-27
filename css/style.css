@@ -219,6 +219,8 @@ label.muted.small, .split .muted.small { display: block; margin-bottom: 6px; fon
 .result .line > div + div { border-left: 1px solid var(--border); }
 .result .line.ok { background: var(--ok-bg); }
 .result .line.bad { background: var(--bad-bg); }
+.result .line.half { background: var(--warn-bg); }
+.line.half > div:first-child::before { content: "½ "; color: var(--warn); font-weight: 700; }
 .result .head { font: 600 13px/1.5 var(--sans); background: var(--panel-2); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .line.ok > div:first-child::before { content: "✓ "; color: var(--ok); font-weight: 700; }
 .line.bad > div:first-child::before { content: "✗ "; color: var(--bad); font-weight: 700; }
@@ -274,6 +276,8 @@ label.muted.small, .split .muted.small { display: block; margin-bottom: 6px; fon
 .timer.danger { background: var(--bad-bg); color: var(--bad); }
 .rubric label { display: flex; gap: 12px; align-items: flex-start; padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; transition: background var(--ease); }
 .rubric label:hover { background: var(--soft); }
+.rubric.bands b { display: inline-block; min-width: 5.5em; }
+.rubric label:has(input[type="radio"]:checked) { background: var(--soft); }
 .rubric input { flex: none; margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
 .runout { font: 14px/1.6 var(--mono); white-space: pre-wrap; background: var(--code-bg); border: 1px solid var(--border); border-left: 3px solid var(--ok);
   border-radius: var(--radius-sm); padding: 12px 14px; max-height: 300px; overflow: auto; }

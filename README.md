@@ -33,7 +33,8 @@ js/editor.js          editor: số dòng, Tab, giữ thụt lề, tắt gợi ý
 js/highlight.js       tô màu Python
 js/pyodide-runner.js  chạy thử (tùy chọn)
 data/src/*.json       NGUỒN câu hỏi ← sửa ở đây: trace.json, code.json, mcq_fill.json (đợt 1);
-                      bs_ch1_ch2.json, bs_ch3.json, bs_ch4_ch5_ch6.json, bs_ch8.json (đợt 2)
+                      bs_ch1_ch2.json, bs_ch3.json, bs_ch4_ch5_ch6.json, bs_ch8.json (đợt 2);
+                      de_2.json (đề thi thử soạn sẵn)
 data/questions.js     sinh tự động từ data/src  (đừng sửa tay)
 data/lessons.js       sinh tự động từ ../TONG_HOP_ON_THI.md  (đừng sửa tay)
 tools/build_data.py   sinh questions.js và lessons.js
@@ -90,13 +91,17 @@ tools/verify_questions.py  chạy thật mọi câu và so với đáp án
 
 ## Thi thử
 
-Mỗi lần thi rút ngẫu nhiên 6 câu: 2 câu tracing (2 điểm/câu), cùng 1 HOF, 1 OOP, 1 dict/string và 1 NumPy/Pandas (1,5 điểm/câu), tổng thang 10. Câu NumPy/Pandas có thể là viết code hoặc tracing, đều 1,5 điểm. Thời gian 90 phút, hết giờ thì tự nộp.
+Mỗi đề 6 câu: 2 câu tracing (2 điểm/câu), cùng 1 HOF, 1 OOP, 1 dict/string và 1 NumPy/Pandas (1,5 điểm/câu), tổng thang 10. Thời gian 90 phút, hết giờ thì tự nộp. Có hai loại đề:
+- **Đề ngẫu nhiên**: rút trong **bộ Trọng tâm**. Tracing gồm 1 câu kiểu dữ liệu/dict/string và 1 câu quản lý biến (đúng slide ôn tập 12), chỉ lấy câu in ra từ 3 dòng. Câu code ưu tiên **bài của thầy**, không lấy bài dài hơn 25 phút; mỗi đề **tối đa 1 câu khó** (`difficulty: 3`).
+- **Đề soạn sẵn**: các câu có trường `"exam": "<tên đề>"` trong `data/src` (hiện có `de_2.json`, tên "Đề số 2"), xếp theo thứ tự trong file. Các câu này không thuộc ngân hàng: không hiện trong danh sách, không vào đề ngẫu nhiên. Thêm đề mới thì thêm một file như vậy, đủ 6 câu theo thứ tự trên, `day` để 13.
 
-Cách chấm điểm:
-- Câu tracing tính điểm theo tỷ lệ số dòng đúng, làm tròn tới 0,25.
-- Câu code tự chấm bằng rubric.
+Đề phải tự đủ dữ kiện: cho sẵn công thức và ví dụ kết quả, như slide 16 của thầy.
 
-Lịch sử các lần thi hiện ở Dashboard. Đề chỉ rút trong **bộ Trọng tâm**. Câu HOF, OOP và NumPy/Pandas được ưu tiên rút từ **bài của thầy**; mỗi đề có **tối đa 1 câu khó** (`difficulty: 3`).
+Cách chấm điểm (`Grader.gradeSoft` và `BANDS` trong `js/app.js`):
+- Câu tracing: ghép dòng theo thứ tự nên thiếu hoặc thừa một dòng không làm sai các dòng sau; dòng chỉ sai trình bày (dấu nháy, dấu phẩy, hoa/thường) được nửa điểm của dòng; tổng làm tròn lên 0,25. Trang luyện từng câu vẫn chấm chặt như cũ.
+- Câu code: tick các ý làm được, web gợi ý một trong 5 mức 1,5 – 1,25 – 1 – 0,5 – 0; bấm chọn mức khác được.
+
+Lịch sử các lần thi hiện ở Dashboard và trang Thi thử, có nút **Làm lại** đúng đề đó.
 
 ## Bộ Trọng tâm
 

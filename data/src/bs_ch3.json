@@ -74,7 +74,7 @@
   "title": "Phân tích chuỗi PM2.5 (6 ý)",
   "source": "Slide chương 3 – Thực hành 2.1",
   "timeMinutes": 12,
-  "prompt": "Cho pm25 = [12.5, 18.2, 35.1, 28.4, 41.8, 20.6, 30.2].\nViết hàm analyze_pm25(pm25) trả về dict gồm:\n- \"count\", \"total\", \"min\", \"max\", \"mean\" (trung bình);\n- \"even_pos\": list các phần tử ở vị trí chẵn (0, 2, 4, ...) bằng slicing;\n- \"reversed\": list đảo ngược bằng slicing;\n- \"desc\": list sắp xếp giảm dần mà KHÔNG sửa list gốc;\n- \"has_over_40\": True nếu có giá trị > 40 (dùng any);\n- \"all_non_negative\": True nếu mọi giá trị >= 0 (dùng all).",
+  "prompt": "Cho pm25 = [12.5, 18.2, 35.1, 28.4, 41.8, 20.6, 30.2].\nViết hàm analyze_pm25(pm25) trả về dict gồm:\n- \"count\", \"total\", \"min\", \"max\", \"mean\" (trung bình);\n- \"even_pos\": list các phần tử ở vị trí chẵn (0, 2, 4, ...) bằng slicing;\n- \"reversed\": list đảo ngược bằng slicing;\n- \"desc\": list sắp xếp giảm dần mà KHÔNG sửa list gốc;\n- \"has_over_40\": True nếu có giá trị > 40 (dùng any);\n- \"all_non_negative\": True nếu mọi giá trị >= 0 (dùng all).\nCông thức: mean = total / count.\nVí dụ kết quả: count 7, total ≈ 186.8, min 12.5, max 41.8, mean ≈ 26.69, even_pos là [12.5, 35.1, 41.8, 30.2], desc là [41.8, 35.1, 30.2, 28.4, 20.6, 18.2, 12.5], has_over_40 là True, all_non_negative là True.",
   "solution": "def analyze_pm25(pm25):\n    return {\n        \"count\": len(pm25),\n        \"total\": sum(pm25),\n        \"min\": min(pm25),\n        \"max\": max(pm25),\n        \"mean\": sum(pm25) / len(pm25),\n        \"even_pos\": pm25[::2],\n        \"reversed\": pm25[::-1],\n        \"desc\": sorted(pm25, reverse=True),\n        \"has_over_40\": any(v > 40 for v in pm25),\n        \"all_non_negative\": all(v >= 0 for v in pm25),\n    }",
   "rubric": [
    "Dùng len/sum/min/max cho 4 ý đầu, mean = sum / len",
@@ -97,7 +97,7 @@
   "title": "Kết hợp 3 list bằng zip",
   "source": "Slide chương 3 – Thực hành 2.2",
   "timeMinutes": 10,
-  "prompt": "Cho station_ids = [\"A01\",\"A02\",\"A03\",\"A04\"], station_names = [\"Tan Son Hoa\",\"Thu Duc\",\"Bien Hoa\",\"Nha Be\"], pm25_values = [32.5, 18.2, 41.8, 25.0].\nViết hàm combine_stations(ids, names, pm25) để:\n- dùng zip duyệt cả ba list cùng lúc và in mỗi trạm dạng: `A01 - Tan Son Hoa: 32.5 µg/m³`;\n- tạo list tuple (id, name, pm25) tên `records`;\n- tạo dict id -> pm25 tên `pm_by_id`;\n- dùng `enumerate(ids, start=1)` tạo list `numbered` gồm các tuple (số thứ tự, id).\nTrả về tuple (records, pm_by_id, numbered).",
+  "prompt": "Cho station_ids = [\"A01\",\"A02\",\"A03\",\"A04\"], station_names = [\"Tan Son Hoa\",\"Thu Duc\",\"Bien Hoa\",\"Nha Be\"], pm25_values = [32.5, 18.2, 41.8, 25.0].\nViết hàm combine_stations(ids, names, pm25) để:\n- dùng zip duyệt cả ba list cùng lúc và in mỗi trạm dạng: `A01 - Tan Son Hoa: 32.5 µg/m³`;\n- tạo list tuple (id, name, pm25) tên `records`;\n- tạo dict id -> pm25 tên `pm_by_id`;\n- dùng `enumerate(ids, start=1)` tạo list `numbered` gồm các tuple (số thứ tự, id).\nTrả về tuple (records, pm_by_id, numbered).\nVí dụ kết quả: records[0] là ('A01', 'Tan Son Hoa', 32.5); pm_by_id là {'A01': 32.5, 'A02': 18.2, 'A03': 41.8, 'A04': 25.0}; numbered là [(1, 'A01'), (2, 'A02'), (3, 'A03'), (4, 'A04')].",
   "solution": "def combine_stations(ids, names, pm25):\n    for i, n, p in zip(ids, names, pm25):\n        print(f\"{i} - {n}: {p} µg/m³\")\n    records = list(zip(ids, names, pm25))\n    pm_by_id = dict(zip(ids, pm25))\n    numbered = list(enumerate(ids, start=1))\n    return records, pm_by_id, numbered",
   "rubric": [
    "`for i, n, p in zip(ids, names, pm25)` để duyệt song song 3 list",
@@ -194,7 +194,7 @@
   "title": "Pipeline generator valid_pm25 / high_pm25",
   "source": "Slide chương 3 – Thực hành 4.3",
   "timeMinutes": 15,
-  "prompt": "Cho raw_pm25 = [12.5, -999, None, 18.2, 35.1, -1, 41.8, 20.6, 30.2].\nViết:\n- generator valid_pm25(values): chỉ sinh giá trị là số (int hoặc float) và không âm;\n- generator high_pm25(values, threshold): chỉ sinh giá trị lớn hơn threshold;\n- hàm analyze_high(raw, threshold=25): nối 2 generator thành pipeline, duyệt MỘT lần bằng for để tính count, total, rồi trả về tuple (count, total, mean). Không chuyển cả generator thành list; nếu count = 0 thì mean = None.",
+  "prompt": "Cho raw_pm25 = [12.5, -999, None, 18.2, 35.1, -1, 41.8, 20.6, 30.2].\nViết:\n- generator valid_pm25(values): chỉ sinh giá trị là số (int hoặc float) và không âm;\n- generator high_pm25(values, threshold): chỉ sinh giá trị lớn hơn threshold;\n- hàm analyze_high(raw, threshold=25): nối 2 generator thành pipeline, duyệt MỘT lần bằng for để tính count, total, rồi trả về tuple (count, total, mean). Không chuyển cả generator thành list; nếu count = 0 thì mean = None.\nCông thức: mean = total / count.\nVí dụ: list(valid_pm25(raw_pm25)) là [12.5, 18.2, 35.1, 41.8, 20.6, 30.2]; analyze_high(raw_pm25) có count = 3, total ≈ 107.1, mean ≈ 35.7.",
   "solution": "def valid_pm25(values):\n    for v in values:\n        if isinstance(v, (int, float)) and v >= 0:\n            yield v\n\ndef high_pm25(values, threshold):\n    for v in values:\n        if v > threshold:\n            yield v\n\ndef analyze_high(raw, threshold=25):\n    count = 0\n    total = 0\n    for v in high_pm25(valid_pm25(raw), threshold):\n        count += 1\n        total += v\n    mean = total / count if count > 0 else None\n    return count, total, mean",
   "rubric": [
    "valid_pm25 kiểm tra `isinstance(v, (int, float))` TRƯỚC `v >= 0` (None không so sánh được)",
@@ -330,7 +330,7 @@
   "title": "any / all với dữ liệu hỏng",
   "source": "Bài tập chương 3 – Bài 5",
   "timeMinutes": 12,
-  "prompt": "Cho raw_pm25 = [12.5, 18.2, -999, None, 25.4, 40.1, \"NA\"].\nViết hàm check_raw(raw) dùng any/all với generator expression, trả về tuple 3 bool:\n- có ít nhất một giá trị âm không (chỉ xét phần tử là số);\n- có ít nhất một giá trị không phải số không;\n- toàn bộ có phải số hợp lệ và không âm không.\nGiải thích ngắn khác biệt giữa any và all trong phần comment.",
+  "prompt": "Cho raw_pm25 = [12.5, 18.2, -999, None, 25.4, 40.1, \"NA\"].\nViết hàm check_raw(raw) dùng any/all với generator expression, trả về tuple 3 bool:\n- có ít nhất một giá trị âm không (chỉ xét phần tử là số);\n- có ít nhất một giá trị không phải số không;\n- toàn bộ có phải số hợp lệ và không âm không.\nGiải thích ngắn khác biệt giữa any và all trong phần comment.\nVí dụ: check_raw(raw_pm25) -> (True, True, False); check_raw([1, 2.5, 3]) -> (False, False, True).",
   "solution": "def check_raw(raw):\n    # any: có ÍT NHẤT MỘT phần tử đúng; all: TẤT CẢ phần tử đều đúng\n    is_num = lambda v: isinstance(v, (int, float))\n    has_negative = any(is_num(v) and v < 0 for v in raw)\n    has_non_number = any(not is_num(v) for v in raw)\n    all_valid = all(is_num(v) and v >= 0 for v in raw)\n    return has_negative, has_non_number, all_valid",
   "rubric": [
    "`any(...)` cho ý có giá trị âm, kèm kiểm tra là số TRƯỚC khi so sánh `< 0`",
