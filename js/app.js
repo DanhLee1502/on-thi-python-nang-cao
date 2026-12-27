@@ -370,9 +370,10 @@
   // Kết quả chấm tự động một câu viết code (r từ PyRunner.grade)
   function gradeHtml(q, r) {
     const code = (s) => `<code>${E(s)}</code>`, note = (s) => E(s).replace(/`([^`]+)`/g, "<code>$1</code>"), ok = r.checks.filter((c) => c[1]).length;
-    return `<div class="auto">${r.checks.length ? `<p><b>Đúng ${ok}/${r.checks.length} phép kiểm.</b></p><ul class="checks">${r.checks.map(([t, pass, info]) =>
-      `<li class="${pass ? "ok" : "bad"}">${pass ? "✓" : "✗"} ${code(t)}${info ? `<div class="small">${note(info)}</div>` : ""}</li>`).join("")}</ul>` : ""}
+    return `<div class="auto">${r.checks.length ? `<p><b>Đúng ${ok}/${r.checks.length} phép kiểm.</b></p>` : ""}
       ${r.notes.map((n) => `<p class="small">• ${note(n)}</p>`).join("")}
+      ${r.checks.length ? `<ul class="checks">${r.checks.map(([t, pass, info]) =>
+      `<li class="${pass ? "ok" : "bad"}">${pass ? "✓" : "✗"} ${code(t)}${info ? `<div class="small">${note(info)}</div>` : ""}</li>`).join("")}</ul>` : ""}
       ${r.missing.length ? `<p class="small">Lời giải mẫu có dùng, bài làm chưa thấy: ${r.missing.slice(0, 10).map(code).join(", ")}</p>` : ""}
       ${r.checks.length ? `<details class="small"><summary>Xem code kiểm tra</summary><pre translate="no"><code>${hl(q.test_code)}</code></pre></details>` : ""}</div>`;
   }

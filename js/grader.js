@@ -32,6 +32,11 @@ window.Grader = (function () {
     return out;
   }
 
+  // Đáp án chỉ ghi tên lỗi thì viết thêm nội dung lỗi vẫn đúng: "KeyError: 1" = "KeyError"
+  function errName(exp, got) {
+    return /^\w+(Error|Exception)$/.test(exp) && got.indexOf(exp + ":") === 0 ? exp : got;
+  }
+
   // → { correct, lines: [{ got, exp, ok }] } — so từng dòng theo vị trí
   function gradeTrace(expected, actual, setLines) {
     var e = normLines(expected), a = normLines(actual), sl = setLines || [];
@@ -40,7 +45,7 @@ window.Grader = (function () {
       var exp = i < e.length ? e[i] : null, got = i < a.length ? a[i] : null, ok;
       if (exp === null || got === null) ok = false;
       else if (sl.indexOf(i) >= 0) ok = looseSpace(normSetLine(exp)) === looseSpace(normSetLine(got));
-      else ok = looseSpace(exp) === looseSpace(got);
+      else ok = looseSpace(exp) === looseSpace(errName(exp, got));
       if (!ok) correct = false;
       lines.push({ exp: exp, got: got, ok: ok });
     }
@@ -110,6 +115,7 @@ window.Grader = (function () {
     var r = G.gradeTrace(p[0], p[1], []);
     console.assert(r.correct && r.lines[0].exp === p[0] && r.lines[0].got === p[1], "grader: dấu cách trong ngoặc " + p[1]);
   });
+  console.assert(G.gradeTrace("KeyError", "KeyError: 1", []).correct && !G.gradeTrace("KeyError", "IndexError: 1", []).correct, "grader: tên lỗi");
   console.assert(G.gradeTrace("{1, 2} [3, 4]", "{2,1} [3,4]", [0]).correct, "grader: set_lines thiếu dấu cách");
   [["a, b", "a,b"], ["Tổng: 5", "Tổng:5"], ["[1, 2, 3]", "[1 2 3]"], ["[1, 2]", "[12]"], ["['a, b']", "['a,b']"]].forEach(function (p) {
     console.assert(!G.gradeTrace(p[0], p[1], []).correct, "grader: phải sai " + p[1]);

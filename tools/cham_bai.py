@@ -5,9 +5,9 @@
 Cách chấm: chạy bài làm, rồi chạy từng phép kiểm trong test_code một cách độc lập (sai phép này không kéo theo phép kia).
     điểm = tỷ lệ phép kiểm đúng + 0,6 × phần còn thiếu × độ giống cách làm mẫu (theo từ khóa, hàm, phương thức đã dùng)
 Bài viết tay hay sai lỗi vặt nên chấm nới: thiếu dấu ":" thì tự thêm, quên import thì vẫn chạy, một hàm sai cú pháp
-chỉ mất hàm đó, đề đã cho sẵn dữ liệu thì không cần chép lại.
+chỉ mất hàm đó, đề đã cho sẵn dữ liệu thì không cần chép lại. Gõ nhầm tên (iamg thay cho imag) thì chấm lại với tên đúng, tối đa 0,9.
 """
-import ast, builtins, contextlib, io, keyword, re, sys, time
+import ast, builtins, contextlib, difflib, io, keyword, re, sys, time
 
 FILE = "bai_lam.py"
 STEP, MAX_TIMEOUTS = 4, 3  # giây cho mỗi lệnh; quá 3 lần quá giờ thì thôi chạy tiếp
@@ -42,6 +42,22 @@ def _parse(src):
         return ast.parse(src).body
     except (SyntaxError, ValueError):
         return None
+
+
+def _sai(src):
+    """Chỗ sai cú pháp đầu tiên, nói bằng tiếng Việt."""
+    try:
+        ast.parse(src)
+    except SyntaxError as e:
+        lines = src.split("\n")
+        ln = lines[min(e.lineno or 1, len(lines)) - 1].strip()[:80]
+        why = next((vi for en, vi in (("never closed", "thiếu dấu đóng ngoặc"), ("unmatched", "thừa dấu đóng ngoặc"), ("does not match opening", "đóng ngoặc sai loại"),
+                                      ("expected an indented block", "phải thụt vào trong so với dòng trên"), ("indent", "thụt lề lệch"),
+                                      ("unterminated", "thiếu dấu nháy đóng"), ("expected ':'", "thiếu dấu hai chấm")) if en in e.msg), e.msg)
+        return f": lỗi đầu tiên ở dòng `{ln}`, {why}"
+    except ValueError:
+        pass
+    return ""
 
 
 OPENER = re.compile(r"^\s*(def|class|if|elif|else|for|while|try|except|finally|with)\b")
@@ -93,7 +109,7 @@ def doc_bai(src):
                 if got:
                     notes.append(f"Có phương thức sai cú pháp trong `{name}`, chỉ bỏ phương thức đó.")
         if got is None:
-            notes.append(f"Sai cú pháp, không chạy được phần `{name}`.")
+            notes.append(f"Sai cú pháp, không chạy được phần `{name}`{_sai(b)}.")
         body += got or []
     return body, notes
 
@@ -171,7 +187,7 @@ def _test(q, stmts, given, imports):
     def khong_nhap(*a):
         raise EOFError("bài chấm tự động không có input()")
     env = {"__name__": "__main__", "input": khong_nhap}
-    late, run_err, out = 0, [], []
+    late, run_err, out, hong = 0, [], [], {}  # hong: tên → lệnh chuẩn bị bị lỗi, nên tên đó không có
     with contextlib.redirect_stdout(io.StringIO()):
         for s in imports + given + stmts:
             if late >= MAX_TIMEOUTS:
@@ -184,18 +200,24 @@ def _test(q, stmts, given, imports):
         for is_check, s in _checks(ast.parse(q["test_code"])):
             e = QuaGio() if late >= MAX_TIMEOUTS else _run(s, env)
             late += isinstance(e, QuaGio)
+            goc = hong.get(getattr(e, "name", None)) if isinstance(e, NameError) else None
             if not is_check:
+                if e is not None:
+                    dong = ast.unparse(s).split("\n")[0][:80]
+                    if not goc and not any(r.endswith(_loi(e)) for r in run_err):  # cùng một lỗi thì báo một lần
+                        run_err.append(f"Khi chấm, dòng `{dong}` báo lỗi: {_loi(e)}")
+                    hong.update({n.id: goc or dong for n in ast.walk(s) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)})
                 continue
             info = ""
             if e is not None:
-                info = _loi(e) if not isinstance(e, AssertionError) else ""
+                info = f"chưa kiểm được vì dòng `{goc}` bị lỗi" if goc else _loi(e) if not isinstance(e, AssertionError) else ""
                 t = s.test if isinstance(s, ast.Assert) else None
                 if isinstance(t, ast.Compare) and len(t.ops) == 1:
                     if isinstance(e, AssertionError):
                         box = {}
                         env["__luu"] = box
                         get = ast.parse("__luu['v'] = 0").body[0]
-                        get.value = t.left
+                        get.value = t.comparators[0] if isinstance(t.left, ast.Constant) else t.left  # 'lớn' in buf.getvalue()
                         if _run(get, env) is None:
                             v = box["v"]
                             info = "bài làm ra " + _show(v) + (", có thể quên `return`" if v is None else "")
@@ -207,7 +229,26 @@ def _test(q, stmts, given, imports):
     return out, run_err
 
 
-def cham(code, q):
+def _go_nham(code, q, need):
+    """Tên viết gần giống một tên bắt buộc: {"iamg": "imag"}. Tên có thật (iloc, sort...) là chọn sai chứ không phải gõ nhầm."""
+    that = set(keyword.kwlist) | set(dir(builtins))
+    for t in (str, list, dict, set, tuple, int, float):
+        that |= set(dir(t))
+    np, pd = sys.modules.get("numpy"), sys.modules.get("pandas")
+    for t in ([np, np.ndarray] if np else []) + ([pd, pd.DataFrame, pd.Series] if pd else []):
+        that |= set(dir(t))
+    mau = _tokens(q["solution"])
+    dich = sorted(mau & (need | _tokens(q["test_code"])))
+    out = {}
+    for w in _tokens(code) - mau - that:
+        # đủ chữ mà đảo chỗ (reserve ~ reverse), hoặc sai vài chữ
+        gan = [d for d in dich if sorted(d) == sorted(w)] or difflib.get_close_matches(w, dich, 1, 0.75) if len(w) > 3 else []
+        if gan:
+            out[w] = gan[0]
+    return out
+
+
+def cham(code, q, sua=True):
     """→ {ratio: 0..1, checks: [[nhãn, đúng?, chi tiết]], notes: [...], missing: [...]}"""
     tree = ast.parse(q["solution"])
     given = _given(q, tree)
@@ -234,6 +275,13 @@ def cham(code, q):
     quen = sorted(n for n in names & have if not re.search(rf"\bimport\b[^\n]*\b{n}\b", code))
     if quen:
         notes.append("Quên import: " + ", ".join(quen) + " (không trừ điểm).")
+    nham = _go_nham(code, q, need) if sua and passed < 1 else {}
+    if nham:
+        r = cham(re.sub(r"[^\W\d]\w*", lambda m: nham.get(m.group(), m.group()), code), q, False)
+        if r["passed"] > passed:
+            notes.insert(0, "Có vẻ gõ nhầm tên: " + ", ".join(f"`{a}` → `{b}`" for a, b in sorted(nham.items()))
+                         + f". Sửa lại thì đúng {sum(c[1] for c in r['checks'])}/{len(checks)} phép kiểm, nên chỉ trừ nhẹ.")
+            ratio = max(ratio, min(0.9, r["ratio"]))
     return {"ratio": round(ratio, 3), "passed": round(passed, 3), "checks": checks, "notes": notes + run_err[:5],
             "missing": sorted(need - have) if passed < 1 else []}
 
@@ -270,6 +318,10 @@ if __name__ == "__main__":
         ("chép kết quả", "code_ch2s_temps", "f_list = [82.4, 87.8, 95.0, 84.2, 98.6, 91.4]\nnong = [35, 37, 33]\ngiam_dan = [37, 35, 33, 31, 29, 28]", 0.4, 0.5),
         ("viết cách khác", "code_dem_tan_suat", "def dem_tan_suat(s):\n    ds = s.lower().split()\n    return {w: ds.count(w) for w in ds}\n", 1, 1),
         ("return ngoài hàm", "code_keo_loc", by["code_keo_loc"]["solution"] + "\nreturn res", 1, 1),
+        ("gõ nhầm tên thuộc tính", "code_oop_complex", by["code_oop_complex"]["solution"].replace("imag=0", "iamg=0"), 0.9, 0.9),
+        ("gõ nhầm reverse", "code_keo_sapxep", by["code_keo_sapxep"]["solution"].replace("reverse", "reserve"), 0.9, 0.9),
+        ("dùng nhầm hàm có thật không phải gõ nhầm", "code_keo_sapxep", by["code_keo_sapxep"]["solution"].replace("float(", "round("), 0.3, 0.69),
+        ("sai cú pháp vẫn chỉ ra dòng", "code_keo_sapxep", by["code_keo_sapxep"]["solution"].replace("[1])", "[1]"), 0.4, 0.69),
         ("không phải code", "code_oop_phanso", "em chưa kịp làm (((", 0, 0.1),
         ("lạc đề", "code_oop_phanso", "x = 5\nprint(x)", 0, 0.1),
     ]:
