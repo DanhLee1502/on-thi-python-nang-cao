@@ -1,8 +1,9 @@
 """Gộp mọi kiến thức (bản tóm tắt) và bài viết code trọng tâm thành 1 file Word + 1 file PDF, đặt ở thư mục Ôn thi cuối kỳ.
 
-    python -X utf8 tools/build_word.py      (cần Microsoft Word để cập nhật mục lục và xuất PDF)
+    python -X utf8 tools/build_word.py          bản đầy đủ (cần Microsoft Word để cập nhật mục lục và xuất PDF)
+    python -X utf8 tools/build_word.py nhanh    bản ôn nhanh, từ data/src/on_nhanh.md
 """
-import glob, itertools, os, re
+import glob, itertools, os, re, sys
 import build_data as b
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
@@ -321,15 +322,32 @@ def build():
     print(f"{len(short)} mục tóm tắt, 15 bẫy, {done} bài code")
 
 
-def export():
+def build_quick(out):
+    d = setup()
+    h1 = d.styles["Heading 1"].paragraph_format  # bản ngắn: các phần nối tiếp nhau, không sang trang mới
+    h1.page_break_before, h1.space_before = False, Pt(16)
+    d.styles["Heading 1"].font.size = Pt(16)
+    d.styles["Heading 2"].font.size, d.styles["Heading 2"].paragraph_format.space_before = Pt(12.5), Pt(10)
+    d.core_properties.title = "Python nâng cao: ôn nhanh trước giờ thi"
+    d.add_paragraph("Python nâng cao: ôn nhanh trước giờ thi", style="Title")
+    p = d.add_paragraph()
+    text(p, "Trong code, phần sau ")
+    code_span(p, "# →")
+    text(p, " là kết quả in ra. Che phần đó, tự đoán, rồi mới so.")
+    markdown(d, open(os.path.join(b.ROOT, "data", "src", "on_nhanh.md"), encoding="utf-8").read())
+    d.save(out + ".docx")
+
+
+def export(out):
     import win32com.client
     w = win32com.client.DispatchEx("Word.Application")  # phiên Word riêng, không đụng cửa sổ Word đang mở
     try:
         w.Visible, w.DisplayAlerts = False, 0
-        doc = w.Documents.Open(OUT + ".docx")
-        doc.TablesOfContents(1).Update()
+        doc = w.Documents.Open(out + ".docx")
+        if doc.TablesOfContents.Count:
+            doc.TablesOfContents(1).Update()
         doc.Save()
-        doc.ExportAsFixedFormat(OUT + ".pdf", 17, CreateBookmarks=1)
+        doc.ExportAsFixedFormat(out + ".pdf", 17, CreateBookmarks=1)
         print("số trang:", doc.ComputeStatistics(2))
         doc.Close(False)
     finally:
@@ -337,5 +355,10 @@ def export():
 
 
 if __name__ == "__main__":
-    build()
-    export()
+    if sys.argv[1:] == ["nhanh"]:
+        out = os.path.join(os.path.dirname(OUT), "ON_NHANH_PYTHON")
+        build_quick(out)
+        export(out)
+    else:
+        build()
+        export(OUT)
