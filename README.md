@@ -1,6 +1,6 @@
 # Web ôn thi cuối kỳ – Lập trình Python nâng cao
 
-Web chạy hoàn toàn trên máy, không cần server, không cần mạng.
+Web chạy hoàn toàn trên máy, không cần server. Chỉ cần mạng khi chạy thử hoặc chấm câu viết code.
 
 ## Cách mở
 
@@ -9,7 +9,7 @@ Double-click `index.html`, trang sẽ mở trong Chrome, Edge hoặc Firefox.
 - Tiến trình được lưu trong trình duyệt bằng localStorage, key `pyexam_progress_v1`. Đóng rồi mở lại vẫn còn. Mở web ở hai tab cùng lúc thì tab nào bị tab kia lưu đè sẽ ngừng lưu và hiện dải nhắc tải lại.
   Phải mở bằng **cùng một trình duyệt** thì mới thấy tiến trình cũ.
 - Muốn chuyển sang máy hoặc trình duyệt khác: vào **Cài đặt → Xuất JSON**, sang chỗ mới thì **Nhập JSON**.
-- Nút **▶ Chạy thử** ở bài viết code tải Pyodide từ CDN nên cần mạng. Không có mạng thì nút tự ẩn, mọi chức năng khác vẫn chạy.
+- Nút **▶ Chạy thử** và phần **chấm bài viết code** tải Pyodide từ CDN nên cần mạng. Không có mạng thì nút Chạy thử tự ẩn, chấm bài thì báo lỗi và cho chấm lại; bài làm vẫn được giữ.
 
 Phím tắt: `Ctrl+Enter` để nộp hoặc chấm, `Esc` để đóng hộp thoại. Trong editor, `Tab` chèn 4 dấu cách, `Enter` giữ nguyên thụt lề của dòng trên.
 
@@ -31,13 +31,14 @@ js/storage.js         localStorage, xuất/nhập JSON, reset
 js/grader.js          chấm tracing (chuẩn hóa, set_lines) và điền khuyết
 js/editor.js          editor: số dòng, Tab, giữ thụt lề, tắt gợi ý
 js/highlight.js       tô màu Python
-js/pyodide-runner.js  chạy thử (tùy chọn)
+js/pyodide-runner.js  chạy thử và gọi bộ chấm
 data/src/*.json       NGUỒN câu hỏi ← sửa ở đây: trace.json, code.json, mcq_fill.json (đợt 1);
                       bs_ch1_ch2.json, bs_ch3.json, bs_ch4_ch5_ch6.json, bs_ch8.json (đợt 2);
                       de_2.json (đề thi thử soạn sẵn)
 data/questions.js     sinh tự động từ data/src  (đừng sửa tay)
 data/lessons.js       sinh tự động từ ../TONG_HOP_ON_THI.md  (đừng sửa tay)
 tools/build_data.py   sinh questions.js và lessons.js
+tools/cham_bai.py     bộ chấm tự động câu viết code (build nhúng vào data/cham_bai.js)
 tools/verify_questions.py  chạy thật mọi câu và so với đáp án
 ```
 
@@ -99,7 +100,8 @@ Mỗi đề 6 câu: 2 câu tracing (2 điểm/câu), cùng 1 HOF, 1 OOP, 1 dict/
 
 Cách chấm điểm (`Grader.gradeSoft` và `BANDS` trong `js/app.js`):
 - Câu tracing: ghép dòng theo thứ tự nên thiếu hoặc thừa một dòng không làm sai các dòng sau; dòng chỉ sai trình bày (dấu nháy, dấu phẩy, hoa/thường) được nửa điểm của dòng; tổng làm tròn lên 0,25. Trang luyện từng câu vẫn chấm chặt như cũ.
-- Câu code: tick các ý làm được, web gợi ý một trong 5 mức 1,5 – 1,25 – 1 – 0,5 – 0; bấm chọn mức khác được.
+- Câu code (cả ở trang luyện từng câu): chấm tự động bằng `tools/cham_bai.py`, người dùng không tick gì. Bộ chấm chạy từng `assert` trong `test_code` độc lập, cộng thêm điểm cách làm khi chạy sai, rồi xếp vào 5 mức 1,5 – 1,25 – 1 – 0,5 – 0. `rubric` chỉ để đọc.
+- Sau khi sửa bộ chấm hoặc `test_code`: build rồi chạy `python tools/cham_bai.py` (lời giải mẫu phải 100%, bài trống 0%).
 
 Lịch sử các lần thi hiện ở Dashboard và trang Thi thử, có nút **Làm lại** đúng đề đó.
 

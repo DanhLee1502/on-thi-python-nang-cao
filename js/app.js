@@ -367,26 +367,35 @@
     inp.focus();
   }
 
-  function rubricHtml(q, checked, name) {
-    return `<div class="rubric">${q.rubric.map((r, i) => `<label><input type="checkbox" data-r="${i}" name="${name}" ${checked.includes(i) ? "checked" : ""}><span>${promptHtml(r)}</span></label>`).join("")}</div>`;
+  // Kết quả chấm tự động một câu viết code (r từ PyRunner.grade)
+  function gradeHtml(q, r) {
+    const code = (s) => `<code>${E(s)}</code>`, note = (s) => E(s).replace(/`([^`]+)`/g, "<code>$1</code>"), ok = r.checks.filter((c) => c[1]).length;
+    return `<div class="auto">${r.checks.length ? `<p><b>Đúng ${ok}/${r.checks.length} phép kiểm.</b></p><ul class="checks">${r.checks.map(([t, pass, info]) =>
+      `<li class="${pass ? "ok" : "bad"}">${pass ? "✓" : "✗"} ${code(t)}${info ? `<div class="small">${note(info)}</div>` : ""}</li>`).join("")}</ul>` : ""}
+      ${r.notes.map((n) => `<p class="small">• ${note(n)}</p>`).join("")}
+      ${r.missing.length ? `<p class="small">Lời giải mẫu có dùng, bài làm chưa thấy: ${r.missing.slice(0, 10).map(code).join(", ")}</p>` : ""}
+      ${r.checks.length ? `<details class="small"><summary>Xem code kiểm tra</summary><pre translate="no"><code>${hl(q.test_code)}</code></pre></details>` : ""}</div>`;
   }
-  const readRubric = (root) => [...root.querySelectorAll('.rubric input[type="checkbox"]')].filter((x) => x.checked).map((x) => +x.dataset.r);
+  const rubricHtml = (q) => `<h3>Ý cần có</h3><ul>${q.rubric.map((r) => `<li>${promptHtml(r)}</li>`).join("")}</ul>`;
+  const GRADING = `<p class="muted small">Đang chấm… (lần đầu phải tải Python khoảng 10–30 giây, cần mạng)</p>`;
+  // Chấm một bài; bài trống thì khỏi cần tải Python. Chờ một nhịp để trang kịp vẽ dòng "Đang chấm"
+  const autoGrade = (code, q) => code.trim() ? new Promise((r) => setTimeout(r, 30)).then(() => PyRunner.grade(code, q))
+    : Promise.resolve({ ratio: 0, passed: 0, checks: [], notes: ["Bỏ trống."], missing: [] });
 
   function renderCode(box, q, a) {
     a = a || {};
-    let spent = a.timeSpentSec || 0, revealed = false, saveT = null;
+    let spent = a.timeSpentSec || 0, saveT = null;
     box.innerHTML = `
       <div class="prompt">${promptHtml(q.prompt)}</div>
       <div class="row" style="margin:12px 0"><span class="timer" id="timer"></span><span class="muted small">Gợi ý: ${q.timeMinutes} phút khi viết tay</span>
         <span class="spacer"></span><span class="muted small" id="saved"></span>
         <button class="btn ghost" id="runBtn" ${!navigator.onLine || PyRunner.failed ? "hidden" : ""}>▶ Chạy thử</button>
-        <button class="btn" id="revealBtn">Xem lời giải (Ctrl+Enter)</button></div>
+        <button class="btn ghost" id="revealBtn">Xem lời giải</button>
+        <button class="btn" id="gradeBtn">Chấm bài (Ctrl+Enter)</button></div>
+      <div id="gradeRes" aria-live="polite"></div>
       <div id="codeArea"><div id="edCell"></div><div id="solCell" class="hidden"><div class="muted small">Lời giải mẫu</div><pre translate="no"><code>${hl(q.solution)}</code></pre></div></div>
-      <div id="solExpl" class="hidden">${q.explanation ? expl(q.explanation) : ""}</div>
-      <div id="runOut"></div>
-      <div id="grade" class="card hidden" style="margin-top:14px"><h2 style="margin-top:0">Tự chấm theo rubric</h2>
-        ${rubricHtml(q, a.rubricChecked || [], "rb")}
-        <div class="row" style="margin-top:8px"><button class="btn" id="gradeBtn">Chấm điểm</button><span id="gradeRes" aria-live="polite"></span></div></div>`;
+      <div id="solExpl" class="hidden">${rubricHtml(q)}${q.explanation ? expl(q.explanation) : ""}</div>
+      <div id="runOut"></div>`;
     const ed = Editor.create(a.code || "", {
       onChange: () => {
         document.getElementById("saved").textContent = "…";
@@ -411,24 +420,32 @@
     cleanups.push(() => { clearInterval(iv); clearTimeout(saveT); persist(); });
 
     const reveal = () => {
-      revealed = true;
       document.getElementById("codeArea").className = "split";
       document.getElementById("solCell").classList.remove("hidden");
       document.getElementById("solExpl").classList.remove("hidden");
-      document.getElementById("grade").classList.remove("hidden");
       document.getElementById("revealBtn").classList.add("hidden");
       persist();
     };
+    const gradeBtn = document.getElementById("gradeBtn"), res = document.getElementById("gradeRes");
     const grade = () => {
-      const checked = readRubric(box), score = Math.round((checked.length / q.rubric.length) * 100) / 100;
-      const cur = S().answers[q.id] || {};
-      recordAnswer(q.id, { code: ed.value, timeSpentSec: spent, rubricChecked: checked, score, passed: score >= 0.8, attempts: (cur.attempts || 0) + 1 });
-      document.getElementById("gradeRes").innerHTML = `<b class="${score >= 0.8 ? "st-ok" : "st-bad"}">${checked.length}/${q.rubric.length} mục = ${Math.round(score * 100)}% → ${score >= 0.8 ? "Đạt" : "Chưa đạt (cần ≥ 80%)"}</b>`;
-      renderNav("q", q.id);
+      if (gradeBtn.disabled) return;
+      const code = ed.value;
+      if (!code.trim()) { reveal(); return; } // chưa viết gì: chỉ mở lời giải, không ghi là làm sai
+      gradeBtn.disabled = true;
+      res.innerHTML = GRADING;
+      autoGrade(code, q).then((r) => {
+        const cur = S().answers[q.id] || {}, passed = r.ratio >= 0.8;
+        recordAnswer(q.id, { code, timeSpentSec: spent, score: r.ratio, passed, attempts: (cur.attempts || 0) + 1 });
+        if (!res.isConnected) return; // đã sang trang khác trong lúc chấm
+        res.innerHTML = `<div class="card" style="margin-bottom:14px"><b class="${passed ? "st-ok" : "st-bad"}">${Math.round(r.ratio * 100)}% → ${passed ? "Đạt" : "Chưa đạt (cần ≥ 80%)"}</b>${gradeHtml(q, r)}</div>`;
+        reveal();
+        renderNav("q", q.id);
+      }).catch((e) => { res.innerHTML = `<p class="st-bad small">Chưa chấm được: ${E(e.message)} Kiểm tra mạng rồi bấm Chấm bài lần nữa.</p>`; })
+        .finally(() => { gradeBtn.disabled = false; });
     };
     document.getElementById("revealBtn").onclick = reveal;
-    document.getElementById("gradeBtn").onclick = grade;
-    onSubmit = () => (revealed ? grade() : reveal());
+    gradeBtn.onclick = grade;
+    onSubmit = grade;
     if (a.score != null) reveal();
 
     const runBtn = document.getElementById("runBtn");
@@ -480,20 +497,20 @@
   const round2 = (x) => Math.round(x * 100) / 100;
   const vn = (x) => String(x).replace(".", ",");
   const RANDOM = "Đề ngẫu nhiên";
-  // Mức chấm một câu viết code 1,5 điểm: [điểm, tên mức, khi nào chọn]
+  // Mức điểm một câu viết code 1,5 điểm: [điểm, tên mức, tỷ lệ thấp nhất của bộ chấm tools/cham_bai.py]
   const BANDS = [
-    [1.5, "Đủ ý", "chạy đúng, hoặc chỉ sai lỗi vặt: thiếu dấu hai chấm, quên import, gõ nhầm tên biến"],
-    [1.25, "Gần đủ", "đúng cách làm, thiếu hoặc sai 1–2 chi tiết"],
-    [1, "Đúng khung", "đúng khoảng một nửa số ý, phần còn lại sai hoặc chưa viết"],
-    [0.5, "Có ý đúng", "viết được vài dòng đúng: khung hàm, vòng lặp, công thức"],
-    [0, "Chưa có", "bỏ trống hoặc lạc đề"]
+    [1.5, "Đủ ý", 1],
+    [1.25, "Gần đủ", 0.8],
+    [1, "Đúng khung", 0.4],
+    [0.5, "Có ý đúng", 0.1],
+    [0, "Chưa có", 0]
   ];
-  const suggestBand = (n, total) => (n === total ? 0 : n / total >= 0.7 ? 1 : n / total >= 0.4 ? 2 : n ? 3 : 4);
+  const bandOf = (ratio) => BANDS.findIndex((b) => ratio >= b[2]);
 
   // Bắt đầu một đề; đang có đề làm dở thì hỏi trước khi bỏ
   function startExam(ids, name) {
     const go = () => {
-      S().currentExam = { phase: "running", startedAt: Date.now(), ids, name, answers: {}, rubric: {}, band: {} };
+      S().currentExam = { phase: "running", startedAt: Date.now(), ids, name, answers: {}, auto: {} };
       Store.save();
       if (location.hash !== "#/exam") location.hash = "#/exam"; else { route(); window.scrollTo(0, 0); }
     };
@@ -520,7 +537,7 @@
         <li>Mỗi đề 6 câu: <b>2 câu tracing</b> (2 điểm/câu), <b>1 HOF, 1 OOP, 1 dict/string, 1 NumPy/Pandas</b> (1,5 điểm/câu), thang 10.</li>
         <li>Đề cho sẵn công thức và ví dụ kết quả. Đề nào cũng <b>làm lại được</b>, bấm “Làm lại” ở bảng lịch sử bên dưới.</li>
         <li>Đồng hồ đếm ngược 90:00, hết giờ tự nộp. Trong lúc thi <b>không xem được lời giải</b>.</li>
-        <li>Tracing chấm tự động theo số dòng đúng, sai trình bày vẫn được nửa điểm của dòng. Câu viết code chấm theo <b>5 mức</b>: 1,5 – 1,25 – 1 – 0,5 – 0.</li>
+        <li>Tracing chấm tự động theo số dòng đúng, sai trình bày vẫn được nửa điểm của dòng. Câu viết code được web <b>chạy thử và tự chấm</b> theo 5 mức: 1,5 – 1,25 – 1 – 0,5 – 0; lỗi vặt như thiếu dấu hai chấm, quên import không bị trừ. Lúc chấm cần có mạng.</li>
         <li>Nên làm như thi thật: viết ra giấy trước rồi gõ lại, không chạy thử.</li></ul>
         <div class="row"><button class="btn" id="startBtn">Đề ngẫu nhiên</button>${Object.keys(FIXED).map((n) => `<button class="btn" data-fixed="${E(n)}">${E(n)} (mới, soạn sẵn)</button>`).join("")}</div></div>
       <h2>Lịch sử thi</h2>${historyTable(S().exams.slice().reverse())}`;
@@ -581,55 +598,72 @@
   }
 
   function examGrading(ex) {
-    ex.band ||= {}; // đề đang chấm dở từ bản web cũ chưa có trường này
-    app.innerHTML = `<h1>Chấm bài thi thử</h1><p class="muted">Câu tracing đã chấm tự động. Với câu viết code, so bài làm với lời giải mẫu, tick các ý làm được thì web gợi ý một mức điểm. Thấy chưa hợp lý thì bấm chọn mức khác. Cách viết khác lời giải mà vẫn ra đúng kết quả thì tính là đúng. Đây là thang tự chấm để ôn, thầy có thể chấm khác.</p>
+    ex.auto ||= {}; // đề đang chấm dở từ bản web cũ chưa có trường này
+    app.innerHTML = `<h1>Chấm bài thi thử</h1><p class="muted">Web tự chấm cả đề. Câu viết code được chạy với các phép kiểm: đúng càng nhiều thì mức càng cao, chạy sai mà đúng cách làm vẫn có điểm. Đây là thang để ôn, thầy có thể chấm khác.</p>
+      <div id="exStatus" aria-live="polite"></div>
       ${ex.ids.map((id, i) => `<div class="exam-q" id="eg${i}"></div>`).join("")}
-      <div class="card row"><b>Tổng điểm: <span id="total"></span>/10</b><span class="spacer"></span><button class="btn" id="finish">Hoàn tất & lưu điểm</button></div>`;
-    const pts = {};
-    const total = () => { document.getElementById("total").textContent = vn(round2(Object.values(pts).reduce((s, x) => s + x, 0))); };
+      <div class="card row"><b>Tổng điểm: <span id="total"></span></b><span class="spacer"></span><button class="btn" id="finish" disabled>Lưu điểm</button></div>`;
+    const pts = {}, statusEl = document.getElementById("exStatus");
+    const showCode = (id, i) => {
+      const r = ex.auto[id], k = bandOf(r.ratio);
+      pts[id] = BANDS[k][0];
+      document.getElementById("p" + i).textContent = `${BANDS[k][1]}: ${vn(pts[id])}/1,5`;
+      document.getElementById("a" + i).innerHTML = gradeHtml(QBY[id], r);
+    };
+    const total = () => {
+      const all = ex.ids.every((id) => pts[id] != null);
+      document.getElementById("total").textContent = all ? vn(round2(Object.values(pts).reduce((s, x) => s + x, 0))) + "/10" : "đang chấm…";
+      document.getElementById("finish").disabled = !all;
+    };
     ex.ids.forEach((id, i) => {
       const q = QBY[id], el = document.getElementById("eg" + i), ans = ex.answers[id] || "";
       if (q.type === "trace") {
         const t = traceScore(q, ans, maxPts(i));
         pts[id] = t.pts;
-        el.innerHTML = `<div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="spacer"></span><b>${vn(t.pts)}/${maxPts(i)}</b></div>
+        el.innerHTML = `<div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="spacer"></span><b>${vn(t.pts)}/${vn(maxPts(i))}</b></div>
           <div class="split"><pre translate="no"><code>${hl(q.code)}</code></pre><div>${traceResultHtml(q, t.r)}</div></div>${expl(q.explanation)}`;
       } else {
-        const checked = ex.rubric[id] || (ex.rubric[id] = []);
-        if (ex.band[id] == null) ex.band[id] = suggestBand(checked.length, q.rubric.length);
-        el.innerHTML = `<div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="spacer"></span><b id="p${i}"></b></div>
+        el.innerHTML = `<div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="spacer"></span><b id="p${i}">chưa chấm</b></div>
           <div class="prompt" style="margin:10px 0">${promptHtml(q.prompt)}</div>
           <div class="split"><div><div class="muted small">Bài làm của bạn</div><pre translate="no"><code>${ans.trim() ? hl(ans) : "(bỏ trống)"}</code></pre></div>
-          <div><div class="muted small">Lời giải mẫu</div><pre translate="no"><code>${hl(q.solution)}</code></pre></div></div>${q.explanation ? expl(q.explanation) : ""}<h3>Ý làm được</h3>${rubricHtml(q, checked, "eg" + i)}
-          <h3>Mức điểm</h3><div class="rubric bands" role="radiogroup" aria-label="Mức điểm câu ${i + 1}">${BANDS.map(([p, name, when], k) => `<label><input type="radio" name="band${i}" value="${k}"><span><b>${vn(p)} điểm</b> <strong>${name}</strong>: ${when}</span></label>`).join("")}</div>`;
-        const radios = [...el.querySelectorAll('input[type="radio"]')];
-        const upd = () => {
-          radios[ex.band[id]].checked = true;
-          pts[id] = BANDS[ex.band[id]][0];
-          document.getElementById("p" + i).textContent = vn(pts[id]) + "/1,5";
-          total();
-        };
-        el.querySelectorAll('input[type="checkbox"]').forEach((x) => { x.onchange = () => {
-          ex.rubric[id] = readRubric(el);
-          ex.band[id] = suggestBand(ex.rubric[id].length, q.rubric.length);
-          upd();
-          Store.save();
-        }; });
-        radios.forEach((x) => { x.onchange = () => { ex.band[id] = +x.value; upd(); Store.save(); }; });
-        upd();
+          <div><div class="muted small">Lời giải mẫu</div><pre translate="no"><code>${hl(q.solution)}</code></pre></div></div>
+          <h3>Kết quả chấm</h3><div id="a${i}"></div>${rubricHtml(q)}${q.explanation ? expl(q.explanation) : ""}`;
+        if (ex.auto[id]) showCode(id, i);
       }
     });
     total();
+    // Chấm lần lượt; chấm xong câu nào lưu câu đó, rời trang rồi quay lại thì chấm tiếp
+    const gradeAll = async () => {
+      statusEl.innerHTML = GRADING;
+      try {
+        for (const [i, id] of ex.ids.entries()) {
+          if (QBY[id].type === "trace" || ex.auto[id]) continue;
+          const r = await autoGrade(ex.answers[id] || "", QBY[id]);
+          if (!statusEl.isConnected) return;
+          ex.auto[id] = r;
+          Store.save();
+          showCode(id, i);
+          total();
+        }
+        statusEl.innerHTML = `<p class="st-ok">✓ Đã chấm xong. Xem kết quả từng câu rồi bấm Lưu điểm ở cuối trang.</p>`;
+      } catch (e) {
+        if (!statusEl.isConnected) return;
+        statusEl.innerHTML = `<div class="card row"><span class="st-bad">Chưa chấm xong: ${E(e.message)} Bài làm vẫn được giữ, kiểm tra mạng rồi bấm Chấm lại.</span><span class="spacer"></span><button class="btn ghost" id="dropEx">Bỏ đề này</button><button class="btn" id="retry">Chấm lại</button></div>`;
+        document.getElementById("retry").onclick = gradeAll;
+        document.getElementById("dropEx").onclick = () => ask("Bỏ đề này, không lưu điểm?", "Bỏ đề").then((y) => { if (y) { S().currentExam = null; Store.save(); route(); } });
+      }
+    };
+    gradeAll();
     const finish = () => {
       const score = round2(Object.values(pts).reduce((s, x) => s + x, 0));
       const detail = {};
-      ex.ids.forEach((id, i) => { detail[id] = { answer: ex.answers[id] || "", score: pts[id], max: maxPts(i), rubricChecked: ex.rubric[id], band: ex.band[id] }; });
+      ex.ids.forEach((id, i) => { detail[id] = { answer: ex.answers[id] || "", score: pts[id], max: maxPts(i), auto: ex.auto[id] }; });
       S().exams.push({ at: new Date().toISOString(), name: ex.name || RANDOM, score, durationSec: ex.durationSec, questionIds: ex.ids, detail });
       S().currentExam = null;
       Store.save();
       location.hash = "#/exam/h/" + (S().exams.length - 1);
     };
-    // Không gán onSubmit: Ctrl+Enter thừa sau khi nộp sẽ lưu luôn điểm khi chưa tick rubric
+    // Không gán onSubmit: Ctrl+Enter thừa sau khi nộp sẽ lưu luôn điểm khi chưa kịp xem
     document.getElementById("finish").onclick = finish;
   }
 
@@ -640,10 +674,10 @@
       ${x.questionIds.map((id, i) => {
         const q = QBY[id], d = (x.detail || {})[id] || {};
         if (!q) return "";
-        return `<div class="exam-q"><div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="tag">${TYPES[q.type]}</span><span class="spacer"></span><b>${BANDS[d.band] ? BANDS[d.band][1] + ": " : ""}${E(d.score)}/${E(d.max)}</b></div>
+        return `<div class="exam-q"><div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="tag">${TYPES[q.type]}</span><span class="spacer"></span><b>${d.auto ? BANDS[bandOf(d.auto.ratio)][1] + ": " : ""}${E(d.score)}/${E(d.max)}</b></div>
           <div class="split"><div><div class="muted small">Bài làm</div><pre translate="no"><code>${d.answer ? hl(d.answer) : "(bỏ trống)"}</code></pre></div>
           <div><div class="muted small">${q.type === "trace" ? "Đáp án" : "Lời giải mẫu"}</div><pre translate="no"><code>${q.type === "trace" ? E(q.expected) : hl(q.solution)}</code></pre></div></div>
-          ${q.explanation ? expl(q.explanation) : ""}<a class="small" href="#/q/${E(id)}">Luyện lại câu này →</a></div>`;
+          ${d.auto ? gradeHtml(q, d.auto) : ""}${q.explanation ? expl(q.explanation) : ""}<a class="small" href="#/q/${E(id)}">Luyện lại câu này →</a></div>`;
       }).join("")}
       <div class="row"><button type="button" class="btn" data-redo="${idx}">Làm lại đề này</button><a class="btn ghost" href="#/exam">Thi đề khác</a><a class="btn ghost" href="#/dashboard">Về Dashboard</a></div>`;
   }

@@ -1,4 +1,4 @@
-// Tùy chọn: chạy thử code bằng Pyodide qua CDN. Chỉ tải khi bấm "Chạy thử"; lỗi/offline thì báo và tắt nút.
+// Chạy thử và chấm tự động bằng Pyodide qua CDN. Chỉ tải khi cần; "Chạy thử" gặp lỗi/offline thì báo và tắt nút, chấm thì cho thử lại.
 window.PyRunner = (function () {
   var URL_BASE = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
   var loading = null, failed = false;
@@ -60,5 +60,25 @@ window.PyRunner = (function () {
     });
   }
 
-  return { run: run, get failed() { return failed; } };
+  // Chấm bằng tools/cham_bai.py → Promise<{ ratio, passed, checks, notes, missing }>
+  var grader = null;
+  function grade(code, q) {
+    if (failed) { failed = false; loading = null; } // lần trước mất mạng: thử tải lại
+    return get().then(function (py) {
+      // chỉ xét lời giải và test: bài làm có thể sai cú pháp, khi đó Pyodide không đọc được import nào
+      var need = q.solution + "\n" + q.test_code;
+      return py.loadPackagesFromImports(need).then(function () {
+        // import lần đầu mất nhiều giây: làm trước để không bị tính vào giới hạn thời gian chạy
+        ["numpy", "pandas"].forEach(function (m) { if (need.indexOf("import " + m) >= 0) py.runPython("import " + m); });
+        if (!grader) {
+          grader = py.toPy({ __name__: "cham_bai" });
+          py.runPython(window.CHAM_BAI, { globals: grader });
+        }
+        grader.set("vao", JSON.stringify([code, { prompt: q.prompt, solution: q.solution, test_code: q.test_code }]));
+        return JSON.parse(py.runPython("import json\njson.dumps(cham(*json.loads(vao)), ensure_ascii=False)", { globals: grader }));
+      });
+    });
+  }
+
+  return { run: run, grade: grade, get failed() { return failed; } };
 })();

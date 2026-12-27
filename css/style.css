@@ -274,11 +274,11 @@ label.muted.small, .split .muted.small { display: block; margin-bottom: 6px; fon
 .timer { font: 600 17px/1 var(--mono); font-variant-numeric: tabular-nums; padding: 9px 14px; border-radius: var(--radius-sm); background: var(--panel-2); }
 .timer.over { background: var(--warn-bg); color: var(--warn); }
 .timer.danger { background: var(--bad-bg); color: var(--bad); }
-.rubric label { display: flex; gap: 12px; align-items: flex-start; padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; transition: background var(--ease); }
-.rubric label:hover { background: var(--soft); }
-.rubric.bands b { display: inline-block; min-width: 5.5em; }
-.rubric label:has(input[type="radio"]:checked) { background: var(--soft); }
-.rubric input { flex: none; margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+.checks { list-style: none; padding: 0; margin: 10px 0; }
+.checks li { padding: 7px 12px; border-radius: var(--radius-sm); margin: 4px 0; overflow-wrap: anywhere; }
+.checks li.ok { background: var(--ok-bg); }
+.checks li.bad { background: var(--bad-bg); }
+.checks code { white-space: pre-wrap; }
 .runout { font: 14px/1.6 var(--mono); white-space: pre-wrap; background: var(--code-bg); border: 1px solid var(--border); border-left: 3px solid var(--ok);
   border-radius: var(--radius-sm); padding: 12px 14px; max-height: 300px; overflow: auto; }
 .runout.err { border-left-color: var(--bad); }

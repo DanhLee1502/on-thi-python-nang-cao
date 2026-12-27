@@ -5,6 +5,7 @@
 - data/questions.js  ← gộp data/src/*.json (nguồn câu hỏi, sửa ở đây)
 - data/lessons.js    ← lý thuyết 14 đợt + trang tra cứu, chép từ ../TONG_HOP_ON_THI.md (không sửa file .md);
                        bản tóm tắt từ data/src/tom_tat/*.md, các buổi ôn gấp từ data/src/cap_toc.md
+- data/cham_bai.js   ← bộ chấm tự động câu viết code, từ tools/cham_bai.py
 - data/glossary.js   ← từ điển popup, từ data/src/glossary/*.md (định dạng: xem tools/check_gl.py)
 """
 import glob, json, os, re
@@ -200,6 +201,13 @@ def build_glossary():
     print(f"glossary.js: {len(out)} mục")
 
 
+def build_grader():
+    """Nhúng bộ chấm tools/cham_bai.py vào data/cham_bai.js (mở web bằng file:// thì không fetch được file .py)."""
+    src = open(os.path.join(ROOT, "tools", "cham_bai.py"), encoding="utf-8").read()
+    open(os.path.join(ROOT, "data", "cham_bai.js"), "w", encoding="utf-8").write(
+        "// File sinh tự động bởi tools/build_data.py từ tools/cham_bai.py – đừng sửa tay\nwindow.CHAM_BAI = " + json.dumps(src, ensure_ascii=False) + ";\n")
+
+
 def stamp_index():
     """Gắn ?v=<hash nội dung> vào css/js/data trong index.html: file nào đổi thì trình duyệt tải lại, không cần Ctrl+F5."""
     import hashlib
@@ -217,4 +225,5 @@ def stamp_index():
 if __name__ == "__main__":
     build_lessons(build_questions())
     build_glossary()
+    build_grader()
     stamp_index()
