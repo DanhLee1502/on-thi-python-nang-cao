@@ -676,8 +676,11 @@
         const q = QBY[id], d = (x.detail || {})[id] || {};
         if (!q) return "";
         return `<div class="exam-q"><div class="row"><b>Câu ${i + 1} – ${E(q.title)}</b><span class="tag">${TYPES[q.type]}</span><span class="spacer"></span><b>${d.auto ? BANDS[bandOf(d.auto.ratio)][1] + ": " : ""}${E(d.score)}/${E(d.max)}</b></div>
-          <div class="split"><div><div class="muted small">Bài làm</div><pre translate="no"><code>${d.answer ? hl(d.answer) : "(bỏ trống)"}</code></pre></div>
-          <div><div class="muted small">${q.type === "trace" ? "Đáp án" : "Lời giải mẫu"}</div><pre translate="no"><code>${q.type === "trace" ? E(q.expected) : hl(q.solution)}</code></pre></div></div>
+          ${q.type === "trace" ? `<p>Đề: cho biết kết quả in ra màn hình.</p>
+          <div class="split"><pre translate="no"><code>${hl(q.code)}</code></pre><div>${traceResultHtml(q, traceScore(q, d.answer, maxPts(i)).r)}</div></div>`
+          : `<div class="prompt" style="margin:10px 0">${promptHtml(q.prompt)}</div>
+          <div class="split"><div><div class="muted small">Bài làm của bạn</div><pre translate="no"><code>${d.answer ? hl(d.answer) : "(bỏ trống)"}</code></pre></div>
+          <div><div class="muted small">Lời giải mẫu</div><pre translate="no"><code>${hl(q.solution)}</code></pre></div></div>`}
           ${d.auto ? gradeHtml(q, d.auto) : ""}${q.explanation ? expl(q.explanation) : ""}<a class="small" href="#/q/${E(id)}">Luyện lại câu này →</a></div>`;
       }).join("")}
       <div class="row"><button type="button" class="btn" data-redo="${idx}">Làm lại đề này</button><a class="btn ghost" href="#/exam">Thi đề khác</a><a class="btn ghost" href="#/dashboard">Về Dashboard</a></div>`;
