@@ -248,7 +248,7 @@
     "day": 4,
     "difficulty": 2,
     "title": "Mutation rồi rebinding trong hàm (= BTTH 3 bài 1)",
-    "source": "TONG_HOP mục 9 – Câu 1",
+    "source": "Slide chương 4 – BTTH 3",
     "code": "def process(values):\n    values.append(100)\n    values = values + [200]\n    return values\ndata = [1, 2, 3]\nresult = process(data)\nprint(data)\nprint(result)",
     "expected": "[1, 2, 3, 100]\n[1, 2, 3, 100, 200]",
     "set_lines": [],

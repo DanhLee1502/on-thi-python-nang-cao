@@ -103,6 +103,7 @@
     const today = todayDay();
     let h = `<a href="#/dashboard" class="${page === "dashboard" ? "active" : ""}"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg></span>Dashboard</a>`;
     if (CRASH.length) h += `<a href="#/on4ngay" class="${page === "on4ngay" ? "active" : ""}"><span class="mark">8+</span>Ôn 4 ngày (mục tiêu 8 điểm)</a>`;
+    h += `<a href="#/loigiai" class="${page === "loigiai" ? "active" : ""}"><span class="mark">✓</span>Lời giải bài của thầy</a>`;
     h += `<div class="sep">Lộ trình 14 đợt</div>`;
     LESSONS.forEach((l) => {
       const done = (S().days[l.day] || {}).completed;
@@ -687,6 +688,38 @@
       <div class="row"><button type="button" class="btn" data-redo="${idx}">Làm lại đề này</button><a class="btn ghost" href="#/exam">Thi đề khác</a><a class="btn ghost" href="#/dashboard">Về Dashboard</a></div>`;
   }
 
+  // ---------- Lời giải bài của thầy ----------
+  const SOL_GROUPS = [
+    ["Kiểu dữ liệu cơ bản: list, tuple, set, dict, string", ["kieu_du_lieu", "dict_string"]], ["Quản lý biến", ["bien"]], ["Higher-order function", ["hof"]],
+    ["OOP", ["oop"]], ["NumPy", ["numpy"]], ["Pandas", ["pandas"]], ["Đối tượng tuần tự, iterator, generator", ["tuan_tu"]]
+  ];
+  function solutionHtml(q) {
+    const pre = (s, t) => `<div><div class="muted small">${t}</div><pre translate="no"><code>${s}</code></pre></div>`;
+    const de = q.type === "trace" ? `<div class="split">${pre(hl(q.code), "Đề: đoạn code này in ra gì?")}${pre(E(q.expected), "Đáp án")}</div>`
+      : q.type === "mcq" ? `${questionText(q.question)}<ul>${q.options.map((o, i) => `<li class="${i === q.answer ? "st-ok" : ""}">${"ABCD"[i] || i + 1}. ${E(o)}${i === q.answer ? " ✓" : ""}</li>`).join("")}</ul>`
+      : `<div class="prompt" style="margin:10px 0">${promptHtml(q.prompt)}</div>${pre(hl(q.solution), "Lời giải")}`;
+    return `${de}${q.explanation ? `<details class="fold"><summary>Giải thích từng bước</summary>${expl(q.explanation)}</details>` : ""}<a class="small" href="#/q/${E(q.id)}">Tự làm câu này →</a>`;
+  }
+  function pageSolutions() {
+    const key = (q) => (/^Slide ôn tập/.test(q.source) ? "0 " : /^Slide/.test(q.source) ? "1 " : "2 ") + q.source; // slide ôn tập trước, rồi slide bài giảng, rồi file bài tập
+    const groups = SOL_GROUPS.map(([name, topics]) => [name, QS.filter((q) => topics.includes(q.topic) && isTeacher(q)).sort((a, b) => key(a).localeCompare(key(b), "vi", { numeric: true }))]);
+    app.innerHTML = `<h1>Lời giải bài của thầy</h1>
+      <p class="muted">${groups.reduce((s, g) => s + g[1].length, 0)} bài lấy từ slide ôn tập, slide bài giảng và file bài tập của thầy, chia theo chủ đề. Bấm tên bài để xem đề và lời giải. Không gồm phần ngoài phạm vi thi: vẽ biểu đồ, PCA, scikit-learn, chương 7, chương 9.</p>
+      <div class="row">${groups.map(([n, l], i) => `<button type="button" class="btn ghost small" data-go="${i}">${E(n.split(":")[0])} (${l.length})</button>`).join("")}</div>
+      ${groups.map(([n, l], i) => `<section id="lg${i}"><div class="row"><h2>${E(n)}</h2><span class="spacer"></span><button type="button" class="btn ghost small" data-all="${i}">Mở tất cả</button></div>
+        ${l.map((q) => `<details class="fold sol" data-id="${E(q.id)}"><summary>${E(q.title)} <span class="muted small">· ${E(q.source)} · ${TYPES[q.type]}</span></summary><div></div></details>`).join("")}</section>`).join("")}`;
+    const fill = (d) => { const b = d.lastElementChild; if (!b.firstChild) b.innerHTML = solutionHtml(QBY[d.dataset.id]); }; // chỉ dựng khi mở, 138 bài cùng lúc thì nặng
+    app.querySelectorAll(".sol").forEach((d) => { d.ontoggle = () => { if (d.open) fill(d); }; });
+    app.querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => document.getElementById("lg" + b.dataset.go).scrollIntoView(); });
+    app.querySelectorAll("[data-all]").forEach((b) => {
+      b.onclick = () => {
+        const open = b.textContent === "Mở tất cả";
+        document.querySelectorAll(`#lg${b.dataset.all} .sol`).forEach((d) => { if (open) fill(d); d.open = open; });
+        b.textContent = open ? "Đóng tất cả" : "Mở tất cả";
+      };
+    });
+  }
+
   // ---------- Bảng bẫy & tra cứu ----------
   function pageTraps() {
     app.innerHTML = `<h1>Bảng bẫy & tra cứu nhanh</h1>
@@ -793,6 +826,7 @@
     else if (p === "day") pageDay(+arg, sub);
     else if (p === "q") pageQuestion(arg);
     else if (p === "exam") pageExam(arg, sub);
+    else if (p === "loigiai") pageSolutions();
     else if (p === "traps") pageTraps();
     else if (p === "settings") pageSettings();
     else pageNotFound();
