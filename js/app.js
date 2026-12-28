@@ -105,6 +105,7 @@
     if (CRASH.length) h += `<a href="#/on4ngay" class="${page === "on4ngay" ? "active" : ""}"><span class="mark">8+</span>Ôn 4 ngày (mục tiêu 8 điểm)</a>`;
     h += `<a href="#/loigiai" class="${page === "loigiai" ? "active" : ""}"><span class="mark">✓</span>Lời giải bài của thầy</a>`;
     h += `<a href="#/slideontap" class="${page === "slideontap" ? "active" : ""}"><span class="mark">★</span>Đáp án slide ôn tập</a>`;
+    h += `<a href="#/bondang" class="${page === "bondang" ? "active" : ""}"><span class="mark">4</span>4 dạng câu viết code</a>`;
     h += `<div class="sep">Lộ trình 14 đợt</div>`;
     LESSONS.forEach((l) => {
       const done = (S().days[l.day] || {}).completed;
@@ -755,6 +756,31 @@ c) Tính tổng tất cả các giá trị trong từ điển của câu a.`)}</
         <details class="fold"><summary>Giải thích từng bước (bản viết thành hàm)</summary>${expl(QBY.code_keo_abc.explanation)}</details></div>`;
   }
 
+  // ---------- 4 dạng câu viết code (slide ôn tập 12), đề lấy từ bài của thầy ----------
+  const FOUR = [ // [dạng, id các bài: bài đầu hiện sẵn, bấm nút để đổi]
+    ["Higher-order function", ["code_ch2s_on_tap", "code_ch2s_temps", "code_ch2s_make_power", "code_ch2s_check_non_empty", "code_ch2s_accumulator", "code_ch2s_pipeline", "code_ch2s_apply_n"]],
+    ["OOP", ["code_oop_phanso", "code_oop_shapes", "code_oop_complex", "code_oop_student", "code_ch5s_air_station"]],
+    ["Ứng dụng các kiểu cơ bản list, tuple, set, dictionary, string", ["code_ch1_bao_cao_nhanh", "code_ch1_nhieu_tram", "code_keo_abc", "code_ch1_chi_so"]],
+    ["Ứng dụng numpy, pandas trong xử lý dữ liệu cơ bản", ["code_ch8s_th1", "code_pd_fruit", "code_pd_animal", "code_ch6s_th1", "code_ch6s_mask_tk"]]
+  ];
+  function pageFour() {
+    app.innerHTML = `<h1>4 dạng câu viết code</h1><p class="muted">Mỗi câu là một dạng thầy ghi trong slide ôn tập, đề lấy từ slide và file bài tập của thầy. Tự viết ra giấy trước rồi mở lời giải. Bấm "Bài khác cùng dạng" để đổi bài.</p>
+      ${FOUR.map((f, i) => `<div class="card" id="four${i}" style="margin-bottom:16px"></div>`).join("")}`;
+    FOUR.forEach(([name, ids], i) => {
+      const el = document.getElementById("four" + i);
+      const show = (k) => {
+        const q = QBY[ids[k]];
+        el.innerHTML = `<h2 style="margin-top:0">Câu ${i + 1}. ${E(name)}</h2>
+          <div class="row"><b>${E(q.title)}</b><span class="muted small">Nguồn: ${E(q.source)} · khoảng ${q.timeMinutes} phút</span><span class="spacer"></span><button type="button" class="btn ghost small">Bài khác cùng dạng (${k + 1}/${ids.length})</button></div>
+          <div class="prompt" style="margin:10px 0">${promptHtml(q.prompt)}</div>
+          <details class="fold"><summary>Xem lời giải</summary><pre translate="no"><code>${hl(q.solution)}</code></pre>${expl(q.explanation)}</details>
+          <a class="small" href="#/q/${E(q.id)}">Gõ bài làm và chấm →</a>`;
+        el.querySelector("button").onclick = () => { show((k + 1) % ids.length); el.querySelector("button").focus(); };
+      };
+      show(0);
+    });
+  }
+
   // ---------- Bảng bẫy & tra cứu ----------
   function pageTraps() {
     app.innerHTML = `<h1>Bảng bẫy & tra cứu nhanh</h1>
@@ -863,6 +889,7 @@ c) Tính tổng tất cả các giá trị trong từ điển của câu a.`)}</
     else if (p === "exam") pageExam(arg, sub);
     else if (p === "loigiai") pageSolutions();
     else if (p === "slideontap") pageReviewSlides();
+    else if (p === "bondang") pageFour();
     else if (p === "traps") pageTraps();
     else if (p === "settings") pageSettings();
     else pageNotFound();
