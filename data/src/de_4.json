@@ -1,0 +1,123 @@
+[
+ {
+  "id": "tr_de4_c1",
+  "type": "trace",
+  "topic": "kieu_du_lieu",
+  "day": 13,
+  "exam": "Đề số 4",
+  "difficulty": 2,
+  "title": "Đề 4, câu 1: tuple, dict, set, unpacking (theo slide 167 chương 1)",
+  "source": "Tự soạn (đổi số liệu từ slide 167 chương 1)",
+  "code": "measurements = [(\"A1\", \"Thu Duc\", 18), (\"A2\", \"Nha Be\", 40), (\"A1\", \"Thu Duc\", 30)]\nD = {}\nfor ma, ten, pm in measurements:\n    D[ma] = pm\nprint(D)\nS = {ten for ma, ten, pm in measurements}\nprint(len(S), \"Nha Be\" in S)\ncao = [pm for ma, ten, pm in measurements if pm > 25]\nprint(cao, sum(cao))\n\ndef summarize(*values):\n    return min(values), max(values), sum(values) / len(values)\n\nprint(summarize(*cao))\ns = measurements[1][1]\nprint(s.upper().split(), s[::-1])",
+  "expected": "{'A1': 30, 'A2': 40}\n2 True\n[40, 30] 70\n(30, 40, 35.0)\n['NHA', 'BE'] eB ahN",
+  "set_lines": [],
+  "explanation": "Ý chính: `ma, ten, pm` nhận ba phần của mỗi tuple (unpacking). Dict không có key trùng nên giá trị sau ghi đè giá trị trước. Set bỏ phần tử trùng.\nTheo dõi từng lệnh:\n| Lệnh đang chạy | Giá trị lúc này | In ra |\n|---|---|---|\n| vòng `for`, lượt 1 | `D` là `{'A1': 18}` | |\n| vòng `for`, lượt 2 | `D` là `{'A1': 18, 'A2': 40}` | |\n| vòng `for`, lượt 3: key `A1` đã có | `A1` đổi thành 30, vị trí giữ nguyên | |\n| `print(D)` | | `{'A1': 30, 'A2': 40}` |\n| `S` là set tên trạm | `Thu Duc` chỉ còn một lần | |\n| `print(len(S), \"Nha Be\" in S)` | 2 tên khác nhau | `2 True` |\n| `cao` lấy các `pm` lớn hơn 25 | duyệt list gốc nên có 40 rồi 30 | |\n| `print(cao, sum(cao))` | | `[40, 30] 70` |\n| `summarize(*cao)` tức `summarize(40, 30)` | trả về tuple 3 phần tử | |\n| `print(summarize(*cao))` | 70 / 2 là số thực | `(30, 40, 35.0)` |\n| `s = measurements[1][1]` | `'Nha Be'` | |\n| `print(s.upper().split(), s[::-1])` | tách theo dấu cách; đảo chuỗi | `['NHA', 'BE'] eB ahN` |\n⚠ Dễ sai: viết `D` có `'A1': 18`, hoặc viết `35` thay cho `35.0`. Phép `/` luôn ra số thực.\nGhi nhớ: `return a, b, c` trả về một tuple, in ra có ngoặc tròn. Dấu `*` khi gọi hàm là trải list thành từng đối số."
+ },
+ {
+  "id": "tr_de4_c2",
+  "type": "trace",
+  "topic": "bien",
+  "day": 13,
+  "exam": "Đề số 4",
+  "difficulty": 2,
+  "title": "Đề 4, câu 2: myfunc và process với list (theo slide ôn tập 14)",
+  "source": "Tự soạn (đổi số liệu từ slide ôn tập 14 và thực hành 3.1 chương 4)",
+  "code": "def myfunc(n):\n    M = list(range(n, 0, -1))\n    P = M\n    M[0] = n + 5\n    print(P)\n    Q = P + [7]\n    Q.sort()\n    print(Q)\n    P.pop()\n    return [P, M, Q]\n\ndef process(values):\n    values.append(100)\n    values = values + [200]\n    return values\n\nprint(myfunc(3))\ndata = [1, 2]\nkq = process(data)\nprint(data)\nprint(kq, kq is data)",
+  "expected": "[8, 2, 1]\n[1, 2, 7, 8]\n[[8, 2], [8, 2], [1, 2, 7, 8]]\n[1, 2, 100]\n[1, 2, 100, 200] False",
+  "set_lines": [],
+  "explanation": "Ý chính: `P = M` là hai tên của một list. `P + [7]` và `values + [200]` tạo list mới. `append`, `pop`, `M[0] = ...` sửa list đang có.\nTheo dõi từng lệnh:\n| Lệnh đang chạy | List chung của `M` và `P` | `Q` | In ra |\n|---|---|---|---|\n| `M = list(range(3, 0, -1))` | `[3, 2, 1]` | | |\n| `M[0] = n + 5` | `[8, 2, 1]` | | |\n| `print(P)` | | | `[8, 2, 1]` |\n| `Q = P + [7]`, rồi `Q.sort()` | không đổi | `[1, 2, 7, 8]` | |\n| `print(Q)` | | | `[1, 2, 7, 8]` |\n| `P.pop()` bỏ phần tử cuối | `[8, 2]` | không đổi | |\n| `print(myfunc(3))` | | | `[[8, 2], [8, 2], [1, 2, 7, 8]]` |\nPhần `process`:\n| Lệnh đang chạy | List của `data` | `values` trong hàm | In ra |\n|---|---|---|---|\n| `values.append(100)` | `[1, 2, 100]` | cùng list với `data` | |\n| `values = values + [200]` | `[1, 2, 100]` | list mới `[1, 2, 100, 200]` | |\n| `print(data)` | | | `[1, 2, 100]` |\n| `print(kq, kq is data)` | | | `[1, 2, 100, 200] False` |\n⚠ Dễ sai: `Q.sort()` không làm `M` đổi thứ tự, vì `Q` là list riêng. `range(3, 0, -1)` không có số 0.\nGhi nhớ: phép `+` trên list tạo list mới; `append`, `pop`, `sort` sửa tại chỗ."
+ },
+ {
+  "id": "code_de4_c3",
+  "type": "code",
+  "topic": "hof",
+  "day": 13,
+  "exam": "Đề số 4",
+  "difficulty": 2,
+  "title": "Đề 4, câu 3: trạm đo, apply_n_times, counter, log_call (theo bài tập chương 2)",
+  "source": "Tự soạn (đổi số liệu từ bài tập chương 2, bài 5, 8, 9, 15 và decorator slide 45)",
+  "timeMinutes": 18,
+  "prompt": "Cho list trạm đo, mỗi trạm là tuple (mã, tên, PM2.5, nhiệt độ):\nstations = [(\"A01\", \"Tan Son Hoa\", 32.5, 30.1), (\"A02\", \"Thu Duc\", 18.2, 29.4), (\"A03\", \"Bien Hoa\", 41.8, 31.0), (\"A04\", \"Nha Be\", 32.5, 28.8)]\na) Dùng sorted + lambda sắp xếp PM2.5 giảm dần, PM2.5 bằng nhau thì nhiệt độ tăng dần. Gán ten_sap_xep là list tên trạm theo thứ tự đó.\nVí dụ kết quả: ['Bien Hoa', 'Nha Be', 'Tan Son Hoa', 'Thu Duc'].\nb) Dùng filter và map (kèm lambda) tạo list ten_cao gồm tên các trạm có PM2.5 lớn hơn 25, giữ thứ tự ban đầu.\nVí dụ kết quả: ['Tan Son Hoa', 'Bien Hoa', 'Nha Be'].\nc) Viết hàm apply_n_times(func, value, n): áp dụng func lên value đúng n lần rồi trả về kết quả. Nếu n < 0 thì raise ValueError.\nVí dụ: apply_n_times(lambda x: x + 2, 1, 4) -> 9; apply_n_times(lambda x: x * 2, 5, 0) -> 5.\nd) Viết closure create_counter(): trả về một hàm, mỗi lần gọi hàm đó thì tăng bộ đếm lên 1 và trả về giá trị hiện tại.\nVí dụ: counter = create_counter(); counter() -> 1; counter() -> 2.\ne) Viết decorator log_call: mỗi lần gọi thì in \"Gọi hàm: <tên hàm>\", rồi trả về kết quả của hàm gốc. Gắn lên hàm calculate_mean(values) trả về trung bình = tổng / số phần tử.\nVí dụ: calculate_mean([10, 20, 30]) in ra Gọi hàm: calculate_mean và trả về 20.0.",
+  "rubric": [
+   "Câu a: `key=lambda s: (-s[2], s[3])`, rồi lấy tên",
+   "Câu b: `filter` theo PM2.5, `map` lấy tên, bọc `list(...)`",
+   "Câu c: lặp n lần `value = func(value)`, `n < 0` thì `raise ValueError`",
+   "Câu d: `nonlocal` trong hàm con, trả về hàm con không có ngoặc",
+   "Câu e: `wrapper(*args, **kwargs)` in `func.__name__`",
+   "Câu e: `return func(*args, **kwargs)` và `return wrapper`, gắn bằng `@log_call`"
+  ],
+  "solution": "stations = [(\"A01\", \"Tan Son Hoa\", 32.5, 30.1), (\"A02\", \"Thu Duc\", 18.2, 29.4), (\"A03\", \"Bien Hoa\", 41.8, 31.0), (\"A04\", \"Nha Be\", 32.5, 28.8)]\n\n# a)\nds = sorted(stations, key=lambda s: (-s[2], s[3]))\nten_sap_xep = [s[1] for s in ds]\n\n# b)\nten_cao = list(map(lambda s: s[1], filter(lambda s: s[2] > 25, stations)))\n\n# c)\ndef apply_n_times(func, value, n):\n    if n < 0:\n        raise ValueError(\"n phải >= 0\")\n    for i in range(n):\n        value = func(value)\n    return value\n\n# d) closure\ndef create_counter():\n    dem = 0\n    def counter():\n        nonlocal dem\n        dem += 1\n        return dem\n    return counter\n\n# e) decorator\ndef log_call(func):\n    def wrapper(*args, **kwargs):\n        print(\"Gọi hàm:\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef calculate_mean(values):\n    return sum(values) / len(values)\n\nprint(ten_sap_xep)\nprint(ten_cao)\nprint(apply_n_times(lambda x: x + 2, 1, 4))\ncounter = create_counter()\nprint(counter(), counter())\nprint(calculate_mean([10, 20, 30]))",
+  "test_code": "import io, contextlib\nassert ten_sap_xep == ['Bien Hoa', 'Nha Be', 'Tan Son Hoa', 'Thu Duc']\nassert ten_cao == ['Tan Son Hoa', 'Bien Hoa', 'Nha Be']\nassert apply_n_times(lambda x: x + 2, 1, 4) == 9\nassert apply_n_times(lambda x: x * 2, 5, 0) == 5\ntry:\n    apply_n_times(lambda x: x, 1, -1)\n    assert False\nexcept ValueError:\n    pass\ndem1 = create_counter()\ndem2 = create_counter()\nassert [dem1(), dem1(), dem2()] == [1, 2, 1]\nassert calculate_mean([10, 20, 30]) == 20.0\nbuf = io.StringIO()\nwith contextlib.redirect_stdout(buf):\n    calculate_mean([1])\nassert 'calculate_mean' in buf.getvalue()",
+  "explanation": "Ý chính: năm ý ngắn, mỗi ý là một khuôn của bài tập chương 2: sắp xếp hai tiêu chí, lọc rồi lấy tên, hàm nhận hàm, closure có `nonlocal`, decorator.\nCách làm:\nBước 1: `key=lambda s: (-s[2], s[3])`. Dấu trừ làm PM2.5 giảm dần, `s[3]` tăng dần khi PM2.5 bằng nhau.\nBước 2: `filter` giữ các trạm có `s[2] > 25`, `map` lấy `s[1]`, bọc `list(...)` ngoài cùng.\nBước 3: kiểm tra `n < 0` trước, sau đó lặp `value = func(value)` đúng n lần. `n` bằng 0 thì không lặp lần nào.\nBước 4: `dem` nằm ở hàm ngoài. Hàm con muốn gán lại `dem` thì phải có `nonlocal dem`.\nBước 5: `wrapper` in `func.__name__` rồi `return func(*args, **kwargs)`.\nChạy thử với ví dụ:\n| Lệnh | Kết quả | Vì sao |\n|---|---|---|\n| `ten_sap_xep` | Bien Hoa, Nha Be, Tan Son Hoa, Thu Duc | Nha Be và Tan Son Hoa cùng 32.5, 28.8 nhỏ hơn 30.1 nên đứng trước |\n| `ten_cao` | Tan Son Hoa, Bien Hoa, Nha Be | chỉ Thu Duc 18.2 bị loại |\n| `apply_n_times(lambda x: x + 2, 1, 4)` | `9` | 1, 3, 5, 7, 9 |\n| `counter()` hai lần | `1`, `2` | `dem` được nhớ giữa các lần gọi |\n| `calculate_mean([10, 20, 30])` | in tên hàm, trả về `20.0` | `wrapper` in trước, tính sau |\n⚠ Dễ sai: quên `nonlocal` thì báo `UnboundLocalError`. Dùng `reverse=True` với key `(s[2], s[3])` thì nhiệt độ cũng bị giảm dần, sai yêu cầu.\nGhi nhớ: hai tiêu chí thì `key` trả về tuple; tiêu chí số nào giảm dần thì thêm dấu trừ."
+ },
+ {
+  "id": "code_de4_c4",
+  "type": "code",
+  "topic": "oop",
+  "day": 13,
+  "exam": "Đề số 4",
+  "difficulty": 2,
+  "title": "Đề 4, câu 4: class PHANSO (theo TH5 bài B3)",
+  "source": "Tự soạn (đổi số liệu từ TH5 bài B3)",
+  "timeMinutes": 18,
+  "prompt": "Viết class PHANSO có hai thuộc tính tu (tử số) và mau (mẫu số):\na) __init__(tu, mau): nếu mau bằng 0 thì raise ValueError.\nb) rut_gon(): rút gọn phân số ngay trên đối tượng, dùng math.gcd.\nCông thức: chia cả tử và mẫu cho ước chung lớn nhất math.gcd(tu, mau).\nc) __str__ trả về chuỗi \"tử/mẫu\" đã rút gọn. Ví dụ: print(PHANSO(6, 8)) in ra 3/4.\nd) nghich_dao() trả về phân số nghịch đảo (đổi chỗ tử và mẫu). Ví dụ: nghịch đảo của 3/4 là 4/3.\ne) Nạp chồng các toán tử +, -, *, /. Mỗi phép trả về một PHANSO mới.\nCông thức với a/b và c/d:\n- Cộng: (a×d + c×b) / (b×d)\n- Trừ: (a×d - c×b) / (b×d)\n- Nhân: (a×c) / (b×d)\n- Chia: (a×d) / (b×c)\nVí dụ: x = PHANSO(1, 2), y = PHANSO(1, 3). Khi đó x + y in ra 5/6; x - y in ra 1/6; x * y in ra 1/6; x / y in ra 3/2.\nf) Dùng lớp vừa viết tính (1/2 + 1/3) × 3/4, gán vào biến kq.\nVí dụ: print(kq) in ra 5/8.\n(Đề chỉ dùng phân số có tử và mẫu dương, kết quả các phép tính cũng dương.)",
+  "rubric": [
+   "`__init__` gán `self.tu`, `self.mau`; mẫu bằng 0 thì `raise ValueError`",
+   "`rut_gon` chia cả tử và mẫu cho `math.gcd`, dùng `//`",
+   "`__str__` rút gọn rồi `return` chuỗi",
+   "`nghich_dao` trả về `PHANSO(self.mau, self.tu)`",
+   "`__add__`, `__sub__`, `__mul__`, `__truediv__` nhận `other`, trả về `PHANSO` mới",
+   "Đúng bốn công thức",
+   "Câu f: dùng toán tử trên đối tượng, có ngoặc cho phép cộng"
+  ],
+  "solution": "import math\n\nclass PHANSO:\n    def __init__(self, tu, mau):\n        if mau == 0:\n            raise ValueError(\"Mẫu số phải khác 0\")\n        self.tu = tu\n        self.mau = mau\n\n    def rut_gon(self):\n        u = math.gcd(self.tu, self.mau)\n        self.tu = self.tu // u\n        self.mau = self.mau // u\n\n    def __str__(self):\n        self.rut_gon()\n        return f\"{self.tu}/{self.mau}\"\n\n    def nghich_dao(self):\n        return PHANSO(self.mau, self.tu)\n\n    def __add__(self, other):\n        return PHANSO(self.tu * other.mau + other.tu * self.mau, self.mau * other.mau)\n\n    def __sub__(self, other):\n        return PHANSO(self.tu * other.mau - other.tu * self.mau, self.mau * other.mau)\n\n    def __mul__(self, other):\n        return PHANSO(self.tu * other.tu, self.mau * other.mau)\n\n    def __truediv__(self, other):\n        return PHANSO(self.tu * other.mau, self.mau * other.tu)\n\nx = PHANSO(1, 2)\ny = PHANSO(1, 3)\nprint(x + y, x - y, x * y, x / y)\nprint(PHANSO(6, 8), PHANSO(3, 4).nghich_dao())\nkq = (PHANSO(1, 2) + PHANSO(1, 3)) * PHANSO(3, 4)\nprint(kq)",
+  "test_code": "x = PHANSO(1, 2)\ny = PHANSO(1, 3)\nassert str(PHANSO(6, 8)) == \"3/4\"\np = PHANSO(10, 15)\np.rut_gon()\nassert (p.tu, p.mau) == (2, 3)\nassert str(PHANSO(3, 4).nghich_dao()) == \"4/3\"\nassert str(x + y) == \"5/6\"\nassert str(x - y) == \"1/6\"\nassert str(x * y) == \"1/6\"\nassert str(x / y) == \"3/2\"\nassert str(x) == \"1/2\"\nassert str(kq) == \"5/8\"\ntry:\n    PHANSO(1, 0)\n    assert False\nexcept ValueError:\n    pass",
+  "explanation": "Ý chính: `x + y` thực chất là `x.__add__(y)`. Mỗi phép toán tính tử và mẫu mới theo công thức, rồi trả về một `PHANSO` mới.\nCách làm:\nBước 1: `__init__` xét `mau == 0` trước, đúng thì `raise ValueError`, không thì gán hai thuộc tính.\nBước 2: `rut_gon` tính `u = math.gcd(self.tu, self.mau)` rồi chia bằng `//` để vẫn là số nguyên.\nBước 3: `__str__` gọi `self.rut_gon()` rồi `return f\"{self.tu}/{self.mau}\"`.\nBước 4: bốn toán tử: `__add__`, `__sub__`, `__mul__`, `__truediv__`. Số bên trái là `self`, bên phải là `other`.\nBước 5: `kq = (PHANSO(1, 2) + PHANSO(1, 3)) * PHANSO(3, 4)`.\nChạy thử với ví dụ:\n| Lệnh | Tính | In ra |\n|---|---|---|\n| `x + y` | (1×3 + 1×2) / (2×3) | `5/6` |\n| `x - y` | (1×3 - 1×2) / (2×3) | `1/6` |\n| `x * y` | (1×1) / (2×3) | `1/6` |\n| `x / y` | (1×3) / (2×1) | `3/2` |\n| `kq` | 5/6 × 3/4 là 15/24, rút gọn chia 3 | `5/8` |\n⚠ Dễ sai: dùng `/` khi rút gọn thì in ra `3.0/4.0`. Tên hàm chia là `__truediv__`, không phải `__div__`. Viết `print` trong `__str__` thay cho `return` thì báo `TypeError`.\nGhi nhớ: cộng, trừ thì nhân chéo; chia là nhân nghịch đảo; hàm toán tử luôn `return PHANSO(...)`."
+ },
+ {
+  "id": "code_de4_c5",
+  "type": "code",
+  "topic": "dict_string",
+  "day": 13,
+  "exam": "Đề số 4",
+  "difficulty": 2,
+  "title": "Đề 4, câu 5: dữ liệu nhiều trạm (theo slide 154 chương 1)",
+  "source": "Tự soạn (đổi số liệu từ slide 154 chương 1 và ngưỡng phân loại bài 2 chương 2)",
+  "timeMinutes": 12,
+  "prompt": "Cho dict data: key là tên trạm, value là list các lần đo PM2.5:\ndata = {\"Tan Son Hoa\": [18, 22, 36, 28], \"Thu Duc\": [10, 8, 12, 14], \"Bien Hoa\": [40, 30, 38, 36]}\na) Viết hàm trung_binh(data) trả về dict: key là tên trạm, value là PM2.5 trung bình của trạm.\nCông thức: trung bình = tổng các lần đo / số lần đo.\nVí dụ: trung_binh(data) -> {'Tan Son Hoa': 26.0, 'Thu Duc': 11.0, 'Bien Hoa': 36.0}.\nb) Viết hàm tram_cao_nhat(data) trả về tên trạm có trung bình cao nhất.\nVí dụ: tram_cao_nhat(data) -> 'Bien Hoa'.\nc) Viết hàm dem_vuot(data, nguong=25) trả về dict: key là tên trạm, value là số lần đo lớn hơn nguong.\nVí dụ: dem_vuot(data) -> {'Tan Son Hoa': 2, 'Thu Duc': 0, 'Bien Hoa': 4}.\nd) Viết hàm phan_loai(data) trả về list các tuple (tên trạm, nhãn), nhãn xét theo trung bình của trạm.\nQuy định: dưới 12 là 'Good'; từ 12 đến 35 là 'Moderate'; trên 35 là 'High'.\nVí dụ: phan_loai(data) -> [('Tan Son Hoa', 'Moderate'), ('Thu Duc', 'Good'), ('Bien Hoa', 'High')].",
+  "rubric": [
+   "Câu a: duyệt `data.items()`, `sum(ds) / len(ds)`, gán vào dict mới",
+   "Câu b: tìm theo trung bình, trả về tên trạm",
+   "Câu c: tham số mặc định `nguong=25`, đếm đúng số lần vượt",
+   "Câu d: `if / elif / else` đúng hai mốc 12 và 35",
+   "Câu d: `append` một tuple `(ten, nhan)`",
+   "Các hàm đều `return` sau khi vòng lặp kết thúc"
+  ],
+  "solution": "data = {\"Tan Son Hoa\": [18, 22, 36, 28], \"Thu Duc\": [10, 8, 12, 14], \"Bien Hoa\": [40, 30, 38, 36]}\n\n# a)\ndef trung_binh(data):\n    kq = {}\n    for ten, ds in data.items():\n        kq[ten] = sum(ds) / len(ds)\n    return kq\n\n# b)\ndef tram_cao_nhat(data):\n    tb = trung_binh(data)\n    return max(tb, key=tb.get)\n\n# c)\ndef dem_vuot(data, nguong=25):\n    kq = {}\n    for ten, ds in data.items():\n        dem = 0\n        for x in ds:\n            if x > nguong:\n                dem += 1\n        kq[ten] = dem\n    return kq\n\n# d)\ndef phan_loai(data):\n    kq = []\n    for ten, tb in trung_binh(data).items():\n        if tb < 12:\n            nhan = 'Good'\n        elif tb <= 35:\n            nhan = 'Moderate'\n        else:\n            nhan = 'High'\n        kq.append((ten, nhan))\n    return kq\n\nprint(trung_binh(data))\nprint(tram_cao_nhat(data))\nprint(dem_vuot(data))\nprint(phan_loai(data))",
+  "test_code": "data = {\"Tan Son Hoa\": [18, 22, 36, 28], \"Thu Duc\": [10, 8, 12, 14], \"Bien Hoa\": [40, 30, 38, 36]}\nassert trung_binh(data) == {'Tan Son Hoa': 26.0, 'Thu Duc': 11.0, 'Bien Hoa': 36.0}\nassert tram_cao_nhat(data) == 'Bien Hoa'\nassert tram_cao_nhat({'x': [5, 5], 'y': [1, 2, 3]}) == 'x'\nassert dem_vuot(data) == {'Tan Son Hoa': 2, 'Thu Duc': 0, 'Bien Hoa': 4}\nassert dem_vuot(data, 36) == {'Tan Son Hoa': 0, 'Thu Duc': 0, 'Bien Hoa': 2}\nassert phan_loai(data) == [('Tan Son Hoa', 'Moderate'), ('Thu Duc', 'Good'), ('Bien Hoa', 'High')]\nassert phan_loai({'a': [12], 'b': [35]}) == [('a', 'Moderate'), ('b', 'Moderate')]",
+  "explanation": "Ý chính: dict có value là list. Duyệt `data.items()` để lấy cả tên trạm và list lần đo, tính trên list rồi gán vào dict kết quả.\nCách làm:\nBước 1: `for ten, ds in data.items()`, rồi `kq[ten] = sum(ds) / len(ds)`. `return kq` đặt ngoài vòng lặp.\nBước 2: gọi lại `trung_binh(data)`, dùng `max(tb, key=tb.get)` để lấy key có value lớn nhất. Dùng vòng lặp so sánh cũng được.\nBước 3: mỗi trạm đặt lại `dem = 0`, gặp giá trị lớn hơn `nguong` thì cộng 1.\nBước 4: xét `tb < 12`, rồi `tb <= 35`, còn lại là `High`. Thêm tuple bằng `kq.append((ten, nhan))`, có hai lớp ngoặc.\nChạy thử với ví dụ:\n| Trạm | Trung bình | Số lần vượt 25 | Nhãn |\n|---|---|---|---|\n| `Tan Son Hoa` | 104 / 4 là `26.0` | 2 (36, 28) | Moderate |\n| `Thu Duc` | 44 / 4 là `11.0` | 0 | Good |\n| `Bien Hoa` | 144 / 4 là `36.0` | 4 | High |\n⚠ Dễ sai: đặt `dem = 0` ngoài vòng `for` thì số đếm bị cộng dồn qua các trạm. Viết `max(data)` thì so theo tên trạm. Viết `kq.append(ten, nhan)` thì báo `TypeError`.\nGhi nhớ: biến đếm của từng nhóm phải đặt lại ở đầu mỗi vòng của nhóm đó."
+ },
+ {
+  "id": "code_de4_c6",
+  "type": "code",
+  "topic": "pandas",
+  "day": 13,
+  "exam": "Đề số 4",
+  "difficulty": 2,
+  "title": "Đề 4, câu 6: DataFrame trái cây (theo TH7 bài B2)",
+  "source": "Tự soạn (đổi số liệu từ TH7 bài B2)",
+  "timeMinutes": 15,
+  "prompt": "a) Tạo DataFrame df có 3 cột Name, Origin, Price và index là Data 1 đến Data 5:\nData 1: Cam, Ben Tre, 4.5\nData 2: Dua, Ben Tre, 9.0\nData 3: Thanh long, Long An, 7.5\nData 4: Chuoi, Long An, 2.0\nData 5: Buoi, Ben Tre, 6.0\nb) Gán dat_nhat, re_nhat là tên trái cây có giá cao nhất, thấp nhất.\nVí dụ kết quả: 'Dua' và 'Chuoi'.\nc) Gán bt là DataFrame các trái cây có xuất xứ Ben Tre. Gán bt_re_nhat là tên trái cây rẻ nhất trong nhóm đó.\nVí dụ kết quả: bt gồm Cam, Dua, Buoi; bt_re_nhat là 'Cam'.\nd) Gán con là DataFrame gồm hai dòng Data 2, Data 5 và hai cột Name, Price.\nVí dụ kết quả: Dua 9.0 và Buoi 6.0.\ne) Gán p_mean là giá trung bình của cả bảng, tong_la là tổng giá các trái cây xuất xứ Long An.\nVí dụ kết quả: p_mean là 5.8; tong_la là 9.5.\nf) Gán tb_xx là giá trung bình theo từng xuất xứ. Gán giam là df sắp xếp theo giá giảm dần.\nVí dụ kết quả: tb_xx là Ben Tre 6.5, Long An 4.75; giam có thứ tự Dua, Thanh long, Buoi, Cam, Chuoi.",
+  "rubric": [
+   "Câu a: `pd.DataFrame({...}, index=[...])` đúng tên cột và index",
+   "Câu b: `idxmax()`, `idxmin()` rồi `df.loc[nhãn, \"Name\"]`",
+   "Câu c: lọc `df[df[\"Origin\"] == \"Ben Tre\"]`, tìm nhỏ nhất trong bảng đã lọc",
+   "Câu d: `df.loc[[\"Data 2\", \"Data 5\"], [\"Name\", \"Price\"]]`",
+   "Câu e: `mean()`, `sum()` trên đúng cột, đúng nhóm",
+   "Câu f: `groupby(\"Origin\")[\"Price\"].mean()` và `sort_values(\"Price\", ascending=False)`"
+  ],
+  "solution": "import pandas as pd\n\n# a)\ndf = pd.DataFrame({\n    \"Name\": [\"Cam\", \"Dua\", \"Thanh long\", \"Chuoi\", \"Buoi\"],\n    \"Origin\": [\"Ben Tre\", \"Ben Tre\", \"Long An\", \"Long An\", \"Ben Tre\"],\n    \"Price\": [4.5, 9.0, 7.5, 2.0, 6.0]\n}, index=[\"Data 1\", \"Data 2\", \"Data 3\", \"Data 4\", \"Data 5\"])\n\n# b)\ndat_nhat = df.loc[df[\"Price\"].idxmax(), \"Name\"]\nre_nhat = df.loc[df[\"Price\"].idxmin(), \"Name\"]\n\n# c)\nbt = df[df[\"Origin\"] == \"Ben Tre\"]\nbt_re_nhat = bt.loc[bt[\"Price\"].idxmin(), \"Name\"]\n\n# d)\ncon = df.loc[[\"Data 2\", \"Data 5\"], [\"Name\", \"Price\"]]\n\n# e)\np_mean = df[\"Price\"].mean()\ntong_la = df[df[\"Origin\"] == \"Long An\"][\"Price\"].sum()\n\n# f)\ntb_xx = df.groupby(\"Origin\")[\"Price\"].mean()\ngiam = df.sort_values(\"Price\", ascending=False)\n\nprint(df)\nprint(dat_nhat, re_nhat, bt_re_nhat)\nprint(con)\nprint(p_mean, tong_la)\nprint(tb_xx)\nprint(giam)",
+  "test_code": "assert list(df.columns) == [\"Name\", \"Origin\", \"Price\"] and df.shape == (5, 3)\nassert df.index.tolist() == [\"Data 1\", \"Data 2\", \"Data 3\", \"Data 4\", \"Data 5\"]\nassert dat_nhat == \"Dua\" and re_nhat == \"Chuoi\"\nassert bt[\"Name\"].tolist() == [\"Cam\", \"Dua\", \"Buoi\"]\nassert bt_re_nhat == \"Cam\"\nassert con.shape == (2, 2) and con[\"Name\"].tolist() == [\"Dua\", \"Buoi\"]\nassert abs(p_mean - 5.8) < 1e-9\nassert abs(tong_la - 9.5) < 1e-9\nassert tb_xx.to_dict() == {\"Ben Tre\": 6.5, \"Long An\": 4.75}\nassert giam[\"Name\"].tolist() == [\"Dua\", \"Thanh long\", \"Buoi\", \"Cam\", \"Chuoi\"]",
+  "explanation": "Ý chính: tạo bảng từ dict, lọc bằng điều kiện, chọn bằng `loc`, tìm tên bằng `idxmax` hoặc `idxmin`, gom nhóm bằng `groupby`.\nCách làm:\nBước 1: `pd.DataFrame({cột: list}, index=[...])`. Các list phải dài bằng nhau.\nBước 2: `df[\"Price\"].idxmax()` cho nhãn dòng, đưa vào `df.loc[nhãn, \"Name\"]` để lấy tên.\nBước 3: `bt = df[df[\"Origin\"] == \"Ben Tre\"]`, sau đó làm như bước 2 nhưng trên `bt`.\nBước 4: chọn nhiều dòng, nhiều cột thì mỗi phần là một list: `df.loc[[...], [...]]`.\nBước 5: lọc Long An rồi lấy cột `Price` và `sum()`.\nBước 6: `groupby(\"Origin\")[\"Price\"].mean()` cho trung bình từng nhóm.\nChạy thử với ví dụ:\n| Biểu thức | Kết quả | Vì sao |\n|---|---|---|\n| `df[\"Price\"].idxmax()` | `'Data 2'` | giá 9.0 lớn nhất |\n| `bt_re_nhat` | `'Cam'` | trong 4.5, 9.0, 6.0 thì 4.5 nhỏ nhất |\n| `p_mean` | `5.8` | 29 / 5 |\n| `tong_la` | `9.5` | 7.5 + 2.0 |\n| `tb_xx` | Ben Tre 6.5, Long An 4.75 | 19.5 / 3 và 9.5 / 2 |\n⚠ Dễ sai: `df[\"Price\"].max()` ra 9.0 chứ không ra tên. Viết `df.loc[\"Data 2\", \"Data 5\"]` thì pandas hiểu `Data 5` là tên cột và báo `KeyError`.\nGhi nhớ: `max` cho giá trị, `idxmax` cho nhãn; `sort_values` trả về bảng mới, `df` không đổi."
+ }
+]

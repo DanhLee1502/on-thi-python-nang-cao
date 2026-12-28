@@ -34,7 +34,7 @@ js/highlight.js       tô màu Python
 js/pyodide-runner.js  chạy thử và gọi bộ chấm
 data/src/*.json       NGUỒN câu hỏi ← sửa ở đây: trace.json, code.json, mcq_fill.json (đợt 1);
                       bs_ch1_ch2.json, bs_ch3.json, bs_ch4_ch5_ch6.json, bs_ch8.json (đợt 2);
-                      de_2.json (đề thi thử soạn sẵn)
+                      de_2.json, de_3.json, de_4.json (đề thi thử soạn sẵn)
 data/questions.js     sinh tự động từ data/src  (đừng sửa tay)
 data/lessons.js       sinh tự động từ ../TONG_HOP_ON_THI.md  (đừng sửa tay)
 tools/build_data.py   sinh questions.js và lessons.js
@@ -94,7 +94,7 @@ tools/verify_questions.py  chạy thật mọi câu và so với đáp án
 
 Mỗi đề 6 câu: 2 câu tracing (2 điểm/câu), cùng 1 HOF, 1 OOP, 1 dict/string và 1 NumPy/Pandas (1,5 điểm/câu), tổng thang 10. Thời gian 90 phút, hết giờ thì tự nộp. Có hai loại đề:
 - **Đề ngẫu nhiên**: rút trong **bộ Trọng tâm**. Tracing gồm 1 câu kiểu dữ liệu/dict/string và 1 câu quản lý biến (đúng slide ôn tập 12), chỉ lấy câu in ra từ 3 dòng. Câu code ưu tiên **bài của thầy**, không lấy bài dài hơn 25 phút; mỗi đề **tối đa 1 câu khó** (`difficulty: 3`).
-- **Đề soạn sẵn**: các câu có trường `"exam": "<tên đề>"` trong `data/src` (hiện có `de_2.json`, tên "Đề số 2"), xếp theo thứ tự trong file. Các câu này không thuộc ngân hàng: không hiện trong danh sách, không vào đề ngẫu nhiên. Thêm đề mới thì thêm một file như vậy, đủ 6 câu theo thứ tự trên, `day` để 13.
+- **Đề soạn sẵn**: các câu có trường `"exam": "<tên đề>"` trong `data/src` (hiện có "Đề số 2" tự soạn; "Đề số 3" và "Đề số 4" đổi số liệu từ bài của thầy, gốc ghi ở `source`), xếp theo thứ tự trong file. Các câu này không thuộc ngân hàng: không hiện trong danh sách, không vào đề ngẫu nhiên. Thêm đề mới thì thêm một file như vậy, đủ 6 câu theo thứ tự trên, `day` để 13.
 
 Đề phải tự đủ dữ kiện: cho sẵn công thức và ví dụ kết quả, như slide 16 của thầy.
 

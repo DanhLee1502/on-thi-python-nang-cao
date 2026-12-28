@@ -539,8 +539,9 @@
         <li>Đề cho sẵn công thức và ví dụ kết quả. Đề nào cũng <b>làm lại được</b>, bấm “Làm lại” ở bảng lịch sử bên dưới.</li>
         <li>Đồng hồ đếm ngược 90:00, hết giờ tự nộp. Trong lúc thi <b>không xem được lời giải</b>.</li>
         <li>Tracing chấm tự động theo số dòng đúng, sai trình bày vẫn được nửa điểm của dòng. Câu viết code được web <b>chạy thử và tự chấm</b> theo 5 mức: 1,5 – 1,25 – 1 – 0,5 – 0; lỗi vặt như thiếu dấu hai chấm, quên import không bị trừ. Lúc chấm cần có mạng.</li>
+        <li><b>Đề số 3 và số 4</b> bám sát bài của thầy (slide ôn tập 13–19, bài tập chương 1, 2, 4, 5, 6, TH7), chỉ đổi số liệu và ghép ý. Đề số 2 là đề tự soạn.</li>
         <li>Nên làm như thi thật: viết ra giấy trước rồi gõ lại, không chạy thử.</li></ul>
-        <div class="row"><button class="btn" id="startBtn">Đề ngẫu nhiên</button>${Object.keys(FIXED).map((n) => `<button class="btn" data-fixed="${E(n)}">${E(n)} (mới, soạn sẵn)</button>`).join("")}</div></div>
+        <div class="row"><button class="btn" id="startBtn">Đề ngẫu nhiên</button>${Object.keys(FIXED).map((n) => `<button class="btn" data-fixed="${E(n)}">${E(n)}</button>`).join("")}</div></div>
       <h2>Lịch sử thi</h2>${historyTable(S().exams.slice().reverse())}`;
     document.getElementById("startBtn").onclick = () => {
       const ids = pickExam();
