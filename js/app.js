@@ -104,6 +104,7 @@
     let h = `<a href="#/dashboard" class="${page === "dashboard" ? "active" : ""}"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg></span>Dashboard</a>`;
     if (CRASH.length) h += `<a href="#/on4ngay" class="${page === "on4ngay" ? "active" : ""}"><span class="mark">8+</span>Ôn 4 ngày (mục tiêu 8 điểm)</a>`;
     h += `<a href="#/loigiai" class="${page === "loigiai" ? "active" : ""}"><span class="mark">✓</span>Lời giải bài của thầy</a>`;
+    h += `<a href="#/slideontap" class="${page === "slideontap" ? "active" : ""}"><span class="mark">★</span>Đáp án slide ôn tập</a>`;
     h += `<div class="sep">Lộ trình 14 đợt</div>`;
     LESSONS.forEach((l) => {
       const done = (S().days[l.day] || {}).completed;
@@ -720,6 +721,40 @@
     });
   }
 
+  // ---------- Đáp án 4 bài trong slide ôn tập của thầy (slide 13–16) ----------
+  const KEO = [ // [ý, code, in ra]
+    ["a) Tạo từ điển tên kẹo → số lượng", `L = ["doublemint,1.5,10", "mentos,0.7,20", "oreo,2.8,5", "chupachups,0.2,30"]
+D = {}
+for s in L:
+    ls = s.split(',')        # ['doublemint', '1.5', '10']
+    D[ls[0]] = int(ls[2])    # tên là key, số lượng đổi sang int
+print(D)`, "{'doublemint': 10, 'mentos': 20, 'oreo': 5, 'chupachups': 30}"],
+    ["b) In khóa có giá trị nhỏ nhất – cách 1: vòng lặp", `minn = 10000000
+khoa = ""
+for k, v in D.items():
+    if v < minn:
+        minn = v
+        khoa = k
+print(khoa)`, "oreo"],
+    ["b) Cách 2: dùng min với key", `K = min(D.items(), key=lambda t: t[1])   # so theo value, ra ('oreo', 5)
+print(K[0])`, "oreo"],
+    ["c) Tổng tất cả các giá trị", `print(sum(D.values()))`, "65"]
+  ];
+  function pageReviewSlides() {
+    const pre = (h, t) => `<div><div class="muted small">${t}</div><pre translate="no"><code>${h}</code></pre></div>`;
+    app.innerHTML = `<h1>Đáp án slide ôn tập</h1><p class="muted">4 bài trong file ôn tập cuối kỳ của thầy (slide 13–16). Nên tự làm ra giấy trước rồi mới dò đáp án.</p>
+      ${["tr_slide13", "tr_slide14", "tr_slide15"].map((id, i) => { const q = QBY[id]; return `<div class="card" style="margin-bottom:16px"><h2 style="margin-top:0">Câu ${i + 1}. Code tracing: ${E(q.title)}</h2>
+        <div class="split">${pre(hl(q.code), "Đề")}${pre(E(q.expected), "Đáp án: in ra màn hình")}</div><details class="fold"><summary>Giải thích từng bước</summary>${expl(q.explanation)}</details></div>`; }).join("")}
+      <div class="card"><h2 style="margin-top:0">Câu 4. Bài kẹo (slide 16)</h2>
+        <div class="prompt" style="margin:10px 0">${promptHtml(`Cho list L, mỗi chuỗi có dạng "<tên loại kẹo>,<giá tiền>,<số lượng>". Tên các loại kẹo không trùng nhau.
+L = ["doublemint,1.5,10", "mentos,0.7,20", "oreo,2.8,5", "chupachups,0.2,30"]
+a) Tạo từ điển: khóa là tên loại kẹo (chuỗi), giá trị là số lượng hộp (số nguyên).
+b) In ra khóa ứng với giá trị nhỏ nhất.
+c) Tính tổng tất cả các giá trị trong từ điển của câu a.`)}</div>
+        ${KEO.map(([t, c, o]) => `<h3>${E(t)}</h3>${pre(hl(c), "Lời giải")}${pre(E(o), "In ra")}`).join("")}
+        <details class="fold"><summary>Giải thích từng bước (bản viết thành hàm)</summary>${expl(QBY.code_keo_abc.explanation)}</details></div>`;
+  }
+
   // ---------- Bảng bẫy & tra cứu ----------
   function pageTraps() {
     app.innerHTML = `<h1>Bảng bẫy & tra cứu nhanh</h1>
@@ -827,6 +862,7 @@
     else if (p === "q") pageQuestion(arg);
     else if (p === "exam") pageExam(arg, sub);
     else if (p === "loigiai") pageSolutions();
+    else if (p === "slideontap") pageReviewSlides();
     else if (p === "traps") pageTraps();
     else if (p === "settings") pageSettings();
     else pageNotFound();
